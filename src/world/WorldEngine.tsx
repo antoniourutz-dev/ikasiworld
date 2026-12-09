@@ -1,0 +1,522 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Canvas, useThree } from '@react-three/fiber';
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import {
+  AppLanguage,
+  AvatarCustomization,
+  GraphicsQuality,
+  HomeThemeId,
+  InteractableTarget,
+  SceneId,
+  SkyPreset,
+} from '../types/world';
+import { getUiCopy } from '../systems/i18n';
+import { createProceduralTextureSet } from './ProceduralTextures';
+import { CharacterController } from './CharacterController';
+import { CameraController } from './CameraController';
+import { KimuCompanion } from './KimuCompanion';
+import { SkyAndAtmosphere } from './SkyAndAtmosphere';
+import { BasqueCityScene } from './BasqueCityScene';
+import { InteriorScene } from './InteriorScene';
+import { ThemedWorldsScene } from './ThemedWorldsScene';
+import { ArcadeWorldScene } from './ArcadeWorldScene';
+import { InteractableMarkers3D } from './InteractableMarkers3D';
+import { WorldRuntimeState } from './RuntimeBridge';
+
+interface WorldEngineProps {
+  sceneId: SceneId;
+  graphicsQuality: GraphicsQuality;
+  skyPreset: SkyPreset;
+  language: AppLanguage;
+  cameraSensitivity: number;
+  runtimeRef: React.MutableRefObject<WorldRuntimeState>;
+  questTargetPos: [number, number, number] | null;
+  nearestTargetId: string | null;
+  earnedBadges: string[];
+  collectedStars: string[];
+  collectedRelics: string[];
+  collectedChests: string[];
+  arenaRaceActive: boolean;
+  arenaRaceRingIndex: number;
+  zientziaCompleted: boolean;
+  avatar: AvatarCustomization;
+  homeTheme: HomeThemeId;
+  onClickInteractable: (target: InteractableTarget) => void;
+  onInteractKey: () => void;
+  onPauseKey: () => void;
+  onRespawnKey: () => void;
+  onHoverToggleKey: () => void;
+  onEmoteKey: () => void;
+}
+
+function detectSoftwareWebGL(): boolean {
+  if (typeof document === 'undefined') return false;
+  try {
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+    if (!gl) return true;
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
+    const gpu = String(gl.getParameter(param) || '');
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+  } catch {
+    return false;
+  }
+}
+
+const EnvironmentAndLightingRig: React.FC<{
+  sceneId: SceneId;
+  graphicsQuality: GraphicsQuality;
+  skyPreset: SkyPreset;
+  isSoftwareGl: boolean;
+}> = ({ sceneId, graphicsQuality, skyPreset, isSoftwareGl }) => {
+  const { gl, scene } = useThree();
+
+  // Procedural RoomEnvironment IBL on every device for crisp PBR metals & glass
+  useEffect(() => {
+    const pmrem = new THREE.PMREMGenerator(gl);
+    const envTarget = pmrem.fromScene(new RoomEnvironment(), 0.04);
+    scene.environment = envTarget.texture;
+    return () => {
+      scene.environment = null;
+      envTarget.dispose();
+      pmrem.dispose();
+    };
+  }, [gl, scene]);
+
+  // Indoor background & fog only when inside Nire Etxea (themed worlds own their sky & fog)
+  useEffect(() => {
+    if (sceneId === 'etxea') {
+      const indoorBg = '#1b2733';
+      scene.background = new THREE.Color(indoorBg);
+      scene.fog = new THREE.FogExp2(indoorBg, 0.012);
+    }
+  }, [scene, sceneId]);
+
+  if (sceneId === 'exterior') {
+    return (
+      <SkyAndAtmosphere
+        skyPreset={skyPreset}
+        graphicsQuality={graphicsQuality}
+        isSoftwareGl={isSoftwareGl}
+      />
+    );
+  }
+
+  if (sceneId !== 'etxea') {
+    return null;
+  }
+
+  const shadowsEnabled = !isSoftwareGl && graphicsQuality !== 'low';
+  const shadowSize = graphicsQuality === 'high' ? 2048 : 1024;
+
+  return (
+    <>
+      <hemisphereLight args={['#e6eef5', '#574a3e', 0.78]} />
+      <directionalLight
+        position={[10, 18, 12]}
+        intensity={0.95}
+        color="#fff5e0"
+        castShadow={shadowsEnabled}
+        shadow-mapSize-width={shadowSize}
+        shadow-mapSize-height={shadowSize}
+        shadow-bias={-0.0005}
+        shadow-normalBias={0.03}
+      />
+      <directionalLight position={[-14, 12, -14]} intensity={0.38} color="#b6d6f5" />
+    </>
+  );
+};
+
+const SceneContents: React.FC<{
+  sceneId: SceneId;
+  graphicsQuality: GraphicsQuality;
+  skyPreset: SkyPreset;
+  language: AppLanguage;
+  cameraSensitivity: number;
+  isSoftwareGl: boolean;
+  runtimeRef: React.MutableRefObject<WorldRuntimeState>;
+  questTargetPos: [number, number, number] | null;
+  nearestTargetId: string | null;
+  earnedBadges: string[];
+  collectedStars: string[];
+  collectedRelics: string[];
+  collectedChests: string[];
+  arenaRaceActive: boolean;
+  arenaRaceRingIndex: number;
+  zientziaCompleted: boolean;
+  avatar: AvatarCustomization;
+  homeTheme: HomeThemeId;
+  onClickInteractable: (target: InteractableTarget) => void;
+}> = ({
+  sceneId,
+  graphicsQuality,
+  skyPreset,
+  language,
+  cameraSensitivity,
+  isSoftwareGl,
+  runtimeRef,
+  questTargetPos,
+  nearestTargetId,
+  earnedBadges,
+  collectedStars,
+  collectedRelics,
+  collectedChests,
+  arenaRaceActive,
+  arenaRaceRingIndex,
+  zientziaCompleted,
+  avatar,
+  homeTheme,
+  onClickInteractable,
+}) => {
+  const { gl } = useThree();
+  const textures = useMemo(() => {
+    const maxAniso = isSoftwareGl ? 1 : gl.capabilities.getMaxAnisotropy();
+    return createProceduralTextureSet(maxAniso);
+  }, [gl, isSoftwareGl]);
+
+  useEffect(() => {
+    return () => {
+      textures.dispose();
+    };
+  }, [textures]);
+
+  return (
+    <>
+      <EnvironmentAndLightingRig
+        sceneId={sceneId}
+        graphicsQuality={graphicsQuality}
+        skyPreset={skyPreset}
+        isSoftwareGl={isSoftwareGl}
+      />
+      <CharacterController
+        runtimeRef={runtimeRef}
+        contactShadowTex={textures.contactShadow}
+        avatar={avatar}
+      />
+      <CameraController runtimeRef={runtimeRef} sensitivity={cameraSensitivity} />
+      <KimuCompanion runtimeRef={runtimeRef} />
+      <InteractableMarkers3D
+        sceneId={sceneId}
+        runtimeRef={runtimeRef}
+        nearestTargetId={nearestTargetId}
+        collectedChests={collectedChests}
+        onClickInteractable={onClickInteractable}
+      />
+
+      {sceneId === 'exterior' ? (
+        <BasqueCityScene
+          textures={textures}
+          graphicsQuality={graphicsQuality}
+          skyPreset={skyPreset}
+          language={language}
+          runtimeRef={runtimeRef}
+          questTargetPos={questTargetPos}
+          collectedStars={collectedStars}
+          collectedChests={collectedChests}
+          arenaRaceActive={arenaRaceActive}
+          arenaRaceRingIndex={arenaRaceRingIndex}
+          zientziaCompleted={zientziaCompleted}
+        />
+      ) : sceneId === 'etxea' ? (
+        <InteriorScene
+          sceneId={sceneId}
+          textures={textures}
+          runtimeRef={runtimeRef}
+          earnedBadges={earnedBadges}
+          homeTheme={homeTheme}
+        />
+      ) : sceneId === 'arcade' ? (
+        <ArcadeWorldScene
+          textures={textures}
+          language={language}
+          runtimeRef={runtimeRef}
+          graphicsQuality={graphicsQuality}
+          isSoftwareGl={isSoftwareGl}
+        />
+      ) : (
+        <ThemedWorldsScene
+          worldId={sceneId}
+          textures={textures}
+          language={language}
+          runtimeRef={runtimeRef}
+          graphicsQuality={graphicsQuality}
+          isSoftwareGl={isSoftwareGl}
+          collectedRelics={collectedRelics}
+        />
+      )}
+    </>
+  );
+};
+
+export const WorldEngine: React.FC<WorldEngineProps> = ({
+  sceneId,
+  graphicsQuality,
+  skyPreset,
+  language,
+  cameraSensitivity,
+  runtimeRef,
+  questTargetPos,
+  nearestTargetId,
+  earnedBadges,
+  collectedStars,
+  collectedRelics,
+  collectedChests,
+  arenaRaceActive,
+  arenaRaceRingIndex,
+  zientziaCompleted,
+  avatar,
+  homeTheme,
+  onClickInteractable,
+  onInteractKey,
+  onPauseKey,
+  onRespawnKey,
+  onHoverToggleKey,
+  onEmoteKey,
+}) => {
+  const isSoftwareGl = useMemo(() => detectSoftwareWebGL(), []);
+  const [contextLost, setContextLost] = useState(false);
+
+  const interactCbRef = useRef(onInteractKey);
+  interactCbRef.current = onInteractKey;
+  const pauseCbRef = useRef(onPauseKey);
+  pauseCbRef.current = onPauseKey;
+  const respawnCbRef = useRef(onRespawnKey);
+  respawnCbRef.current = onRespawnKey;
+  const hoverCbRef = useRef(onHoverToggleKey);
+  hoverCbRef.current = onHoverToggleKey;
+  const emoteCbRef = useRef(onEmoteKey);
+  emoteCbRef.current = onEmoteKey;
+
+  useEffect(() => {
+    const clearHeldInput = () => {
+      const input = runtimeRef.current.input;
+      input.forward = false;
+      input.backward = false;
+      input.left = false;
+      input.right = false;
+      input.sprint = false;
+      input.jumpPressed = false;
+    };
+
+    const blurFocusedButton = () => {
+      const active = document.activeElement;
+      if (active instanceof HTMLButtonElement || active instanceof HTMLAnchorElement) {
+        active.blur();
+      }
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement ||
+        e.target instanceof HTMLSelectElement
+      ) {
+        return;
+      }
+
+      const code = e.code;
+      const key = e.key.toLowerCase();
+      const input = runtimeRef.current.input;
+
+      if (code === 'Escape' || key === 'escape') {
+        if (!e.repeat) {
+          e.preventDefault();
+          pauseCbRef.current();
+        }
+        return;
+      }
+
+      // Allow E and Enter to advance open dialogues (handleInteract safely ignores other modals)
+      if (code === 'KeyE' || key === 'e') {
+        e.preventDefault();
+        if (!e.repeat) {
+          blurFocusedButton();
+          interactCbRef.current();
+        }
+        return;
+      }
+
+      if (runtimeRef.current.controlsLocked) {
+        // Let Enter advance dialogue cleanly when a dialogue box is open
+        if ((code === 'Enter' || code === 'Space') && !e.repeat) {
+          // Only intercept Space/Enter if no button inside a modal is actively focused
+          if (!(document.activeElement instanceof HTMLButtonElement)) {
+            interactCbRef.current();
+          }
+        }
+        return;
+      }
+
+      // Gameplay movement & action keys: blur any previously clicked HUD button so Space never re-clicks it
+      if (code === 'KeyW' || code === 'ArrowUp' || key === 'w' || key === 'arrowup') {
+        e.preventDefault();
+        blurFocusedButton();
+        input.forward = true;
+      } else if (code === 'KeyS' || code === 'ArrowDown' || key === 's' || key === 'arrowdown') {
+        e.preventDefault();
+        blurFocusedButton();
+        input.backward = true;
+      } else if (code === 'KeyA' || code === 'ArrowLeft' || key === 'a' || key === 'arrowleft') {
+        e.preventDefault();
+        blurFocusedButton();
+        input.left = true;
+      } else if (code === 'KeyD' || code === 'ArrowRight' || key === 'd' || key === 'arrowright') {
+        e.preventDefault();
+        blurFocusedButton();
+        input.right = true;
+      } else if (code === 'ShiftLeft' || code === 'ShiftRight' || key === 'shift') {
+        input.sprint = true;
+      } else if (code === 'Space' || key === ' ') {
+        e.preventDefault();
+        blurFocusedButton();
+        if (!e.repeat) {
+          input.jumpPressed = true;
+        }
+      } else if (code === 'KeyR' || key === 'r') {
+        if (!e.repeat) {
+          blurFocusedButton();
+          respawnCbRef.current();
+        }
+      } else if (code === 'KeyV' || key === 'v') {
+        if (!e.repeat) {
+          blurFocusedButton();
+          hoverCbRef.current();
+        }
+      } else if (code === 'KeyF' || key === 'f') {
+        if (!e.repeat) {
+          blurFocusedButton();
+          emoteCbRef.current();
+        }
+      } else if (code === 'KeyC' || key === 'c') {
+        if (!e.repeat) {
+          blurFocusedButton();
+          runtimeRef.current.cameraRecenterTimer = 0.48;
+        }
+      }
+    };
+
+    const onKeyUp = (e: KeyboardEvent) => {
+      const code = e.code;
+      const key = e.key.toLowerCase();
+      const input = runtimeRef.current.input;
+
+      if (code === 'KeyW' || code === 'ArrowUp' || key === 'w' || key === 'arrowup') {
+        input.forward = false;
+      } else if (code === 'KeyS' || code === 'ArrowDown' || key === 's' || key === 'arrowdown') {
+        input.backward = false;
+      } else if (code === 'KeyA' || code === 'ArrowLeft' || key === 'a' || key === 'arrowleft') {
+        input.left = false;
+      } else if (code === 'KeyD' || code === 'ArrowRight' || key === 'd' || key === 'arrowright') {
+        input.right = false;
+      } else if (code === 'ShiftLeft' || code === 'ShiftRight' || key === 'shift') {
+        input.sprint = false;
+      }
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) clearHeldInput();
+    };
+
+    window.addEventListener('keydown', onKeyDown, true);
+    window.addEventListener('keyup', onKeyUp, true);
+    window.addEventListener('blur', clearHeldInput);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown, true);
+      window.removeEventListener('keyup', onKeyUp, true);
+      window.removeEventListener('blur', clearHeldInput);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [runtimeRef]);
+
+  const dpr: [number, number] = isSoftwareGl
+    ? [1, 1]
+    : graphicsQuality === 'low'
+      ? [0.75, 1]
+      : graphicsQuality === 'medium'
+        ? [1, 1.5]
+        : [1, 2];
+
+  const farPlane =
+    graphicsQuality === 'low' ? 230 : graphicsQuality === 'medium' ? 290 : 360;
+
+  if (contextLost) {
+    const ui = getUiCopy(language);
+    return (
+      <div className="w-full h-full flex items-center justify-center bg-[#121d26] text-slate-100 p-6">
+        <div className="max-w-md text-center space-y-3">
+          <h2 className="text-xl font-semibold">{ui.webglLostTitle}</h2>
+          <p className="text-sm text-slate-300">{ui.webglLostBody}</p>
+          <button
+            type="button"
+            onClick={() => setContextLost(false)}
+            className="px-5 py-2.5 rounded-lg bg-[#2ea873] text-slate-950 font-semibold text-sm hover:bg-[#38bd83] transition-colors"
+          >
+            {ui.webglRetry}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="w-full h-full relative outline-none"
+      tabIndex={0}
+      onPointerDown={(e) => {
+        if (document.activeElement instanceof HTMLButtonElement) {
+          document.activeElement.blur();
+        }
+        e.currentTarget.focus({ preventScroll: true });
+      }}
+    >
+      <Canvas
+        shadows={!isSoftwareGl && graphicsQuality !== 'low'}
+        dpr={dpr}
+        camera={{ fov: 52, near: 0.2, far: farPlane, position: [0, 4.5, 16] }}
+        gl={{
+          antialias: !isSoftwareGl && graphicsQuality !== 'low',
+          powerPreference: 'high-performance',
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.06,
+          outputColorSpace: THREE.SRGBColorSpace,
+        }}
+        onCreated={({ gl }) => {
+          const dom = gl.domElement;
+          dom.addEventListener('webglcontextlost', (e) => {
+            e.preventDefault();
+            setContextLost(true);
+          });
+          dom.addEventListener('webglcontextrestored', () => {
+            setContextLost(false);
+          });
+        }}
+      >
+        <SceneContents
+          sceneId={sceneId}
+          graphicsQuality={graphicsQuality}
+          skyPreset={skyPreset}
+          language={language}
+          cameraSensitivity={cameraSensitivity}
+          isSoftwareGl={isSoftwareGl}
+          runtimeRef={runtimeRef}
+          questTargetPos={questTargetPos}
+          nearestTargetId={nearestTargetId}
+          earnedBadges={earnedBadges}
+          collectedStars={collectedStars}
+          collectedRelics={collectedRelics}
+          collectedChests={collectedChests}
+          arenaRaceActive={arenaRaceActive}
+          arenaRaceRingIndex={arenaRaceRingIndex}
+          zientziaCompleted={zientziaCompleted}
+          avatar={avatar}
+          homeTheme={homeTheme}
+          onClickInteractable={onClickInteractable}
+        />
+      </Canvas>
+    </div>
+  );
+};

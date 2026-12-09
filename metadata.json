@@ -1,0 +1,6 @@
+{
+  "name": "IkasiGune World",
+  "description": "Videojuego educativo 3D de mundo abierto inspirado en el País Vasco para explorar academias de matemáticas, música y euskera.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

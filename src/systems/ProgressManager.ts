@@ -1,0 +1,268 @@
+import {
+  AcademyId,
+  IkasiGuneSyncAdapter,
+  NarrativeProgress,
+  PedagogicalProgress,
+  SavedGameState,
+  UserPreferences,
+} from '../types/world';
+import { InventorySystem } from './InventorySystem';
+import { WELCOME_QUEST_ID } from './QuestEngine';
+
+const STORAGE_KEY = 'ikasigune_world_v01_state';
+const CURRENT_VERSION = 3;
+
+function createEmptyActivity(id: AcademyId) {
+  return {
+    activityId: id,
+    completed: false,
+    bestScore: 0,
+    maxScore: 100,
+    starsEarned: 0,
+    completedAdvanced: false,
+    attempts: 0,
+    lastCompletedAt: null,
+  };
+}
+
+export function createInitialGameState(): SavedGameState {
+  const isTouchDevice =
+    typeof window !== 'undefined' &&
+    Boolean(window.matchMedia?.('(pointer: coarse)').matches) &&
+    !Boolean(window.matchMedia?.('(pointer: fine)').matches);
+
+  return {
+    version: CURRENT_VERSION,
+    updatedAt: new Date().toISOString(),
+    narrative: {
+      scene: 'exterior',
+      playerPosition: { x: 0, y: 0, z: 9.2 },
+      playerYaw: Math.PI,
+      discoveredPlaces: ['kimu_plaza'],
+      collectedStars: [],
+      exploredExplainers: [],
+      visitedWorlds: [],
+      completedMiniGames: [],
+      metPioneers: [],
+      completedLabs: [],
+      collectedRelics: [],
+      collectedChests: [],
+      readStories: [],
+      arcadeHighScores: {
+        ku: 0,
+        doinu: 0,
+        bira: 0,
+        zientzia: 0,
+        natura: 0,
+      },
+      bestArenaTimeSec: null,
+      melodyPuzzleSolved: false,
+      customizedStyleOnce: false,
+      activeQuestId: WELCOME_QUEST_ID,
+      questTrackingPaused: false,
+      talkedToKimuIntro: false,
+      completedQuests: [],
+      claimedWelcomeBadge: false,
+      avatar: {
+        gender: 'chico',
+        hairStyle: 'short',
+        jacketColor: '#1f6f63',
+        scarfColor: '#d98a36',
+        hairColor: '#2e221d',
+        hat: 'none',
+        backpack: 'classic',
+        hoverboardSkin: 'cyan',
+      },
+      homeTheme: 'bosque',
+    },
+    pedagogical: {
+      activities: {
+        ku: createEmptyActivity('ku'),
+        doinu: createEmptyActivity('doinu'),
+        bira: createEmptyActivity('bira'),
+        zientzia: createEmptyActivity('zientzia'),
+        natura: createEmptyActivity('natura'),
+      },
+      earnedBadges: [],
+      inventoryIds: InventorySystem.getStarterItemIds(),
+      totalPoints: 0,
+      coins: 80,
+      ownedShopIds: [],
+      dailyBlitzCompletedCount: 0,
+      bestBlitzScore: 0,
+      studyStreakDays: 1,
+      lastStudyDate: null,
+    },
+    preferences: {
+      language: 'es',
+      graphicsQuality: isTouchDevice ? 'medium' : 'high',
+      skyPreset: 'noon',
+      soundEnabled: true,
+      masterVolume: 0.65,
+      showTouchControls: isTouchDevice,
+      cameraSensitivity: 1.0,
+    },
+  };
+}
+
+class LocalStorageSyncAdapter implements IkasiGuneSyncAdapter {
+  readonly providerName = 'local' as const;
+
+  async loadState(): Promise<SavedGameState | null> {
+    return ProgressManager.loadSync();
+  }
+
+  async saveNarrative(narrative: NarrativeProgress): Promise<void> {
+    const current = ProgressManager.loadSync();
+    ProgressManager.saveSync({
+      ...current,
+      updatedAt: new Date().toISOString(),
+      narrative,
+    });
+  }
+
+  async savePedagogical(pedagogical: PedagogicalProgress): Promise<void> {
+    const current = ProgressManager.loadSync();
+    ProgressManager.saveSync({
+      ...current,
+      updatedAt: new Date().toISOString(),
+      pedagogical,
+    });
+  }
+
+  async savePreferences(preferences: UserPreferences): Promise<void> {
+    const current = ProgressManager.loadSync();
+    ProgressManager.saveSync({
+      ...current,
+      updatedAt: new Date().toISOString(),
+      preferences,
+    });
+  }
+}
+
+export class ProgressManager {
+  private static adapter: IkasiGuneSyncAdapter = new LocalStorageSyncAdapter();
+
+  static setSyncAdapter(adapter: IkasiGuneSyncAdapter): void {
+    this.adapter = adapter;
+  }
+
+  static getSyncAdapter(): IkasiGuneSyncAdapter {
+    return this.adapter;
+  }
+
+  static loadSync(): SavedGameState {
+    const fallback = createInitialGameState();
+    if (typeof window === 'undefined') return fallback;
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw) as Partial<SavedGameState>;
+      if (!parsed || typeof parsed !== 'object') return fallback;
+
+      return {
+        version: CURRENT_VERSION,
+        updatedAt: parsed.updatedAt ?? fallback.updatedAt,
+        narrative: {
+          ...fallback.narrative,
+          ...(parsed.narrative ?? {}),
+          playerPosition: {
+            ...fallback.narrative.playerPosition,
+            ...(parsed.narrative?.playerPosition ?? {}),
+          },
+          avatar: {
+            ...fallback.narrative.avatar,
+            ...(parsed.narrative?.avatar ?? {}),
+          },
+          discoveredPlaces: Array.isArray(parsed.narrative?.discoveredPlaces)
+            ? parsed.narrative.discoveredPlaces
+            : fallback.narrative.discoveredPlaces,
+          collectedStars: Array.isArray(parsed.narrative?.collectedStars)
+            ? parsed.narrative.collectedStars
+            : fallback.narrative.collectedStars,
+          exploredExplainers: Array.isArray(parsed.narrative?.exploredExplainers)
+            ? parsed.narrative.exploredExplainers
+            : fallback.narrative.exploredExplainers,
+          visitedWorlds: Array.isArray(parsed.narrative?.visitedWorlds)
+            ? parsed.narrative.visitedWorlds
+            : fallback.narrative.visitedWorlds,
+          completedMiniGames: Array.isArray(parsed.narrative?.completedMiniGames)
+            ? parsed.narrative.completedMiniGames
+            : fallback.narrative.completedMiniGames,
+          metPioneers: Array.isArray(parsed.narrative?.metPioneers)
+            ? parsed.narrative.metPioneers
+            : fallback.narrative.metPioneers,
+          completedLabs: Array.isArray(parsed.narrative?.completedLabs)
+            ? parsed.narrative.completedLabs
+            : fallback.narrative.completedLabs,
+          collectedRelics: Array.isArray(parsed.narrative?.collectedRelics)
+            ? parsed.narrative.collectedRelics
+            : fallback.narrative.collectedRelics,
+          collectedChests: Array.isArray(parsed.narrative?.collectedChests)
+            ? parsed.narrative.collectedChests
+            : fallback.narrative.collectedChests,
+          readStories: Array.isArray(parsed.narrative?.readStories)
+            ? parsed.narrative.readStories
+            : fallback.narrative.readStories,
+          arcadeHighScores: {
+            ...fallback.narrative.arcadeHighScores,
+            ...(parsed.narrative?.arcadeHighScores ?? {}),
+          },
+          completedQuests: Array.isArray(parsed.narrative?.completedQuests)
+            ? parsed.narrative.completedQuests
+            : fallback.narrative.completedQuests,
+        },
+        pedagogical: {
+          ...fallback.pedagogical,
+          ...(parsed.pedagogical ?? {}),
+          coins:
+            typeof parsed.pedagogical?.coins === 'number'
+              ? parsed.pedagogical.coins
+              : fallback.pedagogical.coins,
+          ownedShopIds: Array.isArray(parsed.pedagogical?.ownedShopIds)
+            ? parsed.pedagogical.ownedShopIds
+            : fallback.pedagogical.ownedShopIds,
+          activities: {
+            ku: { ...fallback.pedagogical.activities.ku, ...(parsed.pedagogical?.activities?.ku ?? {}) },
+            doinu: { ...fallback.pedagogical.activities.doinu, ...(parsed.pedagogical?.activities?.doinu ?? {}) },
+            bira: { ...fallback.pedagogical.activities.bira, ...(parsed.pedagogical?.activities?.bira ?? {}) },
+            zientzia: { ...fallback.pedagogical.activities.zientzia, ...(parsed.pedagogical?.activities?.zientzia ?? {}) },
+            natura: { ...fallback.pedagogical.activities.natura, ...(parsed.pedagogical?.activities?.natura ?? {}) },
+          },
+          earnedBadges: Array.isArray(parsed.pedagogical?.earnedBadges)
+            ? parsed.pedagogical.earnedBadges
+            : fallback.pedagogical.earnedBadges,
+          inventoryIds: Array.isArray(parsed.pedagogical?.inventoryIds)
+            ? parsed.pedagogical.inventoryIds
+            : fallback.pedagogical.inventoryIds,
+        },
+        preferences: {
+          ...fallback.preferences,
+          ...(parsed.preferences ?? {}),
+        },
+      };
+    } catch {
+      return fallback;
+    }
+  }
+
+  static saveSync(state: SavedGameState): void {
+    if (typeof window === 'undefined') return;
+    try {
+      const payload: SavedGameState = {
+        ...state,
+        version: CURRENT_VERSION,
+        updatedAt: new Date().toISOString(),
+      };
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  static resetProgress(): SavedGameState {
+    const fresh = createInitialGameState();
+    this.saveSync(fresh);
+    return fresh;
+  }
+}

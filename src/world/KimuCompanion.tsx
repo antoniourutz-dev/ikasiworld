@@ -1,0 +1,165 @@
+import React, { useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import * as THREE from 'three';
+import { WorldRuntimeState } from './RuntimeBridge';
+
+interface KimuCompanionProps {
+  runtimeRef: React.MutableRefObject<WorldRuntimeState>;
+}
+
+const _desiredKimu = new THREE.Vector3();
+
+/**
+ * KimuCompanion: Original floating green nature-tech guide companion.
+ * Composite 8-part organic-tech geometry (ceramic emerald body, leaf-crest crown,
+ * brushed brass orbital gimbal ring, soft glowing eyes, floating petal fins).
+ * Follows the player smoothly at shoulder distance without obstructing the viewport.
+ */
+export const KimuCompanion: React.FC<KimuCompanionProps> = ({ runtimeRef }) => {
+  const groupRef = useRef<THREE.Group>(null);
+  const ringRef = useRef<THREE.Mesh>(null);
+  const leftFinRef = useRef<THREE.Mesh>(null);
+  const rightFinRef = useRef<THREE.Mesh>(null);
+  const leafCrownRef = useRef<THREE.Group>(null);
+
+  const mats = useMemo(
+    () => ({
+      core: new THREE.MeshStandardMaterial({
+        color: '#2fb879',
+        roughness: 0.34,
+        metalness: 0.14,
+      }),
+      belly: new THREE.MeshStandardMaterial({
+        color: '#d8f3e4',
+        roughness: 0.45,
+        metalness: 0.05,
+      }),
+      leaf: new THREE.MeshStandardMaterial({
+        color: '#4cd386',
+        roughness: 0.42,
+        metalness: 0.06,
+      }),
+      brassRing: new THREE.MeshStandardMaterial({
+        color: '#e0ba63',
+        roughness: 0.22,
+        metalness: 0.86,
+      }),
+      visor: new THREE.MeshStandardMaterial({
+        color: '#132629',
+        roughness: 0.15,
+        metalness: 0.35,
+      }),
+      eyeGlow: new THREE.MeshStandardMaterial({
+        color: '#b8ffd6',
+        emissive: '#6ef5a9',
+        emissiveIntensity: 1.4,
+        roughness: 0.2,
+      }),
+    }),
+    []
+  );
+
+  useFrame((state, rawDelta) => {
+    const dt = Math.min(rawDelta, 0.05);
+    const t = state.clock.elapsedTime;
+    const rt = runtimeRef.current;
+
+    // Position comfortably off the player's right-back shoulder so center view stays 100% clear
+    const sideAngle = rt.playerYaw - 2.1;
+    const followDist = 1.65;
+    const hoverBob = Math.sin(t * 2.8) * 0.14;
+
+    _desiredKimu.set(
+      rt.playerPos.x + Math.sin(sideAngle) * followDist,
+      rt.playerPos.y + 1.68 + hoverBob,
+      rt.playerPos.z + Math.cos(sideAngle) * followDist
+    );
+
+    // Smooth exponential follow
+    const dampSpeed = rt.isRunning ? 6.5 : 4.2;
+    rt.kimuPos.x = THREE.MathUtils.damp(rt.kimuPos.x, _desiredKimu.x, dampSpeed, dt);
+    rt.kimuPos.y = THREE.MathUtils.damp(rt.kimuPos.y, _desiredKimu.y, dampSpeed, dt);
+    rt.kimuPos.z = THREE.MathUtils.damp(rt.kimuPos.z, _desiredKimu.z, dampSpeed, dt);
+
+    if (rt.kimuCelebrateTimer > 0) {
+      rt.kimuCelebrateTimer = Math.max(0, rt.kimuCelebrateTimer - dt);
+    }
+
+    if (groupRef.current) {
+      groupRef.current.position.copy(rt.kimuPos);
+      // Look gently toward the player or spin joyfully when celebrating
+      if (rt.kimuCelebrateTimer > 0) {
+        groupRef.current.rotation.y += dt * 7.5;
+        groupRef.current.position.y += Math.sin(t * 14) * 0.12;
+      } else {
+        const lookYaw = Math.atan2(
+          rt.playerPos.x - rt.kimuPos.x,
+          rt.playerPos.z - rt.kimuPos.z
+        );
+        let diff = (lookYaw - groupRef.current.rotation.y) % (Math.PI * 2);
+        if (diff > Math.PI) diff -= Math.PI * 2;
+        if (diff < -Math.PI) diff += Math.PI * 2;
+        groupRef.current.rotation.y += diff * (1 - Math.exp(-5 * dt));
+      }
+    }
+
+    if (ringRef.current) {
+      ringRef.current.rotation.z = t * 1.1;
+      ringRef.current.rotation.x = Math.PI * 0.42 + Math.sin(t * 1.6) * 0.12;
+    }
+
+    if (leftFinRef.current && rightFinRef.current) {
+      const flap = Math.sin(t * 5.2) * 0.22;
+      leftFinRef.current.rotation.z = 0.35 + flap;
+      rightFinRef.current.rotation.z = -0.35 - flap;
+    }
+
+    if (leafCrownRef.current) {
+      leafCrownRef.current.rotation.z = Math.sin(t * 2.4) * 0.08;
+    }
+  });
+
+  return (
+    <group ref={groupRef} name="kimu-companion" scale={0.86}>
+      {/* Main organic ceramic pod */}
+      <mesh material={mats.core} castShadow>
+        <sphereGeometry args={[0.27, 18, 18]} />
+      </mesh>
+      {/* Lower tapered seed base */}
+      <mesh position={[0, -0.17, 0]} material={mats.belly}>
+        <coneGeometry args={[0.17, 0.22, 14]} />
+      </mesh>
+      {/* Expressive face visor */}
+      <mesh position={[0, 0.02, 0.2]} material={mats.visor}>
+        <sphereGeometry args={[0.15, 14, 14, 0, Math.PI * 2, 0, Math.PI * 0.55]} />
+      </mesh>
+      {/* Soft luminous eyes */}
+      <mesh position={[-0.06, 0.04, 0.27]} material={mats.eyeGlow}>
+        <sphereGeometry args={[0.032, 10, 10]} />
+      </mesh>
+      <mesh position={[0.06, 0.04, 0.27]} material={mats.eyeGlow}>
+        <sphereGeometry args={[0.032, 10, 10]} />
+      </mesh>
+      {/* Brushed brass nature-tech orbital ring */}
+      <mesh ref={ringRef} material={mats.brassRing}>
+        <torusGeometry args={[0.38, 0.022, 8, 28]} />
+      </mesh>
+      {/* Botanical twin leaf sprout crown */}
+      <group ref={leafCrownRef} position={[0, 0.28, 0]}>
+        <mesh position={[-0.08, 0.09, 0]} rotation={[0.1, 0, 0.52]} material={mats.leaf}>
+          <boxGeometry args={[0.18, 0.04, 0.1]} />
+        </mesh>
+        <mesh position={[0.09, 0.12, -0.02]} rotation={[-0.1, 0.2, -0.45]} material={mats.leaf}>
+          <boxGeometry args={[0.21, 0.04, 0.11]} />
+        </mesh>
+      </group>
+      {/* Floating petal stabilizer fins */}
+      <mesh ref={leftFinRef} position={[-0.31, -0.02, -0.04]} material={mats.leaf}>
+        <boxGeometry args={[0.15, 0.045, 0.09]} />
+      </mesh>
+      <mesh ref={rightFinRef} position={[0.31, -0.02, -0.04]} material={mats.leaf}>
+        <boxGeometry args={[0.15, 0.045, 0.09]} />
+      </mesh>
+    </group>
+  );
+};
