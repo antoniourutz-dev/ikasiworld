@@ -1,3 +1,5 @@
+import { Village, FountainSong, PlazaPaving } from './Village';
+import { footprints } from './villagePlan';
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -23,6 +25,7 @@ interface BasqueCitySceneProps {
   skyPreset: SkyPreset;
   language: AppLanguage;
   runtimeRef: React.MutableRefObject<WorldRuntimeState>;
+  waterStage: number;
   questTargetPos: [number, number, number] | null;
   collectedStars: string[];
   collectedChests: string[];
@@ -149,6 +152,7 @@ function seededRandom(seed: number): () => number {
 function isClearOfStructures(x: number, z: number): boolean {
   // Keep Kimu Plaza and central hub open
   if (Math.hypot(x, z) < 20) return false;
+  if (footprints.some(b => x>b.minX-1 && x<b.maxX+1 && z>b.minZ-1 && z<b.maxZ+1)) return false;
   // Keep main avenues clear
   if (Math.abs(z) < 6.5 && x > -5 && x < 62) return false; // Bridge avenue
   if (Math.abs(x) < 6.5 && z < 10 && z > -68) return false; // Arena avenue
@@ -182,6 +186,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
   skyPreset,
   language,
   runtimeRef,
+  waterStage,
   questTargetPos,
   collectedStars,
   collectedChests,
@@ -263,8 +268,8 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
         roughness: 0.8,
         metalness: 0.04,
         polygonOffset: true,
-        polygonOffsetFactor: -1,
-        polygonOffsetUnits: -1,
+        polygonOffsetFactor: 0,
+        polygonOffsetUnits: 0,
       }),
       pathStone: new THREE.MeshStandardMaterial({
         map: textures.plazaStone,
@@ -274,8 +279,8 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
         roughness: 0.83,
         metalness: 0.02,
         polygonOffset: true,
-        polygonOffsetFactor: -1,
-        polygonOffsetUnits: -1,
+        polygonOffsetFactor: 0,
+        polygonOffsetUnits: 0,
       }),
       blueGlass: new THREE.MeshPhysicalMaterial({
         color: '#3c96e6',
@@ -506,7 +511,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
 
       if (i < lengthSegs) {
         const base = i * 2;
-        indices.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
+        indices.push(base, base + 2, base + 1, base + 1, base + 2, base + 3);
       }
     }
 
@@ -680,7 +685,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
     if (windBladesRef.current) {
       windBladesRef.current.rotation.z -= dt * (zientziaCompleted ? 2.65 : 1.35);
     }
-    if (waterwheelRef.current) {
+    if (waterwheelRef.current && waterStage >= 3) {
       waterwheelRef.current.rotation.x += dt * (zientziaCompleted ? 1.85 : 0.95);
     }
     if (wheelSplashRef.current) {
@@ -774,6 +779,9 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
 
   return (
     <group name="basque-city-exterior">
+      <Village quality={graphicsQuality} sky={skyPreset} stage={waterStage} shadow={textures.contactShadow}/>
+      <PlazaPaving/>
+      <FountainSong runtimeRef={runtimeRef} stage={waterStage}/>
       {/* TERRAIN & BASQUE GREEN MOUNTAINS */}
       <mesh geometry={terrainGeo} receiveShadow>
         <meshStandardMaterial
@@ -792,7 +800,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
          ================================================================ */}
       <group name="kimu-plaza">
         {/* Main stone plaza floor */}
-        <mesh position={[0, 0.03, 0]} receiveShadow material={mats.plazaStone}>
+        <mesh position={[0, -0.02, 0]} receiveShadow material={mats.plazaStone}>
           <cylinderGeometry args={[15.5, 16.0, 0.08, 40]} />
         </mesh>
         {/* Outer limestone rim */}
@@ -858,11 +866,11 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
             <sphereGeometry args={[0.24, 14, 14]} />
           </mesh>
           {/* Animated water jet */}
-          <mesh ref={fountainJetRef} position={[0, 2.72, 0]} material={mats.water}>
+          <mesh visible={waterStage>=3} ref={fountainJetRef} position={[0, 2.72, 0]} material={mats.water}>
             <coneGeometry args={[0.38, 0.95, 14]} />
           </mesh>
           {/* Shimmering fountain parabolic spray droplets */}
-          <group ref={fountainDropletsRef}>
+          <group visible={waterStage>=3} ref={fountainDropletsRef}>
             {Array.from({ length: 8 }, (_, idx) => (
               <mesh key={idx} material={mats.waterFoam}>
                 <sphereGeometry args={[0.1, 8, 8]} />
@@ -1007,6 +1015,11 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
           <mesh rotation={[0, Math.PI / 2, 0]} material={mats.timber}>
             <torusGeometry args={[1.85, 0.12, 8, 22]} />
           </mesh>
+          {[0,1,2,3].map(i=>(
+            <mesh key={i} rotation={[i*Math.PI/4,0,0]} material={mats.darkTimber} castShadow>
+              <boxGeometry args={[.21,3.7,.15]}/>
+            </mesh>
+          ))}
           {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
             const a = (i / 8) * Math.PI * 2;
             return (
@@ -1023,7 +1036,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
           })}
         </group>
         {/* Dynamic waterwheel splash droplets */}
-        <group ref={wheelSplashRef}>
+        <group ref={wheelSplashRef} visible={waterStage>=3}>
           {Array.from({ length: 6 }, (_, idx) => (
             <mesh key={idx} material={mats.waterFoam}>
               <sphereGeometry args={[0.14, 7, 7]} />
@@ -1645,12 +1658,12 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
       {questTargetPos && (
         <group position={[questTargetPos[0], 0, questTargetPos[2]]}>
           {/* Tall translucent emerald-gold light column visible across the valley */}
-          <mesh position={[0, 12, 0]}>
-            <cylinderGeometry args={[0.26, 0.72, 24, 14, 1, true]} />
+          <mesh position={[0, 3.8, 0]}>
+            <cylinderGeometry args={[0.1, 0.45, 7.6, 14, 1, true]} />
             <meshBasicMaterial
               color="#34d399"
               transparent
-              opacity={0.14}
+              opacity={0.07}
               side={THREE.DoubleSide}
               depthWrite={false}
             />

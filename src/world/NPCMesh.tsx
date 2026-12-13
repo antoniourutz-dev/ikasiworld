@@ -17,6 +17,8 @@ interface NPCMeshProps {
  */
 export const NPCMesh: React.FC<NPCMeshProps> = ({ npc, runtimeRef, contactShadowTex }) => {
   const groupRef = useRef<THREE.Group>(null);
+  const face = useRef<THREE.Group>(null);
+  const eyelids = useRef<THREE.Group>(null);
   const upperRef = useRef<THREE.Group>(null);
   const leftLegRef = useRef<THREE.Group>(null);
   const rightLegRef = useRef<THREE.Group>(null);
@@ -150,6 +152,11 @@ export const NPCMesh: React.FC<NPCMeshProps> = ({ npc, runtimeRef, contactShadow
       leftArmRef.current.rotation.x = -stride * 0.78;
     }
 
+    if (face.current) {
+      face.current.rotation.z = Math.sin(t * 1.8 + npc.position[0]) * (isNearPlayer ? .064 : .015);
+      face.current.rotation.x = Math.sin(t * 2.4) * .035;
+    }
+    if (eyelids.current) eyelids.current.scale.y = Math.abs(Math.sin(t*.87+npc.position[0])) < .048 ? .11 : 1;
     if (upperRef.current) {
       const idleBob =
         Math.sin(t * (isNearPlayer ? 3.4 : 2.1) + npc.position[0]) * (isNearPlayer ? 0.032 : 0.02);
@@ -158,7 +165,7 @@ export const NPCMesh: React.FC<NPCMeshProps> = ({ npc, runtimeRef, contactShadow
     }
 
     if (rightArmRef.current) {
-      const targetArmZ = isNearPlayer ? -2.35 + Math.sin(t * 7.5) * 0.28 : -0.12;
+      const targetArmZ = isNearPlayer ? 2.35 + Math.sin(t * 7.5) * 0.28 : -0.12;
       rightArmRef.current.rotation.z = THREE.MathUtils.damp(
         rightArmRef.current.rotation.z,
         targetArmZ,
@@ -182,7 +189,7 @@ export const NPCMesh: React.FC<NPCMeshProps> = ({ npc, runtimeRef, contactShadow
       name={`npc-${npc.id}`}
     >
       {/* Ground contact shadow */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, npc.scene === 'exterior' ? .105 : .03, 0]}>
         <planeGeometry args={[1.25, 1.25]} />
         <meshBasicMaterial map={contactShadowTex} transparent depthWrite={false} opacity={0.65} />
       </mesh>
@@ -225,12 +232,13 @@ export const NPCMesh: React.FC<NPCMeshProps> = ({ npc, runtimeRef, contactShadow
           </>
         )}
 
-        <mesh position={[0, 1.4, 0]} material={mats.scarf} castShadow>
+        <mesh rotation={[Math.PI/2,0,0]} position={[0, 1.4, 0]} material={mats.scarf} castShadow>
           <torusGeometry args={[0.18, 0.055, 8, 14]} />
         </mesh>
 
         {/* Left arm pivoted at shoulder */}
         <group ref={leftArmRef} position={[-0.26, 1.32, 0]}>
+          <mesh material={mats.skin} position={[-.055,-.5,0]}><sphereGeometry args={[.079,10,8]}/></mesh>
           <mesh position={[-0.03, -0.24, 0]} rotation={[0, 0, 0.1]} material={mats.shirt} castShadow>
             <capsuleGeometry args={[0.072, 0.36, 5, 8]} />
           </mesh>
@@ -238,18 +246,19 @@ export const NPCMesh: React.FC<NPCMeshProps> = ({ npc, runtimeRef, contactShadow
 
         {/* Right arm pivoted at shoulder for greeting wave & walk swing */}
         <group ref={rightArmRef} position={[0.26, 1.32, 0]}>
+          <mesh material={mats.skin} position={[.055,-.5,0]}><sphereGeometry args={[.079,10,8]}/></mesh>
           <mesh position={[0.03, -0.24, 0]} material={mats.shirt} castShadow>
             <capsuleGeometry args={[0.072, 0.36, 5, 8]} />
           </mesh>
         </group>
 
         {/* Head */}
-        <group position={[0, 1.62, 0]}>
+        <group ref={face} position={[0, 1.67, 0]} scale={1.24}>
           <mesh material={mats.skin} castShadow>
             <sphereGeometry args={[0.21, 14, 14]} />
           </mesh>
           <mesh position={[0, 0.05, -0.02]} material={mats.hair} castShadow>
-            <sphereGeometry args={[0.225, 14, 14, 0, Math.PI * 2, 0, Math.PI * 0.66]} />
+            <sphereGeometry args={[0.225, 16, 16, 0, Math.PI * 2, 0, Math.PI * 0.465]} />
           </mesh>
           {/* Classic sculpted updo/bun silhouette for Women Pioneers */}
           {npc.isPioneer && (
@@ -262,12 +271,49 @@ export const NPCMesh: React.FC<NPCMeshProps> = ({ npc, runtimeRef, contactShadow
               </mesh>
             </>
           )}
-          <mesh position={[-0.07, 0.02, 0.185]} material={mats.eyes}>
-            <sphereGeometry args={[0.024, 8, 8]} />
+          <group ref={eyelids}>
+            {[-1,1].map(side=><group key={side} position={[side*.082,-.006,.198]}>
+              <mesh material={mats.eyes} scale={[.77,1.22,.64]}><sphereGeometry args={[.027,12,10]}/></mesh>
+              <mesh position={[-.006,.009,.015]} material={mats.collar}><sphereGeometry args={[.008,8,6]}/></mesh>
+            </group>)}
+          </group>
+          {[-1,1].map(side=><group key={side}>
+            <mesh position={[side*.13,-.049,.158]} scale={[1,.48,.42]}>
+              <sphereGeometry args={[.028,10,8]}/><meshStandardMaterial color="#ec896d"/>
+            </mesh>
+            <mesh position={[side*.205,0,.005]} material={mats.skin}><sphereGeometry args={[.043,10,8]}/></mesh>
+            <mesh position={[side*.183,.066,.056]} material={mats.hair} scale={[.65,1.6,1]}><sphereGeometry args={[.065,10,8]}/></mesh>
+          </group>)}
+          <mesh material={mats.eyes} position={[0,-.045,.203]} rotation={[0,0,Math.PI*1.18]}>
+            <torusGeometry args={[.04,.006,6,14,Math.PI*.64]}/>
           </mesh>
-          <mesh position={[0.07, 0.02, 0.185]} material={mats.eyes}>
-            <sphereGeometry args={[0.024, 8, 8]} />
+          <mesh position={[.053,.116,.136]} scale={[1.8,.74,1]} rotation={[0,.18,.27]} material={mats.hair}>
+            <sphereGeometry args={[.088,14,10]}/>
           </mesh>
+          {npc.id==='npc_ane_plaza' && <>
+            <mesh position={[0,.226,0]} rotation={[.04,0,-.16]} scale={[1,.35,1]} material={mats.shirt}><sphereGeometry args={[.254,18,12]}/></mesh>
+            <mesh position={[.015,.324,0]} material={mats.shirt}><sphereGeometry args={[.024,8,8]}/></mesh>
+            <mesh position={[-.15,.239,.174]} material={mats.scarf}><octahedronGeometry args={[.042]}/></mesh>
+          </>}
+          {npc.id==='npc_ibon_bridge' && <group position={[0,.195,0]}>
+            <mesh material={mats.scarf}><cylinderGeometry args={[.154,.237,.146,18]}/></mesh>
+            <mesh material={mats.scarf} position={[0,-.069,0]}><cylinderGeometry args={[.297,.312,.034,20]}/></mesh>
+          </group>}
+          {npc.id==='npc_lur_music' && <>
+            <mesh material={mats.shirt} rotation={[0,0,.01]}><torusGeometry args={[.252,.024,8,20,Math.PI]}/></mesh>
+            {[-1,1].map(s=><mesh key={s} position={[s*.24,.01,0]} material={mats.scarf} scale={[.57,1,1]}><sphereGeometry args={[.1,14,12]}/></mesh>)}
+          </>}
+          {npc.id==='npc_aitor_parkea' && <group position={[0,.219,-.03]} rotation={[.1,0,.065]}>
+            <mesh><cylinderGeometry args={[.17,.23,.19,20]}/><meshStandardMaterial color="#e9b65a"/></mesh>
+            <mesh position={[0,-.071,0]} material={mats.scarf}><cylinderGeometry args={[.228,.234,.046,20]}/></mesh>
+            <mesh position={[0,-.1,0]}><cylinderGeometry args={[.325,.339,.022,24]}/><meshStandardMaterial color="#fac665"/></mesh>
+            {[-1,1].map(s=><mesh key={s} position={[s*.086,-.27,.179]} material={mats.hair} scale={[1.18,.72,1]}><sphereGeometry args={[.068,10,8]}/></mesh>)}
+          </group>}
+          {npc.id==='npc_leire_mill' && <>
+            {[-1,1].map(s=><mesh key={s} position={[s*.083,0,.209]} material={mats.eyes}><torusGeometry args={[.062,.009,8,18]}/></mesh>)}
+            <mesh position={[0,.008,.214]} material={mats.eyes}><boxGeometry args={[.05,.014,.014]}/></mesh>
+            <mesh position={[0,.203,-.12]} material={mats.hair}><sphereGeometry args={[.13,12,10]}/></mesh>
+          </>}
         </group>
 
         {/* Subtle golden-accent floating pioneer laurel emblem */}

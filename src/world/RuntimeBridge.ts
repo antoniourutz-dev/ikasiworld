@@ -24,6 +24,8 @@ export interface WorldRuntimeState {
   portalCooldownUntil: number;
   kimuPos: THREE.Vector3;
   kimuCelebrateTimer: number;
+  closeUp: {x:number; z:number; reveal?:number} | null;
+  festivalStart: number | null;
   controlsLocked: boolean;
   input: PlayerInputState;
   teleportQueue: { x: number; y: number; z: number; yaw?: number } | null;
@@ -61,13 +63,14 @@ export function createWorldRuntimeState(
     emoteTimer: 0,
     interactAnimTimer: 0,
     cameraYaw: yaw - Math.PI,
-    cameraPitch: 0.32,
+    cameraPitch: initialScene === 'exterior' ? 0.145 : 0.32,
     cameraDistance: 7.4,
     cameraRecenterTimer: 0,
     cameraSnapRequested: true,
     portalCooldownUntil: 0,
     kimuPos: new THREE.Vector3(x + 1.5, y + 1.65, z - 1.2),
     kimuCelebrateTimer: 0,
+    closeUp: null,festivalStart:null,
     controlsLocked: false,
     input: {
       forward: false,

@@ -172,6 +172,7 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
     const t = state.clock.elapsedTime;
     const rt = runtimeRef.current;
 
+    if(rootRef.current) rootRef.current.visible=!rt.closeUp;
     if (bounceCooldown.current > 0) {
       bounceCooldown.current = Math.max(0, bounceCooldown.current - dt);
     }
@@ -605,7 +606,7 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
 
     if (shadowRef.current) {
       const heightAboveGround = Math.max(0, rt.playerPos.y - groundY) + (ridingBoard ? 0.32 : 0);
-      shadowRef.current.position.y = -Math.max(0, rt.playerPos.y - groundY) + 0.03;
+      shadowRef.current.position.y = -Math.max(0, rt.playerPos.y - groundY) + (rt.scene==='exterior'?.102:.03);
       const shadowScale = Math.max(0.4, 1 - heightAboveGround * 0.16);
       shadowRef.current.scale.set(shadowScale, shadowScale, 1);
     }

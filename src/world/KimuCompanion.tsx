@@ -87,6 +87,7 @@ export const KimuCompanion: React.FC<KimuCompanionProps> = ({ runtimeRef, crysta
     }
 
     if (groupRef.current) {
+      groupRef.current.visible = !rt.closeUp;
       groupRef.current.position.copy(rt.kimuPos);
       // Look gently toward the player or spin joyfully when celebrating
       if (rt.kimuCelebrateTimer > 0) {

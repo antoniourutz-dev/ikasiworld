@@ -41,12 +41,12 @@ const SKY_THEMES: Record<SkyPreset, SkyTheme> = {
     topColor: '#367bc7',
     midColor: '#87c1ea',
     horizonColor: '#cbe4f2',
-    sunPos: [48, 72, 36],
+    sunPos: [-51, 65, 36],
     sunColor: '#fff6e3',
-    sunIntensity: 1.72,
+    sunIntensity: 2.25,
     hemiSky: '#d8f0ff',
     hemiGround: '#547b49',
-    hemiIntensity: 0.92,
+    hemiIntensity: 1.25,
     cloudColor: '#ffffff',
     isNight: false,
   },
@@ -482,7 +482,7 @@ export const SkyAndAtmosphere: React.FC<SkyAndAtmosphereProps> = ({
       <points ref={motesRef} geometry={moteGeo}>
         <pointsMaterial
           color={theme.isNight ? '#fde047' : skyPreset === 'sunset' ? '#ffd38c' : '#fff7cf'}
-          size={theme.isNight ? 0.38 : 0.22}
+          size={theme.isNight ? 0.12 : 0.065}
           transparent
           opacity={theme.isNight ? 0.88 : 0.62}
           sizeAttenuation

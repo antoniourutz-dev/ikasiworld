@@ -1,3 +1,4 @@
+import { restoreSong } from './WaterSong';
 import {
   AcademyId,
   IkasiGuneSyncAdapter,
@@ -11,7 +12,7 @@ import { restoreJourney } from '../valley/learning';
 export const WELCOME_QUEST_ID = 'ikasigune_ongietorri';
 
 const STORAGE_KEY = 'ikasigune_world_v01_state';
-const CURRENT_VERSION = 4;
+const CURRENT_VERSION = 5;
 
 function createEmptyActivity(id: AcademyId) {
   return {
@@ -93,6 +94,7 @@ export function createInitialGameState(): SavedGameState {
       ownedShopIds: [],
       dailyBlitzCompletedCount: 0,
       bestBlitzScore: 0,
+      waterSong: restoreSong(),
       journey: restoreJourney(),
       studyStreakDays: 0,
       lastStudyDate: null,
@@ -219,6 +221,7 @@ export class ProgressManager {
         pedagogical: {
           ...fallback.pedagogical,
           ...(parsed.pedagogical ?? {}),
+          waterSong: restoreSong(parsed.pedagogical?.waterSong),
           journey: restoreJourney(parsed.pedagogical?.journey),
           coins:
             typeof parsed.pedagogical?.coins === 'number'
