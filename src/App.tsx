@@ -58,6 +58,9 @@ import { WorldEngine } from './world/WorldEngine';
 import { HudSnapshot, WorldUI } from './ui/WorldUI';
 import { translator } from './valley/puzzles';
 import { attemptSong,landings,route } from './systems/WaterSong';
+import {AtlasBook} from './ui/AtlasBook';
+import {AtlasPlay} from './ui/AtlasPlay';
+import { answerAtlas,worlds,indexOfRun,type Run } from './systems/Atlas';
 import { Festival, SongPanel } from './ui/SongPanel';
 import { landmarks } from './valley/Map';
 import { lights, subjects, levels } from './valley/learning';
@@ -133,11 +136,19 @@ function getLocalizedSignDialogue(key: string, lang: AppLanguage): DialogueSessi
   return null;
 }
 
-export default function App({ gameState, setGameState, onMap }: {
+export default function App({ gameState, setGameState, onMap,initialRun }: {
+  initialRun:Run|null;
   gameState: SavedGameState;
   setGameState: React.Dispatch<React.SetStateAction<SavedGameState>>;
   onMap: () => void;
 }) {
+  const [atlasOpen,setAtlasOpen]=useState(false);
+  const [run,setRun]=useState<Run|null>(initialRun);
+  const [atlasLocked,setAtlasLocked]=useState(false);
+  const atlas=gameState.pedagogical.atlas;
+  const reunion=run?.n===11&&run.day===null&&atlas.results.length===12;
+  const expeditionScene=run?(reunion?'exterior':worlds[indexOfRun(run)]):null;
+  const posing=!!run&&run.day===null&&run.n%2===1&&atlas.results.length>run.n;
   const [songIndex,setSongIndex]=useState<number|null>(null);
   const [dedication,setDedication]=useState<number|null>(null);
   const waterSong=gameState.pedagogical.waterSong;
@@ -220,7 +231,9 @@ export default function App({ gameState, setGameState, onMap }: {
     runtimeRef.current.closeUp = speaker && songIndex !== null
       ? { x: speaker.x, z: speaker.z, reveal: waterStage > songIndex ? waterStage : undefined }
       : null;
-    runtimeRef.current.controlsLocked = Boolean(
+    runtimeRef.current.expedition=!!run;
+    runtimeRef.current.pose=posing;
+    runtimeRef.current.controlsLocked = Boolean(atlasOpen || atlasLocked ||
       songIndex!==null || dedication!==null ||
       activeMenu ||
         activeActivity ||
@@ -243,7 +256,7 @@ export default function App({ gameState, setGameState, onMap }: {
       inp.jumpPressed = false;
     }
   }, [
-    songIndex,waterStage,dedication,activeMenu,
+    songIndex,waterStage,dedication,activeMenu,atlasOpen,atlasLocked,run,posing,
     activeActivity,
     activeExplainer,
     activeMiniGame,
@@ -257,7 +270,7 @@ export default function App({ gameState, setGameState, onMap }: {
   // Trigger joyful celebration banner automatically when explorer levels up
   useEffect(() => {
     const info = InventorySystem.getExplorerLevel(gameState.pedagogical.totalPoints);
-    if (info.level > prevLevelRef.current && songIndex===null) {
+    if (info.level > prevLevelRef.current && songIndex===null && !run) {
       const ui = getUiCopy(language);
       const rankTitle = getExplorerLevelTitle(info.level, language);
       AudioManager.playSuccess();
@@ -385,6 +398,17 @@ export default function App({ gameState, setGameState, onMap }: {
     []
   );
 
+  useEffect(()=>{
+    if(!expeditionScene)return;
+    const dest=expeditionScene;
+    setCelebration(null);
+    const rt=runtimeRef.current;
+    rt.cameraPitch=.23;
+    rt.cameraDistance=7.6;
+    rt.hoverboardActive=false;
+    if(dest==='exterior')transitionToScene(dest,[0,0,8],0,'kimu_plaza');
+    else transitionToScene(dest,[0,0,11.2],Math.PI,dest==='zientzia'?'zientzia_gunea':dest);
+  },[run,expeditionScene,transitionToScene]);
   const visitSong = () => {
     if(isTransitioning || runtimeRef.current.arenaRaceActive)return;
     const person=route[waterStage];
@@ -619,7 +643,7 @@ export default function App({ gameState, setGameState, onMap }: {
       }
 
       // Seamless walk-through teleportation when stepping straight into a dimensional portal vortex
-      if (!rt.controlsLocked && performance.now() > rt.portalCooldownUntil) {
+      if (!rt.controlsLocked && !rt.expedition && performance.now() > rt.portalCooldownUntil) {
         if (rt.scene === 'exterior') {
           const portalEntries: {
             id: DistrictId;
@@ -1876,12 +1900,12 @@ export default function App({ gameState, setGameState, onMap }: {
         sceneId={gameState.narrative.scene}
         language={language}
         graphicsQuality={gameState.preferences.graphicsQuality}
-        skyPreset={dedication!==null?'sunset':gameState.preferences.skyPreset}
+        skyPreset={reunion?'morning':dedication!==null?'sunset':gameState.preferences.skyPreset}
         cameraSensitivity={gameState.preferences.cameraSensitivity}
         runtimeRef={runtimeRef}
-        waterStage={waterStage}
+        waterStage={waterStage} atlas={atlas} run={isTransitioning?null:run}
         questTargetPos={
-          gameState.narrative.scene === 'exterior' && songIndex===null && dedication===null ?
+          !run && gameState.narrative.scene === 'exterior' && songIndex===null && dedication===null ?
             guide ? [guide.x,0,guide.z] : activeQuest.targetPosition : null
         }
         nearestTargetId={hud.nearestTarget?.id ?? null}
@@ -1895,15 +1919,22 @@ export default function App({ gameState, setGameState, onMap }: {
         zientziaCompleted={gameState.pedagogical.activities.zientzia.completed}
         avatar={gameState.narrative.avatar}
         homeTheme={gameState.narrative.homeTheme}
-        onClickInteractable={handleClickInteractable}
-        onInteractKey={handleInteract}
-        onPauseKey={handlePauseKey}
-        onRespawnKey={handleRespawn}
+        onClickInteractable={run?()=>{}:handleClickInteractable}
+        onInteractKey={run?()=>{}:handleInteract}
+        onPauseKey={atlasOpen?()=>setAtlasOpen(false):run?()=>setAtlasOpen(true):handlePauseKey}
+        onRespawnKey={run?()=>setRun({...run}):handleRespawn}
         onHoverToggleKey={handleToggleHoverboard}
         onEmoteKey={handleEmote}
       />
 
-      {songIndex!==null?<SongPanel n={songIndex} lang={language} song={waterSong}
+      {atlasOpen&&<AtlasBook lang={language} atlas={atlas} close={()=>setAtlasOpen(false)}
+        equip={equipped=>setGameState(g=>({...g,pedagogical:{...g.pedagogical,atlas:{...g.pedagogical.atlas,equipped}}}))}
+        launch={r=>{setAtlasOpen(false);setRun(r)}}/>}
+      {run?(!isTransitioning&&gameState.narrative.scene===expeditionScene&&
+      <AtlasPlay key={run.n+'-'+run.day} rt={runtimeRef} run={run} atlas={atlas} lang={language}
+        lock={setAtlasLocked} book={()=>setAtlasOpen(true)} leave={()=>{setRun(null);setCelebration(null)}}
+        travel={setRun} touch={gameState.preferences.showTouchControls}
+        submit={picks=>setGameState(g=>({...g,pedagogical:answerAtlas(g.pedagogical,run,picks)}))}/>):songIndex!==null?<SongPanel n={songIndex} lang={language} song={waterSong}
         exit={()=>setSongIndex(null)}
         respond={answer=>{
           setGameState(prev=>({...prev,pedagogical:attemptSong(prev.pedagogical,songIndex,answer)}));
@@ -1915,7 +1946,7 @@ export default function App({ gameState, setGameState, onMap }: {
         }}
       /> : dedication!==null?<Festival lang={language} choice={dedication} onExit={endFestival}/>:
       <WorldUI
-        onVisitSong={visitSong}
+        onAtlas={()=>setAtlasOpen(true)} onVisitSong={visitSong}
         onToggleSong={()=>setGameState(prev=>({...prev,pedagogical:{...prev.pedagogical,waterSong:{...prev.pedagogical.waterSong,tracking:!prev.pedagogical.waterSong.tracking}}}))}
         gameState={gameState}
         language={language}

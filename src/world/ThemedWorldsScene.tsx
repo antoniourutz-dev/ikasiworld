@@ -71,7 +71,7 @@ const WORLD_PALETTES: Record<AcademyId, WorldThemePalette> = {
     skyMid: '#0d4f49',
     skyHorizon: '#5eead4',
     fogColor: '#0e3d3a',
-    fogDensity: 0.0085,
+    fogDensity: .015,
     hemiSky: '#a7f3d0',
     hemiGround: '#1a2e22',
     hemiIntensity: 0.92,
@@ -99,9 +99,9 @@ const WORLD_PALETTES: Record<AcademyId, WorldThemePalette> = {
   natura: {
     skyTop: '#0369a1',
     skyMid: '#38bdf8',
-    skyHorizon: '#d9f99d',
+    skyHorizon: '#d8f6df',
     fogColor: '#bfead2',
-    fogDensity: 0.0045,
+    fogDensity: .013,
     hemiSky: '#ecfdf5',
     hemiGround: '#1e4d36',
     hemiIntensity: 1.08,
@@ -116,7 +116,7 @@ const WORLD_PALETTES: Record<AcademyId, WorldThemePalette> = {
     skyMid: '#d97706',
     skyHorizon: '#fef3c7',
     fogColor: '#f5dcb4',
-    fogDensity: 0.0046,
+    fogDensity: .009,
     hemiSky: '#fef3c7',
     hemiGround: '#6b4226',
     hemiIntensity: 1.06,
@@ -343,6 +343,7 @@ export const ThemedWorldsScene: React.FC<ThemedWorldsSceneProps> = ({
           vec3 col = mix(uHorizon, uMid, smoothstep(0.0, 0.34, h));
           col = mix(col, uTop, smoothstep(0.28, 0.88, h));
           gl_FragColor = vec4(col, 1.0);
+          #include <colorspace_fragment>
         }
       `,
     });
@@ -767,7 +768,7 @@ export const ThemedWorldsScene: React.FC<ThemedWorldsSceneProps> = ({
       <points ref={particlesRef} geometry={particleGeo}>
         <pointsMaterial
           color={palette.particleColor}
-          size={worldId === 'bira' ? 0.34 : 0.28}
+          size={worldId === 'bira' ? .106 : .079}
           transparent
           opacity={0.85}
           sizeAttenuation

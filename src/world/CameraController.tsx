@@ -184,7 +184,7 @@ export const CameraController: React.FC<CameraControllerProps> = ({
     // Look target just above player's shoulders with smooth look-ahead
     _target.set(
       rt.playerPos.x + lookAhead.current.x,
-      rt.playerPos.y + (rt.hoverboardActive ? 1.72 : 1.55),
+      rt.playerPos.y + (rt.expedition ? 2.22 : rt.hoverboardActive ? 1.72 : 1.55),
       rt.playerPos.z + lookAhead.current.y
     );
 
@@ -197,6 +197,15 @@ export const CameraController: React.FC<CameraControllerProps> = ({
       _target.z + Math.cos(rt.cameraYaw) * horizDist
     );
 
+    if (rt.pose) {
+      const portrait = camera instanceof THREE.PerspectiveCamera && camera.aspect < 1;
+      const groupShot = rt.scene === 'exterior';
+      const distance = portrait ? groupShot ? Math.max(5.2,3.15/camera.aspect) : 5.2 : groupShot ? 4.1 : 3.65;
+      camera.position.set(0, 1.75, 8 + distance);
+      camera.lookAt(0, portrait ? .4 : groupShot ? .69 : .77, 8);
+      rt.cameraSnapRequested = true;
+      return;
+    }
     if(rt.closeUp || rt.festivalStart !== null) {
       if(rt.festivalStart !== null){
         const seconds = Math.max(0, (performance.now()-rt.festivalStart)/1000);

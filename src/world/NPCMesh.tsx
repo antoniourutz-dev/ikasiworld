@@ -24,6 +24,10 @@ export const NPCMesh: React.FC<NPCMeshProps> = ({ npc, runtimeRef, contactShadow
   const rightLegRef = useRef<THREE.Group>(null);
   const leftArmRef = useRef<THREE.Group>(null);
   const rightArmRef = useRef<THREE.Group>(null);
+  const welcome = useRef(0);
+  const close = useRef(false);
+  const brow = useRef<THREE.Group>(null);
+  const sleeve = useRef<THREE.Group>(null);
   const crestRef = useRef<THREE.Group>(null);
 
   // Mutable patrol state stored in refs for zero React re-renders
@@ -152,6 +156,20 @@ export const NPCMesh: React.FC<NPCMeshProps> = ({ npc, runtimeRef, contactShadow
       leftArmRef.current.rotation.x = -stride * 0.78;
     }
 
+    if (!npc.isPioneer) {
+      // A short greeting on arrival, then conversational gestures with a different rhythm per guide.
+      if (isNearPlayer&&!close.current) welcome.current=2.2;
+      close.current=isNearPlayer;
+      welcome.current=Math.max(0,welcome.current-dt);
+      const phase=t*(1.9+Math.abs(npc.position[0])%1.3);
+      if(brow.current)brow.current.position.y=.006*Math.sin(phase)+(welcome.current>0?.01:0);
+      if(sleeve.current)sleeve.current.rotation.x=isNearPlayer?-.53+.22*Math.sin(phase*1.55):-.21;
+      if(leftArmRef.current){
+        leftArmRef.current.rotation.z=-.11-.08*Math.cos(phase);
+        if(npc.id==='npc_lur_music')leftArmRef.current.rotation.x=-.58-.51*Math.sin(phase*2);
+      }
+      if(upperRef.current)upperRef.current.rotation.y=.048*Math.sin(phase);
+    }
     if (face.current) {
       face.current.rotation.z = Math.sin(t * 1.8 + npc.position[0]) * (isNearPlayer ? .064 : .015);
       face.current.rotation.x = Math.sin(t * 2.4) * .035;
@@ -165,7 +183,8 @@ export const NPCMesh: React.FC<NPCMeshProps> = ({ npc, runtimeRef, contactShadow
     }
 
     if (rightArmRef.current) {
-      const targetArmZ = isNearPlayer ? 2.35 + Math.sin(t * 7.5) * 0.28 : -0.12;
+      const targetArmZ = npc.isPioneer ? (isNearPlayer ? 2.35 + Math.sin(t * 7.5) * 0.28 : -0.12)
+        : !isNearPlayer ? .09 : welcome.current>0 ? 2.45+.32*Math.sin(t*7.9) : .46+.19*Math.sin(t*2.7+npc.position[0]);
       rightArmRef.current.rotation.z = THREE.MathUtils.damp(
         rightArmRef.current.rotation.z,
         targetArmZ,
@@ -236,6 +255,16 @@ export const NPCMesh: React.FC<NPCMeshProps> = ({ npc, runtimeRef, contactShadow
           <torusGeometry args={[0.18, 0.055, 8, 14]} />
         </mesh>
 
+        {!npc.isPioneer&&<>
+          <mesh position={[0,.798,0]} material={mats.pants}><cylinderGeometry args={[.246,.249,.088,16]}/></mesh>
+          <mesh position={[0,.817,.234]} material={mats.scarf}><boxGeometry args={[.124,.083,.045]}/></mesh>
+          <mesh position={[0,1.073,.226]} material={mats.scarf}><boxGeometry args={[.021,.441,.015]}/></mesh>
+          <mesh position={[-.098,1.193,.197]} rotation={[0,-.42,0]} material={mats.collar}><boxGeometry args={[.116,.132,.022]}/></mesh>
+          <mesh position={[-.104,1.214,.215]} material={mats.scarf}><octahedronGeometry args={[.034]}/></mesh>
+          <mesh position={[.118,1.277,.18]} rotation={[.13,.14,.29]} material={mats.scarf}><capsuleGeometry args={[.046,.23,5,8]}/></mesh>
+
+          {npc.id==='npc_leire_mill'&&<mesh position={[0,1,.19]} material={mats.collar}><boxGeometry args={[.3,.49,.108]}/></mesh>}
+        </>}
         {/* Left arm pivoted at shoulder */}
         <group ref={leftArmRef} position={[-0.26, 1.32, 0]}>
           <mesh material={mats.skin} position={[-.055,-.5,0]}><sphereGeometry args={[.079,10,8]}/></mesh>
@@ -246,10 +275,18 @@ export const NPCMesh: React.FC<NPCMeshProps> = ({ npc, runtimeRef, contactShadow
 
         {/* Right arm pivoted at shoulder for greeting wave & walk swing */}
         <group ref={rightArmRef} position={[0.26, 1.32, 0]}>
-          <mesh material={mats.skin} position={[.055,-.5,0]}><sphereGeometry args={[.079,10,8]}/></mesh>
+          {npc.isPioneer?<><mesh material={mats.skin} position={[.055,-.5,0]}><sphereGeometry args={[.079,10,8]}/></mesh>
           <mesh position={[0.03, -0.24, 0]} material={mats.shirt} castShadow>
             <capsuleGeometry args={[0.072, 0.36, 5, 8]} />
-          </mesh>
+          </mesh></>:<>
+          <mesh position={[.02,-.113,0]} material={mats.shirt} castShadow><capsuleGeometry args={[.088,.195,6,10]}/></mesh>
+          <group ref={sleeve} position={[.02,-.224,0]}>
+           <mesh position={[0,-.083,0]} material={mats.shirt}><capsuleGeometry args={[.086,.16,6,10]}/></mesh>
+           <mesh position={[0,-.175,0]} material={mats.collar}><cylinderGeometry args={[.092,.094,.045,12]}/></mesh>
+           <mesh position={[0,-.258,0]} material={mats.skin}><sphereGeometry args={[.086,12,9]}/></mesh>
+           <mesh position={[-.059,-.23,.049]} material={mats.skin}><sphereGeometry args={[.036,8,7]}/></mesh>
+          </group>
+          </>}
         </group>
 
         {/* Head */}
@@ -271,6 +308,14 @@ export const NPCMesh: React.FC<NPCMeshProps> = ({ npc, runtimeRef, contactShadow
               </mesh>
             </>
           )}
+          {!npc.isPioneer&&<>
+            <group ref={brow}>{[-1,1].map(side=><mesh key={side} material={mats.hair}
+             rotation={[0,side*.37,-side*.1]} position={[side*.082,.044,.194]} scale={[3.5,.75,.9]}><sphereGeometry args={[.009,10,6]}/></mesh>)}</group>
+            {[-1,1].map(side=><mesh key={side} material={mats.hair} position={[side*.113,.129,.125]} scale={[1.3,.73,.96]} rotation={[0,side*.44,-.4]}><sphereGeometry args={[.074,12,10]}/></mesh>)}
+            {npc.id==='npc_ibon_bridge'&&[-1,1].map(side=><mesh key={side} position={[side*.125,-.052,.171]} material={mats.hair}><sphereGeometry args={[.009,6,5]}/></mesh>)}
+            {npc.id==='npc_leire_mill'&&[-1,1].map(side=><mesh key={side} position={[side*.213,-.064,.028]} material={mats.scarf}><octahedronGeometry args={[.029]}/></mesh>)}
+            {npc.id==='npc_oihane_natura'&&<mesh position={[.166,.152,.093]} scale={[1,1.94,.5]} rotation={[0,0,-.7]} material={mats.scarf}><sphereGeometry args={[.063,10,7]}/></mesh>}
+          </>}
           <group ref={eyelids}>
             {[-1,1].map(side=><group key={side} position={[side*.082,-.006,.198]}>
               <mesh material={mats.eyes} scale={[.77,1.22,.64]}><sphereGeometry args={[.027,12,10]}/></mesh>

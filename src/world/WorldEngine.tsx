@@ -22,6 +22,9 @@ import { InteriorScene } from './InteriorScene';
 import { ThemedWorldsScene } from './ThemedWorldsScene';
 import { ArcadeWorldScene } from './ArcadeWorldScene';
 import { InteractableMarkers3D } from './InteractableMarkers3D';
+import type {Atlas, Run} from '../systems/Atlas';
+import {LivingWorld} from './LivingWorld';
+import {TrailScene} from './TrailScene';
 import { WorldRuntimeState } from './RuntimeBridge';
 
 interface WorldEngineProps {
@@ -31,7 +34,7 @@ interface WorldEngineProps {
   language: AppLanguage;
   cameraSensitivity: number;
   runtimeRef: React.MutableRefObject<WorldRuntimeState>;
-  waterStage: number;
+  atlas:Atlas; run:Run|null; waterStage: number;
   questTargetPos: [number, number, number] | null;
   nearestTargetId: string | null;
   crystals: string[];
@@ -89,7 +92,7 @@ const EnvironmentAndLightingRig: React.FC<{
   }, [gl, scene]);
 
   useEffect(() => {
-    scene.environmentIntensity = sceneId === 'exterior' ? (skyPreset === 'night' ? .09 : .32) : 1;
+    scene.environmentIntensity = sceneId === 'exterior' ? (skyPreset === 'night' ? .09 : .32) : sceneId==='etxea'?.82:.27;
   }, [scene,sceneId,skyPreset]);
 
   // Indoor background & fog only when inside Nire Etxea (themed worlds own their sky & fog)
@@ -144,7 +147,7 @@ const SceneContents: React.FC<{
   cameraSensitivity: number;
   isSoftwareGl: boolean;
   runtimeRef: React.MutableRefObject<WorldRuntimeState>;
-  waterStage: number;
+  atlas:Atlas; run:Run|null; waterStage: number;
   questTargetPos: [number, number, number] | null;
   nearestTargetId: string | null;
   crystals: string[];
@@ -166,7 +169,7 @@ const SceneContents: React.FC<{
   cameraSensitivity,
   isSoftwareGl,
   runtimeRef,
-  waterStage,
+  atlas,run,waterStage,
   questTargetPos,
   nearestTargetId,
   crystals,
@@ -208,13 +211,15 @@ const SceneContents: React.FC<{
       />
       <CameraController runtimeRef={runtimeRef} sensitivity={cameraSensitivity} />
       <KimuCompanion runtimeRef={runtimeRef} crystals={crystals} />
-      <InteractableMarkers3D
+      <LivingWorld key={sceneId} scene={sceneId} low={isSoftwareGl||graphicsQuality==='low'} shadow={textures.contactShadow} count={Math.floor(atlas.results.length/2)}/>
+      <TrailScene atlas={atlas} run={run} rt={runtimeRef} scene={sceneId} />
+      {!run&&<InteractableMarkers3D
         sceneId={sceneId}
         runtimeRef={runtimeRef}
         nearestTargetId={nearestTargetId}
         collectedChests={collectedChests}
         onClickInteractable={onClickInteractable}
-      />
+      />}
 
       {sceneId === 'exterior' ? (
         <BasqueCityScene
@@ -269,7 +274,7 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
   language,
   cameraSensitivity,
   runtimeRef,
-  waterStage,
+  atlas,run,waterStage,
   questTargetPos,
   nearestTargetId,
   crystals,
@@ -519,7 +524,7 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
           cameraSensitivity={cameraSensitivity}
           isSoftwareGl={isSoftwareGl}
           runtimeRef={runtimeRef}
-          waterStage={waterStage}
+          waterStage={waterStage} atlas={atlas} run={run}
           questTargetPos={questTargetPos}
           nearestTargetId={nearestTargetId}
           crystals={crystals}
