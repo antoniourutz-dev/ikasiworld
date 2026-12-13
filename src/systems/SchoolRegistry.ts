@@ -125,6 +125,24 @@ export const SCHOOL_REGISTRY: Record<DistrictId, SchoolDefinition> = {
     activityId: 'natura',
     hasInterior: true,
   },
+  historia: {
+    id: 'historia',
+    name: 'Portal Historia — Ciudadela del Tiempo',
+    subtitle: 'Mundo de Historia y Civilizaciones',
+    category: 'academy',
+    accentColor: '#d97706',
+    position: [0, 0, 56],
+    doorPosition: [0, 0, 53.8],
+    exteriorReturnPosition: [0, 0, 49.8],
+    interiorSceneId: 'historia',
+    discoveryRadius: 17,
+    description:
+      'Arco clásico al sur del valle que abre la Ciudadela del Tiempo: Prehistoria, Antigüedad, Edad Media, Edad Moderna y Edad Contemporánea.',
+    kimuIntro:
+      '¡Has encontrado el Portal de Historia! Crúzalo para viajar a la Ciudadela del Tiempo junto a Hipatia de Alejandría.',
+    activityId: 'historia',
+    hasInterior: true,
+  },
   arcade: {
     id: 'arcade',
     name: 'Portal Arcade — Salón Neo-Retro',
@@ -137,9 +155,9 @@ export const SCHOOL_REGISTRY: Record<DistrictId, SchoolDefinition> = {
     interiorSceneId: 'arcade',
     discoveryRadius: 11.5,
     description:
-      'Mundo neo-retro con 5 cabinas arcade jugables en tiempo real dedicadas a Matemáticas, Música, Euskera, Ciencia y Naturaleza.',
+      'Mundo neo-retro con 6 cabinas arcade jugables en tiempo real dedicadas a Matemáticas, Música, Euskera, Ciencia, Naturaleza e Historia.',
     kimuIntro:
-      '¡Al oeste tras la Plaza Sonora brilla el Portal Arcade! Crúzalo para jugar a 5 cabinas arcade educativas y ganar monedas.',
+      '¡Al oeste tras la Plaza Sonora brilla el Portal Arcade! Crúzalo para jugar a 6 cabinas arcade educativas y ganar monedas.',
     hasInterior: true,
   },
   ikasigune_arena: {

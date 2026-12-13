@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Flame,
   Gamepad2,
+  Landmark,
   Leaf,
   Mountain,
   Music,
@@ -389,6 +390,134 @@ const NATURA_ROUNDS: NatureTrilingualRound[] = [
   },
 ];
 
+/* ============================================================================
+   6. HISTORIA — DETECTIVE DE RELIQUIAS E INVENTOS
+   ============================================================================ */
+interface HistoriaRound {
+  category: Record<AppLanguage, string>;
+  prompt: Record<AppLanguage, string>;
+  options: Record<AppLanguage, string[]>;
+  answerIdx: number;
+  explanation: Record<AppLanguage, string>;
+}
+
+const HISTORIA_ROUNDS: HistoriaRound[] = [
+  {
+    category: { es: 'Prehistoria', eu: 'Historiaurrea', en: 'Prehistory' },
+    prompt: {
+      es: '¿Qué gran hallazgo prehistórico guarda la cueva vasca de Santimamiñe y Ekain?',
+      eu: 'Zer aurkikuntza handi gordetzen dute Santimamiñe eta Ekain euskal haitzuloek?',
+      en: 'What extraordinary prehistoric treasure is preserved in Basque caves like Ekain and Santimamiñe?',
+    },
+    options: {
+      es: ['Pinturas rupestres de bisontes y caballos', 'Un reloj mecánico medieval', 'Un telescopio de cristal', 'Una máquina de vapor'],
+      eu: ['Bisonte eta zaldien labar-pinturak', 'Erdi Aroko erloju mekanikoa', 'Kristalezko teleskopioa', 'Lurrun-makina'],
+      en: ['Cave paintings of bison and horses', 'A medieval gear clock', 'A glass telescope', 'A steam locomotive'],
+    },
+    answerIdx: 0,
+    explanation: {
+      es: 'Hace ~14.000 años, los primeros artistas pintaron animales con ocre natural y carbón.',
+      eu: 'Duela 14.000 urte inguru, lehen artistek okre eta ikatz naturalez margotu zituzten animaliak.',
+      en: 'Around 14,000 years ago, Paleolithic artists painted animals using natural ochre and charcoal.',
+    },
+  },
+  {
+    category: { es: 'Edad Antigua', eu: 'Antzinaroa', en: 'Antiquity' },
+    prompt: {
+      es: '¿Qué invento nacido en Sumeria hacia el 3.300 a.C. dio comienzo a la Historia escrita?',
+      eu: 'K.a. 3.300 inguruan Sumerian sortutako zein asmakizunek eman zion hasiera Historiari?',
+      en: 'Which invention in Sumer around 3300 BCE marked the start of recorded History?',
+    },
+    options: {
+      es: ['La escritura en tablillas de arcilla', 'La brújula oceánica', 'El avión a motor', 'La radio portátil'],
+      eu: ['Buztinezko taulatxoetako idazkera', 'Itsas iparrorratza', 'Hegazkin motorduna', 'Irrati eramangarria'],
+      en: ['Writing on clay tablets', 'The ocean compass', 'The powered airplane', 'Portable radio'],
+    },
+    answerIdx: 0,
+    explanation: {
+      es: 'Con la escritura cuneiforme se pudieron registrar leyes, cosechas, cuentos y astronomía.',
+      eu: 'Idazkera kuneiformearekin legeak, uztak, ipuinak eta astronomia idatzi ziren lehen aldiz.',
+      en: 'Cuneiform writing made it possible to record laws, harvests, stories, and star charts.',
+    },
+  },
+  {
+    category: { es: 'Ingeniería Romana', eu: 'Erromatar Ingeniaritza', en: 'Roman Engineering' },
+    prompt: {
+      es: '¿Para qué construían los romanos enormes acueductos con arcos de piedra?',
+      eu: 'Zertarako eraikitzen zituzten erromatarrek harrizko arkudun akueduktu handiak?',
+      en: 'Why did the Romans build monumental stone-arched aqueducts?',
+    },
+    options: {
+      es: ['Para transportar agua limpia desde los manantiales a las ciudades', 'Para aparcar barcos voladores', 'Para guardar nieve espacial', 'Para producir electricidad'],
+      eu: ['Iturburuetatik hirietara ur garbia eramateko', 'Ontzi hegalariak aparkatzeko', 'Espazioko elurra gordetzeko', 'Elektrizitatea sortzeko'],
+      en: ['To carry fresh water from mountain springs to cities', 'To park flying ships', 'To store cosmic snow', 'To generate electricity'],
+    },
+    answerIdx: 0,
+    explanation: {
+      es: 'Usaban la gravedad y una suave pendiente constante para llevar agua a fuentes y termas.',
+      eu: 'Grabitatea eta malda leuna erabiliz ura hirietako iturri eta termetara eramaten zuten.',
+      en: 'Using gravity and a gentle slope, aqueducts delivered fresh water to fountains and public baths.',
+    },
+  },
+  {
+    category: { es: 'Edad Antigua · Ciencia', eu: 'Antzinaroa · Zientzia', en: 'Antiquity · Science' },
+    prompt: {
+      es: '¿Qué gran sabia dirigió la escuela de astronomía y matemáticas de Alejandría?',
+      eu: 'Zein emakume jakintsuk gidatu zuen Alexandriako astronomia eta matematika eskola?',
+      en: 'Which trailblazing scholar led the school of astronomy and mathematics in Alexandria?',
+    },
+    options: {
+      es: ['Hipatia de Alejandría', 'Neil Armstrong', 'Julio Verne', 'Gutenberg'],
+      eu: ['Alexandriako Hipatia', 'Neil Armstrong', 'Julio Verne', 'Gutenberg'],
+      en: ['Hypatia of Alexandria', 'Neil Armstrong', 'Jules Verne', 'Gutenberg'],
+    },
+    answerIdx: 0,
+    explanation: {
+      es: 'Hipatia enseñó geometría, perfeccionó el astrolabio y defendió el pensamiento científico.',
+      eu: 'Hipatiak geometria irakatsi zuen, astrolabioa hobetu zuen eta jakintza zientifikoa babestu zuen.',
+      en: 'Hypatia taught geometry, refined the astrolabe, and championed scientific inquiry.',
+    },
+  },
+  {
+    category: { es: 'Edad Moderna', eu: 'Aro Modernoa', en: 'Early Modern Age' },
+    prompt: {
+      es: '¿Qué logró el navegante vasco Juan Sebastián Elkano en 1522 al mando de la Nao Victoria?',
+      eu: 'Zer lortu zuen 1522an Juan Sebastian Elkano getariar nabigatzaileak Victoria itsasontziarekin?',
+      en: 'What historic feat did Basque navigator Juan Sebastián Elkano achieve in 1522 aboard Nao Victoria?',
+    },
+    options: {
+      es: ['Completar la primera vuelta al mundo por mar', 'Construir la primera pirámide', 'Inventar el teléfono móvil', 'Descubrir los rayos X'],
+      eu: ['Munduari itsasoz lehen bira osatzea', 'Lehen piramidea eraikitzea', 'Telefono mugikorra asmatzea', 'X izpiak aurkitzea'],
+      en: ['Complete humanity’s first sea circumnavigation of Earth', 'Build the first pyramid', 'Invent the smartphone', 'Discover X-rays'],
+    },
+    answerIdx: 0,
+    explanation: {
+      es: 'Partieron cinco naves y tras tres años navegando, Elkano demostró en la práctica que la Tierra es redonda.',
+      eu: 'Hiru urteko bidaia gogorraren ostean, Elkanok Lurra biribila dela frogatu zuen praktikoki.',
+      en: 'After a three-year ocean voyage, Elkano proved by sailing around the globe that Earth is round.',
+    },
+  },
+  {
+    category: { es: 'Edad Contemporánea', eu: 'Aro Garaikidea', en: 'Contemporary Age' },
+    prompt: {
+      es: '¿Qué invento impulsó la Revolución Industrial transformando barcos y ferrocarriles?',
+      eu: 'Zein asmakizunek bultzatu zuen Industria Iraultza itsasontziak eta trenak eraldatuz?',
+      en: 'Which invention powered the Industrial Revolution, transforming railways and ships?',
+    },
+    options: {
+      es: ['La máquina de vapor', 'El arco y la flecha', 'El pergamino de cuero', 'El reloj de arena'],
+      eu: ['Lurrun-makina', 'Arkua eta gezia', 'Larruzko pergaminoa', 'Hareazko erlojua'],
+      en: ['The steam engine', 'The bow and arrow', 'Animal parchment', 'The sand hourglass'],
+    },
+    answerIdx: 0,
+    explanation: {
+      es: 'La máquina de vapor aprovechó el agua hervida para mover trenes, telares y fábricas.',
+      eu: 'Lurrun-makinak irakindako uraren indarra erabili zuen trenak eta tailerrak mugitzeko.',
+      en: 'The steam engine converted boiling water pressure into motion for locomotives and workshops.',
+    },
+  },
+];
+
 const HEADER_META: Record<
   AcademyId,
   {
@@ -447,6 +576,16 @@ const HEADER_META: Record<
     },
     accent: '#10b981',
     Icon: Leaf,
+  },
+  historia: {
+    title: { es: 'Detective de Reliquias e Inventos', eu: 'Erlikia eta Asmakizunen Detektibea', en: 'Relics & Inventions Detective' },
+    subtitle: {
+      es: 'Ciudadela del Tiempo · Descubre civilizaciones y pioneras',
+      eu: 'Denboraren Gotorlekua · Ezagutu zibilizazioak eta aitzindariak',
+      en: 'Citadel of Time · Uncover civilizations & pioneers',
+    },
+    accent: '#d97706',
+    Icon: Landmark,
   },
 };
 
@@ -524,6 +663,7 @@ export const WorldMiniGameModal: React.FC<WorldMiniGameModalProps> = ({
     setSelectedOption(choice);
 
     const natRound = NATURA_ROUNDS[roundIdx];
+    const histRound = HISTORIA_ROUNDS[roundIdx];
     const correctAnswer =
       academyId === 'ku'
         ? KU_ROUNDS[roundIdx].answer
@@ -531,7 +671,9 @@ export const WorldMiniGameModal: React.FC<WorldMiniGameModalProps> = ({
           ? DOINU_ROUNDS[roundIdx].answer
           : academyId === 'natura'
             ? natRound.options[language][natRound.answerIdx]
-            : ZIENTZIA_ROUNDS[roundIdx].answer;
+            : academyId === 'historia'
+              ? histRound.options[language][histRound.answerIdx]
+              : ZIENTZIA_ROUNDS[roundIdx].answer;
 
     const tipText =
       academyId === 'ku'
@@ -540,7 +682,9 @@ export const WorldMiniGameModal: React.FC<WorldMiniGameModalProps> = ({
           ? DOINU_ROUNDS[roundIdx].tip
           : academyId === 'natura'
             ? natRound.explanation[language]
-            : ZIENTZIA_ROUNDS[roundIdx].explanation;
+            : academyId === 'historia'
+              ? histRound.explanation[language]
+              : ZIENTZIA_ROUNDS[roundIdx].explanation;
 
     const isOk = choice === correctAnswer;
     let nextCorrect = correctCount;
@@ -950,6 +1094,55 @@ export const WorldMiniGameModal: React.FC<WorldMiniGameModalProps> = ({
                   const isAnswer = oIdx === NATURA_ROUNDS[roundIdx].answerIdx;
                   let cls =
                     'bg-[#0e1821] border-white/12 hover:border-emerald-400/70 text-white';
+                  if (selectedOption) {
+                    if (isAnswer) cls = 'bg-emerald-500/25 border-emerald-400 text-emerald-200';
+                    else if (isPicked) cls = 'bg-rose-500/25 border-rose-400 text-rose-200';
+                    else cls = 'bg-[#0e1821] border-white/5 text-slate-500';
+                  }
+                  return (
+                    <button
+                      key={opt}
+                      type="button"
+                      disabled={Boolean(selectedOption)}
+                      onClick={() => handleAnswerQuiz(opt)}
+                      className={`p-3.5 rounded-xl border text-left text-sm font-semibold transition-colors ${cls}`}
+                    >
+                      {opt}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {feedback && (
+                <div
+                  className={`p-3 rounded-xl text-xs font-medium border ${
+                    feedback.ok
+                      ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200'
+                      : 'bg-amber-500/15 border-amber-400/40 text-amber-200'
+                  }`}
+                >
+                  {feedback.text}
+                </div>
+              )}
+            </div>
+          ) : academyId === 'historia' ? (
+            /* ==================== HISTORIA: DETECTIVE DE RELIQUIAS ==================== */
+            <div className="space-y-4">
+              <div className="p-4 rounded-xl bg-[#0d1720] border border-amber-400/25">
+                <div className="text-xs font-semibold text-amber-300">
+                  {HISTORIA_ROUNDS[roundIdx].category[language]} · #{roundIdx + 1}
+                </div>
+                <h3 className="text-lg font-bold text-white mt-1">
+                  {HISTORIA_ROUNDS[roundIdx].prompt[language]}
+                </h3>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {HISTORIA_ROUNDS[roundIdx].options[language].map((opt, oIdx) => {
+                  const isPicked = selectedOption === opt;
+                  const isAnswer = oIdx === HISTORIA_ROUNDS[roundIdx].answerIdx;
+                  let cls =
+                    'bg-[#0e1821] border-white/12 hover:border-amber-400/70 text-white';
                   if (selectedOption) {
                     if (isAnswer) cls = 'bg-emerald-500/25 border-emerald-400 text-emerald-200';
                     else if (isPicked) cls = 'bg-rose-500/25 border-rose-400 text-rose-200';

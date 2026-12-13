@@ -456,28 +456,29 @@ export const InteriorScene: React.FC<InteriorSceneProps> = ({
             </mesh>
           </group>
 
-          {/* Trophy & Badge Showcase Pedestal (North Wall — 6 Live 3D Trophy Slots) */}
+          {/* Trophy & Badge Showcase Pedestal (North Wall — 7 Live 3D Trophy Slots) */}
           <group position={[0, 0, -3.8]}>
             <mesh position={[0, 0.55, 0]} material={mats.wallStone} castShadow>
-              <boxGeometry args={[6.0, 1.1, 1.3]} />
+              <boxGeometry args={[6.4, 1.1, 1.3]} />
             </mesh>
             {[
-              { id: 'ku_architect', x: -2.4, mat: mats.kuBlue },
-              { id: 'doinu_musician', x: -1.44, mat: mats.doinuAmber },
-              { id: 'bira_speaker', x: -0.48, mat: mats.biraGreen },
-              { id: 'zientzia_innovator', x: 0.48, mat: mats.exitGlow },
-              { id: 'ikasigune_explorer', x: 1.44, mat: mats.brass },
-              { id: 'valley_guardian', x: 2.4, mat: mats.kuBlue },
+              { id: 'ku_architect', x: -2.55, mat: mats.kuBlue },
+              { id: 'doinu_musician', x: -1.7, mat: mats.doinuAmber },
+              { id: 'bira_speaker', x: -0.85, mat: mats.biraGreen },
+              { id: 'zientzia_innovator', x: 0, mat: mats.exitGlow },
+              { id: 'natura_guardian', x: 0.85, mat: mats.biraGreen },
+              { id: 'historia_chronicler', x: 1.7, mat: mats.doinuAmber },
+              { id: 'ikasigune_explorer', x: 2.55, mat: mats.brass },
             ].map((slot) => {
               const unlocked = earnedBadges.includes(slot.id);
               return (
                 <group key={slot.id} position={[slot.x, 1.15, 0]}>
                   <mesh material={mats.steel}>
-                    <cylinderGeometry args={[0.28, 0.34, 0.14, 14]} />
+                    <cylinderGeometry args={[0.26, 0.32, 0.14, 14]} />
                   </mesh>
                   {unlocked && (
                     <mesh position={[0, 0.42, 0]} material={slot.mat} castShadow>
-                      <octahedronGeometry args={[0.26, 0]} />
+                      <octahedronGeometry args={[0.25, 0]} />
                     </mesh>
                   )}
                 </group>

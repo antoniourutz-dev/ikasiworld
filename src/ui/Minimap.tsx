@@ -28,6 +28,7 @@ const SHORT_SCENE_LABELS: Record<SceneId, Record<AppLanguage, string>> = {
   bira: { es: 'Bosque Leyendas', eu: 'Kondairaren Basoa', en: 'Forest of Legends' },
   zientzia: { es: 'Obs. Cósmico', eu: 'Behatoki Kosmikoa', en: 'Cosmic Observatory' },
   natura: { es: 'Valle Biosfera', eu: 'Biosferaren Harana', en: 'Biosphere Valley' },
+  historia: { es: 'Ciudadela Tiempo', eu: 'Denboraren Gotor.', en: 'Citadel of Time' },
   arcade: { es: 'Salón Arcade', eu: 'Arcade Aretoa', en: 'Arcade Hall' },
   etxea: { es: 'Nire Etxea', eu: 'Nire Etxea', en: 'Nire Etxea' },
 };
@@ -59,6 +60,7 @@ export const Minimap: React.FC<MinimapProps> = ({
     bira: { bg: '#10342b', rim: '#34d399' },
     zientzia: { bg: '#0b1830', rim: '#22d3ee' },
     natura: { bg: '#0d3629', rim: '#10b981' },
+    historia: { bg: '#2f1e0f', rim: '#d97706' },
     arcade: { bg: '#21103a', rim: '#e879f9' },
   };
   const themedRadar = worldRadarAccent[scene];
@@ -99,7 +101,7 @@ export const Minimap: React.FC<MinimapProps> = ({
                 <line x1="60" y1="60" x2={toMapCoord(-28)} y2={toMapCoord(26)} />
                 <line x1="60" y1="60" x2={toMapCoord(24)} y2={toMapCoord(26)} />
                 <line x1="60" y1="60" x2={toMapCoord(0)} y2={toMapCoord(-52)} />
-                <line x1="60" y1="60" x2={toMapCoord(0)} y2={toMapCoord(32)} />
+                <line x1="60" y1="60" x2={toMapCoord(0)} y2={toMapCoord(56)} />
                 <line x1="60" y1="60" x2={toMapCoord(64)} y2={toMapCoord(0)} />
                 <line x1="60" y1="60" x2={toMapCoord(-36)} y2={toMapCoord(0)} />
               </g>
@@ -169,11 +171,12 @@ export const Minimap: React.FC<MinimapProps> = ({
               {/* Station dots */}
               {scene === 'arcade' ? (
                 <>
-                  <circle cx="36" cy="54" r="4.2" fill="#38bdf8" stroke="#0e171f" strokeWidth="1" />
-                  <circle cx="47" cy="39" r="4.2" fill="#f59e0b" stroke="#0e171f" strokeWidth="1" />
-                  <circle cx="60" cy="34" r="4.4" fill="#34d399" stroke="#0e171f" strokeWidth="1" />
-                  <circle cx="73" cy="39" r="4.2" fill="#22d3ee" stroke="#0e171f" strokeWidth="1" />
-                  <circle cx="84" cy="54" r="4.2" fill="#4ade80" stroke="#0e171f" strokeWidth="1" />
+                  <circle cx="37" cy="56" r="4" fill="#38bdf8" stroke="#0e171f" strokeWidth="1" />
+                  <circle cx="44" cy="45" r="4" fill="#f59e0b" stroke="#0e171f" strokeWidth="1" />
+                  <circle cx="54" cy="38" r="4" fill="#34d399" stroke="#0e171f" strokeWidth="1" />
+                  <circle cx="66" cy="38" r="4" fill="#22d3ee" stroke="#0e171f" strokeWidth="1" />
+                  <circle cx="76" cy="45" r="4" fill="#4ade80" stroke="#0e171f" strokeWidth="1" />
+                  <circle cx="83" cy="56" r="4" fill="#d97706" stroke="#0e171f" strokeWidth="1" />
                 </>
               ) : (
                 <>

@@ -112,6 +112,17 @@ export const WORLD_NPCS: NPCDefinition[] = [
     scarfColor: '#fde047',
     hairColor: '#3f2718',
   },
+  {
+    id: 'npc_ander_historia',
+    name: 'Ander',
+    role: 'Historiador de la Ciudadela · Historia',
+    scene: 'historia',
+    position: [5.8, 0, -5.5],
+    yaw: -0.55,
+    shirtColor: '#92400e',
+    scarfColor: '#fde68a',
+    hairColor: '#2c1f16',
+  },
   // =========================================================================
   // ROAMING WOMEN PIONEERS (Patrolling characters sharing inspiring stories!)
   // =========================================================================
@@ -278,6 +289,28 @@ export const WORLD_NPCS: NPCDefinition[] = [
       [4.6, 0, -3.2],
     ],
   },
+  {
+    id: 'npc_pioneer_hypatia',
+    name: 'Hipatia de Alejandría',
+    role: 'Astrónoma, Matemática y Filósofa de la Antigüedad',
+    scene: 'historia',
+    position: [-5.6, 0, -1.6],
+    yaw: 1.0,
+    shirtColor: '#9f1239',
+    scarfColor: '#fde68a',
+    hairColor: '#3b2416',
+    isPioneer: true,
+    accentColor: '#f59e0b',
+    labAcademyId: 'historia',
+    patrolSpeed: 1.5,
+    patrolWaypoints: [
+      [-5.8, 0, -1.6],
+      [-5.2, 0, 6.2],
+      [5.2, 0, 6.0],
+      [6.0, 0, -1.4],
+      [0.2, 0, -6.2],
+    ],
+  },
 ];
 
 export const PIONEER_NPC_IDS: string[] = WORLD_NPCS.filter((n) => n.isPioneer).map((n) => n.id);
@@ -316,17 +349,17 @@ export class NPCSystem {
           lines:
             language === 'eu'
               ? [
-                  'Kaixo! Haran honetan 5 Atari Dimentsional handi daude, bakoitza mundu ezberdin batera irekia.',
-                  'Zeharkatu atari urdina (Matematika), urrezkoa (Musika), berde iluna (Euskara), ziana zubia zeharkatuz (Zientzia) eta hegoaldeko atari bizia (Natura)!',
+                  'Kaixo! Haran honetan 6 Atari Dimentsional handi daude, bakoitza mundu ezberdin batera irekia.',
+                  'Zeharkatu Matematika (Ku), Musika (Doinu), Euskara (Bira), Zientzia, Natura eta hegoaldeko Historia atari klasikoa!',
                 ]
               : language === 'en'
                 ? [
-                    'Kaixo! Around Kimu Plaza you will find 5 giant Dimensional Portals leading to totally different open worlds.',
-                    'Step through Sapphire (Math), Gold (Music), Emerald (Basque), Cyan across the bridge (Science), and the living South Portal (Nature)!',
+                    'Kaixo! Around Kimu Plaza you will find 6 giant Dimensional Portals leading to totally different open worlds.',
+                    'Step through Sapphire (Math), Gold (Music), Emerald (Basque), Cyan (Science), Nature, and the South Citadel Portal (History)!',
                   ]
                 : [
-                    '¡Kaixo! Alrededor del valle se alzan 5 grandes Portales Dimensionales hacia mundos totalmente distintos.',
-                    'Cruza el portal azul (Matemáticas), dorado (Música), esmeralda (Euskera), cian tras el puente (Ciencia) y el nuevo portal vivo al sur (Naturaleza).',
+                    '¡Kaixo! Alrededor del valle se alzan 6 grandes Portales Dimensionales hacia mundos totalmente distintos.',
+                    'Cruza Matemáticas (Ku), Música (Doinu), Euskera (Bira), Ciencia (Zientzia), Naturaleza (Natura) y el portal clásico del sur (Historia).',
                   ],
         };
       case 'npc_miren_arena':
@@ -479,6 +512,56 @@ export class NPCSystem {
                 ? 'Play Biosphere Guardian'
                 : 'Abrir Guardián de la Biosfera',
           onAction: onOpenActivity ? () => onOpenActivity('natura') : undefined,
+        };
+      }
+      case 'npc_ander_historia': {
+        const done = pedagogical.activities.historia.completed;
+        return {
+          speaker: 'Ander',
+          role:
+            language === 'eu'
+              ? 'Ziudadelako Historialaria · Historia'
+              : language === 'en'
+                ? 'Citadel Historian · Historia'
+                : 'Historiador de la Ciudadela · Historia',
+          accentColor: '#d97706',
+          lines:
+            language === 'eu'
+              ? done
+                ? [
+                    'Lan bikaina, Denboraren Kronikaria! Prehistoria, Antzinaroa, Erdi Aroa eta Aro Modernoa ordenatu dituzu.',
+                    'Probatu berriro ekialdeko Denboraren Makina edo mendebaldeko Errelikien Detektibea!',
+                  ]
+                : [
+                    'Ongi etorri Denboraren Ziudadelara! Hemen Historiaurretik espazioaren arora bidaiatuko duzu.',
+                    'Iparraldean Denboraren Ehungailua duzu (kronologia), ekialdean Denboraren Makina eta mendebaldean Errelikien Detektibea!',
+                  ]
+              : language === 'en'
+                ? done
+                  ? [
+                      'Splendid work, Time Chronicler! You mapped every major era from Prehistory to Modernity.',
+                      'Revisit the 5-Era Time Machine to the east or test your wits at Artifact Detective to the west!',
+                    ]
+                  : [
+                      'Welcome to the Citadel of Time! Here you will journey from prehistoric caves and Roman aqueducts to modern spaceflight.',
+                      'Explore the Timeline Loom (North), the 5-Era Time Machine (East), and Artifact Detective (West)!',
+                    ]
+                : done
+                  ? [
+                      '¡Magnífico trabajo, Cronista del Tiempo! Has conectado las 5 grandes edades de la humanidad.',
+                      'Vuelve a explorar la Máquina de las Eras al este o supera tu récord en Detective de Reliquias al oeste.',
+                    ]
+                  : [
+                      '¡Bienvenido a la Ciudadela del Tiempo! Aquí recorrerás desde las cuevas de Santimamiñe y Roma hasta la Edad Contemporánea.',
+                      'Al norte te espera el Telar del Tiempo (cronología), al este la Máquina de las Eras y al oeste el juego Detective de Reliquias.',
+                    ],
+          actionLabel:
+            language === 'eu'
+              ? 'Ireki Denboraren Ehungailua'
+              : language === 'en'
+                ? 'Open Timeline Challenge'
+                : 'Abrir Telar del Tiempo',
+          onAction: onOpenActivity ? () => onOpenActivity('historia') : undefined,
         };
       }
       case 'npc_unai_ku': {
@@ -816,18 +899,18 @@ export class NPCSystem {
             language === 'eu'
               ? [
                   'Kaixo! Elbira Zipitria naiz, Zumaian jaioa. Garai zailetan nire etxean bertan sortu nituen lehen ikastola modernoak, haurrek euskaraz, jolastuz eta pentsatuz ikas zezaten!',
-                  'IkasiGuneko 5 munduetan historiako emakume aitzindari harrigarriak dabiltza oinez: Marie Curie (Zientzia), Ada Lovelace (Ku), Clara Schumann (Doinu), Bizenta Mogel (Bira) eta Jane Goodall (Natura).',
+                  'IkasiGuneko 6 munduetan historiako emakume aitzindari harrigarriak dabiltza oinez: Marie Curie, Ada Lovelace, Clara Schumann, Bizenta Mogel, Jane Goodall eta Hipatia Alexandriakoa (Historia).',
                   'Bilatu bakoitza bere munduan, entzun beren istorioak eta parte hartu laborategi praktikoetan «Aitzindarien Ahotsak» misioa osatzeko!',
                 ]
               : language === 'en'
                 ? [
                     'Kaixo! I am Elbira Zipitria. In difficult times I opened the first modern Basque ikastolas right inside my own home so children could learn actively, creatively, and in Euskara!',
-                    'Walking across all 5 IkasiGune worlds are inspiring women pioneers: Marie Curie (Science), Ada Lovelace (Math), Clara Schumann (Music), Bizenta Mogel (Basque), and Jane Goodall (Nature).',
+                    'Walking across all 6 IkasiGune worlds are inspiring women pioneers: Marie Curie, Ada Lovelace, Clara Schumann, Bizenta Mogel, Jane Goodall, and Hypatia of Alexandria (History).',
                     'Seek them out as they stroll each world, hear their discoveries, and try their hands-on labs to complete the "Voices of Pioneers" quest!',
                   ]
                 : [
                     '¡Kaixo! Soy Elbira Zipitria, nacida en Zumaia. En épocas muy difíciles fundé las primeras ikastolas modernas en mi propia casa, enseñando de forma activa, creativa y en euskera.',
-                    'Paseando por los 5 mundos de IkasiGune encontrarás a grandes mujeres pioneras: Marie Curie (Ciencia), Ada Lovelace (Matemáticas), Clara Schumann (Música), Bizenta Mogel (Euskera) y Jane Goodall (Naturaleza).',
+                    'Paseando por los 6 mundos de IkasiGune encontrarás a grandes mujeres pioneras: Marie Curie, Ada Lovelace, Clara Schumann, Bizenta Mogel, Jane Goodall e Hipatia de Alejandría (Historia).',
                     '¡Búscalas mientras caminan por cada mundo, escucha sus historias y prueba sus laboratorios prácticos para completar la misión «Voces de Pioneras»!',
                   ],
         };
@@ -879,19 +962,55 @@ export class NPCSystem {
               ? [
                   'Kaixo jokalari! Hedy Lamarr naiz. Mundu osoan aktore ospetsua nintzen, baina filmaketen artean asmakizun zientifikoak diseinatzen nituen nire tailerrean!',
                   '1941ean, George Antheil musikariarekin batera, maiztasun-jauzien sistema asmatu nuen —piano automatiko baten 88 tekletan inspiratuta! Gaur egun teknologi horri esker funtzionatzen dute Wi-Fiak, GPSak eta Bluetoothak.',
-                  'Probatu hemen dauden 5 Arcade Makina hezitzaileak: bakoitzak matematika, musika, euskara, zientzia eta natura lantzen ditu erritmo bizian!',
+                  'Probatu hemen dauden 6 Arcade Makina hezitzaileak: matematika, musika, euskara, zientzia, natura eta historia lantzen dituzte erritmo bizian!',
                 ]
               : language === 'en'
                 ? [
                     'Hello, player! I am Hedy Lamarr. The world knew me as a famous film star, yet between scenes I invented ingenious machines at my drafting table!',
                     'In 1941, inspired by the 88 keys of a player piano, I co-invented frequency-hopping spread spectrum—the foundation of modern Wi-Fi, Bluetooth, and GPS!',
-                    'Step up to all 5 Neo-Retro Arcade Cabinets around this sky plaza to train Math, Music, Basque, Science, and Nature in real time!',
+                    'Step up to all 6 Neo-Retro Arcade Cabinets around this sky plaza to train Math, Music, Basque, Science, Nature, and History in real time!',
                   ]
                 : [
                     '¡Hola, gamer! Soy Hedy Lamarr. Todos me conocían como estrella de cine, pero entre rodaje y rodaje pasaba las noches inventando tecnología en mi mesa de trabajo.',
                     'En 1941, inspirada en las 88 teclas de una pianola, inventé el sistema de salto de frecuencia: ¡la base matemática del Wi-Fi, el Bluetooth y el GPS modernos!',
-                    'Prueba las 5 máquinas arcade de este salón: cada una entrena Matemáticas, Música, Euskera, Ciencia o Naturaleza mientras sumas puntos y monedas.',
+                    'Prueba las 6 máquinas arcade de este salón: cada una entrena Matemáticas, Música, Euskera, Ciencia, Naturaleza o Historia mientras sumas puntos y monedas.',
                   ],
+        };
+      case 'npc_pioneer_hypatia':
+        return {
+          speaker: 'Hipatia de Alejandría',
+          role:
+            language === 'eu'
+              ? 'Astronomoa, Matematikaria eta Filosofoa (c. 355–415)'
+              : language === 'en'
+                ? 'Astronomer, Mathematician & Philosopher (c. 355–415)'
+                : 'Astrónoma, Matemática y Filósofa (c. 355–415)',
+          accentColor: '#f59e0b',
+          lines:
+            language === 'eu'
+              ? [
+                  'Ongi etorri Alexandriako Jakintzaren Etxetik! Hipatia naiz. Antzinaroan zientzia, astronomia eta geometria irakatsi nituen mundu osotik etorritako ikasleei.',
+                  'Astrolabioak hobetzen lagundu nuen izarrak neurtzeko eta jakintza zaharrak zaintzen aritu nintzen etorkizuneko belaunaldientzat.',
+                  'Historia lur azpiko estratuetan eta objektuetan gordetzen da. Zatoz nire Indusketa Arkeologikoko Laborategira piezak garbitzera eta ordenatzera!',
+                ]
+              : language === 'en'
+                ? [
+                    'Greetings from ancient Alexandria! I am Hypatia. In Late Antiquity I taught astronomy, geometry, and philosophy to students from across the Mediterranean.',
+                    'I crafted astronomical astrolabes to chart the heavens and fought to preserve scrolls of ancient wisdom for future centuries.',
+                    'History lives inside the artifacts left beneath our feet. Step into my Archaeological Excavation Lab to brush away strata and date real relics!',
+                  ]
+                : [
+                    '¡Saludos desde la antigua Alejandría! Soy Hipatia. En la Antigüedad enseñé astronomía, matemáticas y filosofía a estudiantes venidos de todo el Mediterráneo.',
+                    'Ayudé a perfeccionar el astrolabio para medir el cielo y dediqué mi vida a proteger manuscritos y saberes antiguos para las generaciones futuras.',
+                    'La Historia se lee en los estratos de la tierra. ¡Ven a mi Laboratorio Práctico de Excavación Arqueológica para descubrir y datar reliquias reales!',
+                  ],
+          actionLabel:
+            language === 'eu'
+              ? 'Ireki Hipatiaren Indusketa Laborategia'
+              : language === 'en'
+                ? 'Open Hypatia’s Excavation Lab'
+                : 'Abrir Laboratorio de Hipatia',
+          onAction: onOpenLab ? () => onOpenLab('historia') : undefined,
         };
       default:
         return {

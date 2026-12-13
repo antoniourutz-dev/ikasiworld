@@ -7,6 +7,7 @@ export type SceneId =
   | 'bira'
   | 'zientzia'
   | 'natura'
+  | 'historia'
   | 'arcade'
   | 'etxea';
 
@@ -17,12 +18,13 @@ export type DistrictId =
   | 'bira'
   | 'zientzia_gunea'
   | 'natura'
+  | 'historia'
   | 'arcade'
   | 'ikasigune_arena'
   | 'nire_etxea'
   | 'jolas_parkea';
 
-export type AcademyId = 'ku' | 'doinu' | 'bira' | 'zientzia' | 'natura';
+export type AcademyId = 'ku' | 'doinu' | 'bira' | 'zientzia' | 'natura' | 'historia';
 
 export type MiniGameId = AcademyId | 'zientzia_astronomy' | 'zientzia_energy_grid';
 
@@ -41,7 +43,8 @@ export type AvatarBackpackId =
   | 'jet_wings'
   | 'nature_pack'
   | 'astro_pack'
-  | 'music_lute';
+  | 'music_lute'
+  | 'scroll_pack';
 
 export type HoverboardSkinId = 'cyan' | 'gold' | 'emerald' | 'neon';
 
@@ -52,7 +55,8 @@ export type AvatarHatId =
   | 'zientzia_visor'
   | 'star_crown'
   | 'arcade_headphones'
-  | 'beret_artist';
+  | 'beret_artist'
+  | 'laurel_crown';
 
 export type HomeThemeId = 'bosque' | 'costa' | 'atardecer';
 
@@ -72,7 +76,8 @@ export type QuestId =
   | 'valle_vivo'
   | 'maestro_ikasigune'
   | 'pioneras_saber'
-  | 'expedicion_interdisciplinar';
+  | 'expedicion_interdisciplinar'
+  | 'cronicas_historia';
 
 export interface Vec3Tuple {
   x: number;

@@ -8,6 +8,7 @@ import { DoinuMachine } from './explainers/DoinuMachine';
 import { KuMachine } from './explainers/KuMachine';
 import { BiraMythologyMachine } from './explainers/BiraMythologyMachine';
 import { NaturaMachine } from './explainers/NaturaMachine';
+import { HistoriaMachine } from './explainers/HistoriaMachine';
 import { DeepLessonLab } from './explainers/DeepLessonLab';
 
 interface InteractiveExplainerModalProps {
@@ -127,6 +128,26 @@ const META: Record<
       },
     },
   },
+  historia: {
+    accentClass: 'text-amber-400',
+    copy: {
+      es: {
+        kicker: 'Historia · Ciudadela del Tiempo',
+        title: 'Máquina de las 5 Eras y Excavación',
+        ctaLabel: 'Ir al Telar del Tiempo',
+      },
+      eu: {
+        kicker: 'Historia · Denboraren Gotorlekua',
+        title: '5 Aroen Makina eta Indusketak',
+        ctaLabel: 'Joan Denboraren Ehundegira',
+      },
+      en: {
+        kicker: 'History · Citadel of Time',
+        title: '5-Era Time Machine & Dig Site',
+        ctaLabel: 'Open Timeline Loom',
+      },
+    },
+  },
 };
 
 export const InteractiveExplainerModal: React.FC<InteractiveExplainerModalProps> = ({
@@ -225,6 +246,7 @@ export const InteractiveExplainerModal: React.FC<InteractiveExplainerModalProps>
             {academyId === 'ku' && <KuMachine />}
             {academyId === 'bira' && <BiraMythologyMachine />}
             {academyId === 'natura' && <NaturaMachine language={language} />}
+            {academyId === 'historia' && <HistoriaMachine language={language} />}
           </>
         ) : (
           <DeepLessonLab

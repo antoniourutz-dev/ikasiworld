@@ -3,6 +3,7 @@ import {
   BookOpen,
   Check,
   Flame,
+  Landmark,
   Lightbulb,
   Music,
   RotateCcw,
@@ -20,6 +21,7 @@ import {
   DOINU_SEQUENCE_STAGES,
   EDUCATION_REWARDS,
   EducationEngine,
+  HISTORIA_TIMELINE_STAGES,
   KU_BRIDGE_STAGES,
   ZIENTZIA_ENERGY_STAGES,
 } from '../systems/EducationEngine';
@@ -81,6 +83,14 @@ export const ActivityModal: React.FC<ActivityModalProps> = ({
             onClose={onClose}
             onComplete={(score, diff) => onComplete('natura', score, diff)}
             onOpenExplainer={() => onOpenExplainer('natura')}
+          />
+        )}
+        {activityId === 'historia' && (
+          <HistoriaTimelineActivity
+            language={language}
+            onClose={onClose}
+            onComplete={onComplete}
+            onOpenExplainer={() => onOpenExplainer('historia')}
           />
         )}
       </div>
@@ -1424,6 +1434,382 @@ const ZientziaEnergyActivity: React.FC<{
                 className="px-5 py-2.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-semibold text-sm transition-colors"
               >
                 Activar red eléctrica
+              </button>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
+};
+
+/* ============================================================================
+   5. HISTORIA — EL TELAR DEL TIEMPO (ORDEN CRONOLÓGICO VIVO)
+   ============================================================================ */
+const HistoriaTimelineActivity: React.FC<{
+  language: AppLanguage;
+  onClose: () => void;
+  onComplete: (id: AcademyId, score: number, diff: DifficultyLevel) => void;
+  onOpenExplainer: () => void;
+}> = ({ language, onClose, onComplete, onOpenExplainer }) => {
+  const [difficulty, setDifficulty] = useState<DifficultyLevel>('basico');
+  const [stageIdx, setStageIdx] = useState(0);
+  const [orderedIds, setOrderedIds] = useState<string[]>([]);
+  const [showHint, setShowHint] = useState(false);
+  const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+  const [mistakes, setMistakes] = useState(0);
+  const [streak, setStreak] = useState(0);
+  const [finished, setFinished] = useState(false);
+
+  const stages = useMemo(
+    () => HISTORIA_TIMELINE_STAGES.filter((s) => s.difficulty === difficulty),
+    [difficulty]
+  );
+  const stage = stages[stageIdx] ?? stages[0];
+
+  const switchDifficulty = (next: DifficultyLevel) => {
+    AudioManager.playUiClick();
+    setDifficulty(next);
+    setStageIdx(0);
+    setOrderedIds([]);
+    setShowHint(false);
+    setFeedback(null);
+    setMistakes(0);
+    setStreak(0);
+    setFinished(false);
+  };
+
+  const toggleEvent = (id: string) => {
+    if (feedback?.ok) return;
+    AudioManager.playUiClick();
+    setFeedback(null);
+    setOrderedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : prev.length < 4 ? [...prev, id] : prev
+    );
+  };
+
+  const handleCheck = () => {
+    if (orderedIds.length < stage.correctIds.length) {
+      AudioManager.playError();
+      setFeedback({
+        ok: false,
+        text:
+          language === 'eu'
+            ? 'Kokatu 4 gertaerak denbora-lerroan egiaztatu aurretik.'
+            : language === 'en'
+              ? 'Place all 4 historical events on the timeline before checking.'
+              : 'Coloca los 4 hitos en el telar cronológico antes de comprobar.',
+      });
+      return;
+    }
+
+    const isExact = stage.correctIds.every((id, idx) => orderedIds[idx] === id);
+    if (isExact) {
+      AudioManager.playSuccess();
+      setStreak((s) => s + 1);
+      setFeedback({
+        ok: true,
+        text: stage.studyTakeaway[language],
+      });
+    } else {
+      AudioManager.playError();
+      setMistakes((m) => m + 1);
+      setStreak(0);
+      setFeedback({
+        ok: false,
+        text:
+          language === 'eu'
+            ? 'Ordena ez da zuzena. Begiratu urteei eta klikatu jarritako txartelak mugitzeko.'
+            : language === 'en'
+              ? 'Order is not quite right yet. Check each era clue and click placed cards to adjust.'
+              : 'El orden aún no encaja. Fíjate en la pista temporal y haz clic en las tarjetas colocadas para reordenarlas.',
+      });
+    }
+  };
+
+  const handleNext = () => {
+    AudioManager.playUiClick();
+    if (stageIdx + 1 < stages.length) {
+      setStageIdx((i) => i + 1);
+      setOrderedIds([]);
+      setShowHint(false);
+      setFeedback(null);
+    } else {
+      const score = Math.max(65, 100 - mistakes * 10);
+      setFinished(true);
+      onComplete('historia', score, difficulty);
+    }
+  };
+
+  const finalScore = Math.max(65, 100 - mistakes * 10);
+
+  return (
+    <div className="p-6 space-y-5">
+      <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
+        <div>
+          <p className="text-xs font-medium text-amber-400">
+            {language === 'eu'
+              ? `Historia · Denboraren Ehundegia · ${stageIdx + 1}/${stages.length} Erronka`
+              : language === 'en'
+                ? `History · Timeline Loom · Stage ${stageIdx + 1}/${stages.length}`
+                : `Ciudadela del Tiempo · El Telar del Tiempo · Reto ${stageIdx + 1}/${stages.length}`}
+          </p>
+          <h2 className="text-2xl font-bold text-white mt-0.5">
+            {language === 'eu'
+              ? 'Ordenatu Historiaren Hariak'
+              : language === 'en'
+                ? 'Weave the Timeline of History'
+                : 'Teje la Cronología Histórica'}
+          </h2>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+          aria-label="Cerrar actividad"
+        >
+          <X className="w-5 h-5" />
+        </button>
+      </div>
+
+      {/* Mode & Visual Explainer Switch */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex rounded-lg bg-[#0c141c] p-1 border border-white/10">
+          {(['basico', 'avanzado'] as DifficultyLevel[]).map((level) => (
+            <button
+              key={level}
+              type="button"
+              onClick={() => switchDifficulty(level)}
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
+                difficulty === level ? 'bg-amber-400 text-slate-950' : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              {level === 'basico'
+                ? language === 'eu'
+                  ? 'Oinarrizkoa'
+                  : language === 'en'
+                    ? 'Basic'
+                    : 'Nivel Básico'
+                : language === 'eu'
+                  ? 'Aurreratua'
+                  : language === 'en'
+                    ? 'Advanced'
+                    : 'Nivel Avanzado'}
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={onOpenExplainer}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-400/35 text-xs font-medium text-amber-300 hover:bg-amber-400/10 transition-colors"
+        >
+          <BookOpen className="w-3.5 h-3.5" />
+          {language === 'eu'
+            ? 'Ikusi 5 Aroen Makina'
+            : language === 'en'
+              ? 'Open 5-Era Machine'
+              : 'Abrir Máquina de las 5 Eras'}
+        </button>
+      </div>
+
+      {!finished && (
+        <ActivityProgressStrip
+          total={stages.length}
+          currentIndex={stageIdx}
+          stageSolved={Boolean(feedback?.ok)}
+          streak={streak}
+          accentColor="#f59e0b"
+        />
+      )}
+
+      {finished ? (
+        <CompletionCard
+          accentColor="#d97706"
+          title={
+            language === 'eu'
+              ? 'Denboraren ehundegia osatuta!'
+              : language === 'en'
+                ? 'Timeline Loom mastered!'
+                : '¡Telar del Tiempo dominado!'
+          }
+          badgeName={
+            language === 'eu'
+              ? 'Denboraren Kronikagilea Domina'
+              : language === 'en'
+                ? 'Chronicler of Time Badge'
+                : 'Insignia Cronista del Tiempo'
+          }
+          score={finalScore}
+          points={EDUCATION_REWARDS.historia.points}
+          takeaways={stages.map((s) => s.studyTakeaway[language])}
+          onReplay={() => switchDifficulty(difficulty)}
+          onClose={onClose}
+        />
+      ) : (
+        <>
+          <div className="rounded-xl border border-white/10 bg-[#0d1720] p-4 space-y-2">
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-base font-semibold text-white">{stage.title[language]}</h3>
+              <button
+                type="button"
+                onClick={() => {
+                  AudioManager.playUiClick();
+                  setShowHint((v) => !v);
+                }}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-white/15 text-xs text-amber-300 hover:bg-white/10"
+              >
+                <Lightbulb className="w-3.5 h-3.5" />
+                {language === 'eu' ? 'Pista' : language === 'en' ? 'Hint' : 'Pista'}
+              </button>
+            </div>
+            <p className="text-sm text-slate-300">{stage.prompt[language]}</p>
+            {showHint && (
+              <p className="text-xs text-amber-200 pt-1">
+                {language === 'eu'
+                  ? 'Ordena orokorra: Historiaurrea → Antzinaroa → Erdi Aroa → Aro Modernoa → Aro Garaikidea.'
+                  : language === 'en'
+                    ? 'Golden order: Prehistory → Antiquity → Middle Ages → Early Modern → Contemporary.'
+                    : 'Secuencia guía: Prehistoria → Antigüedad → Edad Media → Edad Moderna → Edad Contemporánea.'}
+              </p>
+            )}
+          </div>
+
+          {/* Chronological Loom Slots (Oldest #1 -> Newest #4) */}
+          <div className="rounded-xl border border-amber-400/25 bg-[#0b131b] p-4 space-y-3">
+            <div className="flex items-center justify-between text-xs font-semibold text-amber-300">
+              <span className="inline-flex items-center gap-1.5">
+                <Landmark className="w-4 h-4" />
+                {language === 'eu'
+                  ? 'Zaharrenetik (1.) Berrienera (4.)'
+                  : language === 'en'
+                    ? 'Earliest (1st) to Most Recent (4th)'
+                    : 'Del más antiguo (1.º) al más reciente (4.º)'}
+              </span>
+              {orderedIds.length > 0 && !feedback?.ok && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    AudioManager.playUiClick();
+                    setOrderedIds([]);
+                    setFeedback(null);
+                  }}
+                  className="text-slate-400 hover:text-white underline text-[11px]"
+                >
+                  {language === 'eu' ? 'Garbitu' : language === 'en' ? 'Clear' : 'Limpiar'}
+                </button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+              {[0, 1, 2, 3].map((slotIdx) => {
+                const placedId = orderedIds[slotIdx];
+                const ev = stage.events.find((e) => e.id === placedId);
+                return (
+                  <button
+                    key={slotIdx}
+                    type="button"
+                    disabled={!ev || Boolean(feedback?.ok)}
+                    onClick={() => ev && toggleEvent(ev.id)}
+                    className={`min-h-[86px] rounded-xl border p-2.5 text-left transition-colors flex flex-col justify-between ${
+                      ev
+                        ? feedback?.ok
+                          ? 'bg-emerald-500/20 border-emerald-400 text-white'
+                          : 'bg-amber-400/15 border-amber-300 text-white hover:bg-amber-400/25'
+                        : 'bg-[#0f1a24] border-dashed border-white/20 text-slate-500 cursor-default'
+                    }`}
+                  >
+                    <div className="text-[10px] font-mono font-bold text-amber-300">
+                      #{slotIdx + 1} {ev ? `· ${ev.era[language]}` : ''}
+                    </div>
+                    <div className="text-xs font-bold leading-snug">
+                      {ev
+                        ? ev.title[language]
+                        : language === 'eu'
+                          ? 'Hutsunea'
+                          : language === 'en'
+                            ? 'Empty slot'
+                            : 'Espacio vacío'}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Event Pool Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {stage.events.map((ev) => {
+              const placedPos = orderedIds.indexOf(ev.id);
+              const isPlaced = placedPos !== -1;
+              return (
+                <button
+                  key={ev.id}
+                  type="button"
+                  disabled={Boolean(feedback?.ok)}
+                  onClick={() => toggleEvent(ev.id)}
+                  className={`p-3.5 rounded-xl border text-left transition-all flex items-center justify-between gap-3 ${
+                    isPlaced
+                      ? 'bg-[#1a2430] border-amber-400/50 text-slate-300 opacity-70'
+                      : 'bg-[#0e1821] border-white/15 hover:border-amber-400 text-white'
+                  }`}
+                >
+                  <div>
+                    <div className="text-[11px] font-semibold text-amber-300">
+                      {ev.era[language]}
+                    </div>
+                    <div className="text-sm font-bold mt-0.5">{ev.title[language]}</div>
+                  </div>
+                  <span className="text-xs font-mono font-bold px-2 py-1 rounded bg-white/5 text-amber-200 shrink-0">
+                    {isPlaced ? `#${placedPos + 1}` : '+'}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {feedback && (
+            <div
+              className={`rounded-xl p-3.5 text-sm font-medium border ${
+                feedback.ok
+                  ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200'
+                  : 'bg-rose-500/15 border-rose-400/40 text-rose-200'
+              }`}
+            >
+              {feedback.text}
+            </div>
+          )}
+
+          <div className="flex justify-end gap-3 pt-1">
+            {feedback?.ok ? (
+              <button
+                type="button"
+                onClick={handleNext}
+                className="px-5 py-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-sm transition-colors"
+              >
+                {stageIdx + 1 < stages.length
+                  ? language === 'eu'
+                    ? 'Hurrengo Erronka'
+                    : language === 'en'
+                      ? 'Next Challenge'
+                      : 'Siguiente Reto'
+                  : language === 'eu'
+                    ? 'Osatu eta jaso saria'
+                    : language === 'en'
+                      ? 'Finish & Claim Reward'
+                      : 'Completar y recoger recompensa'}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleCheck}
+                className="px-5 py-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-sm transition-colors"
+              >
+                {language === 'eu'
+                  ? 'Egiaztatu Kronologia'
+                  : language === 'en'
+                    ? 'Check Timeline'
+                    : 'Comprobar Cronología'}
               </button>
             )}
           </div>

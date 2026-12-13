@@ -110,6 +110,24 @@ const ARCADE_META: Record<
       en: 'W/S keys, Up/Down arrows, or move pointer vertically',
     },
   },
+  historia: {
+    accent: '#d97706',
+    title: {
+      es: 'Guardián del Tiempo',
+      eu: 'Denboraren Zaindaria',
+      en: 'Time Runner',
+    },
+    subtitle: {
+      es: 'Atrapa las reliquias auténticas de cada era histórica y esquiva los anacronismos.',
+      eu: 'Harrapatu aro bakoitzeko benetako erlikiak eta saihestu anakronismoak.',
+      en: 'Catch authentic artifacts of each historical era and dodge anachronisms.',
+    },
+    controls: {
+      es: 'Teclas A/D, Flechas o mueve el ratón horizontalmente',
+      eu: 'A/D teklak, Geziak edo mugitu sagua horizontalki',
+      en: 'A/D keys, Arrow keys, or move pointer horizontally',
+    },
+  },
 };
 
 // ============================================================================
@@ -1110,6 +1128,251 @@ const PollinatorFlightGame: React.FC<{
 };
 
 // ============================================================================
+// 6. HISTORIA — GUARDIÁN DEL TIEMPO / TIME RUNNER
+// ============================================================================
+interface TimeDropItem {
+  id: number;
+  label: string;
+  authentic: boolean;
+  xPct: number;
+  yPct: number;
+  speed: number;
+}
+
+const TIME_WAVES: {
+  eraLabel: Record<AppLanguage, string>;
+  authenticPool: Record<AppLanguage, string[]>;
+  anachronismPool: Record<AppLanguage, string[]>;
+}[] = [
+  {
+    eraLabel: {
+      es: 'ERA ACTIVA: ANTIGÜEDAD (Egipto y Roma)',
+      eu: 'ARO AKTIBOA: ANTZINAROA (Egipto eta Erroma)',
+      en: 'ACTIVE ERA: ANTIQUITY (Egypt & Rome)',
+    },
+    authenticPool: {
+      es: ['Papiro', 'Acueducto', 'Astrolabio', 'Ánfora'],
+      eu: ['Papiroa', 'Akueduktua', 'Astrolabioa', 'Anfora'],
+      en: ['Papyrus', 'Aqueduct', 'Astrolabe', 'Amphora'],
+    },
+    anachronismPool: {
+      es: ['Móvil 5G', 'Cohete', 'Televisor'],
+      eu: ['5G Mugikorra', 'Suziria', 'Telebista'],
+      en: ['Smartphone', 'Rocket', 'TV Set'],
+    },
+  },
+  {
+    eraLabel: {
+      es: 'ERA ACTIVA: EDAD MODERNA (1522 · Renacimiento)',
+      eu: 'ARO AKTIBOA: ARO MODERNOA (1522 · Errenazimentua)',
+      en: 'ACTIVE ERA: EARLY MODERN (1522 · Renaissance)',
+    },
+    authenticPool: {
+      es: ['Imprenta', 'Brújula', 'Nao Victoria', 'Telescopio'],
+      eu: ['Inprenta', 'Iparrorratza', 'Victoria Naoa', 'Teleskopioa'],
+      en: ['Press', 'Compass', 'Caravel', 'Telescope'],
+    },
+    anachronismPool: {
+      es: ['Dron', 'Microondas', 'Laptop'],
+      eu: ['Drona', 'Mikrouhina', 'Ordenagailua'],
+      en: ['Quad Drone', 'Microwave', 'Laptop'],
+    },
+  },
+  {
+    eraLabel: {
+      es: 'ERA ACTIVA: PREHISTORIA (Cuevas y Dólmenes)',
+      eu: 'ARO AKTIBOA: HISTORIAURREA (Haitzuloak eta Trikuharriak)',
+      en: 'ACTIVE ERA: PREHISTORY (Caves & Dolmens)',
+    },
+    authenticPool: {
+      es: ['Bifaz', 'Ocre Ekain', 'Hoguera', 'Dolmen'],
+      eu: ['Bifaza', 'Ekain Okrea', 'Sua', 'Trikuharria'],
+      en: ['Handaxe', 'Cave Ochre', 'Hearth', 'Dolmen'],
+    },
+    anachronismPool: {
+      es: ['Reloj Digital', 'Submarino', 'Satélite'],
+      eu: ['Erloju Digitala', 'Urpekontzia', 'Satelitea'],
+      en: ['Digital Watch', 'Submarine', 'Satellite'],
+    },
+  },
+];
+
+const TimeRunnerGame: React.FC<{
+  language: AppLanguage;
+  onFinish: (score: number) => void;
+}> = ({ language, onFinish }) => {
+  const [shipX, setShipX] = useState(50);
+  const [drops, setDrops] = useState<TimeDropItem[]>([]);
+  const [score, setScore] = useState(0);
+  const [collected, setCollected] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(28);
+  const [waveIdx, setWaveIdx] = useState(0);
+
+  const shipXRef = useRef(50);
+  const keysRef = useRef<{ left: boolean; right: boolean }>({ left: false, right: false });
+  const listRef = useRef<TimeDropItem[]>([]);
+  const scoreRef = useRef(0);
+  const waveIdxRef = useRef(0);
+  const spawnRef = useRef(0);
+  const idRef = useRef(1);
+  const finishRef = useRef(onFinish);
+  finishRef.current = onFinish;
+
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keysRef.current.left = true;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keysRef.current.right = true;
+    };
+    const up = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keysRef.current.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keysRef.current.right = false;
+    };
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+    return () => {
+      window.removeEventListener('keydown', down);
+      window.removeEventListener('keyup', up);
+    };
+  }, []);
+
+  useEffect(() => {
+    let raf = 0;
+    let last = performance.now();
+    let clockAcc = 0;
+    let remaining = 28;
+
+    const step = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      clockAcc += dt;
+      spawnRef.current += dt;
+
+      if (keysRef.current.left) shipXRef.current = Math.max(8, shipXRef.current - 72 * dt);
+      if (keysRef.current.right) shipXRef.current = Math.min(92, shipXRef.current + 72 * dt);
+      setShipX(shipXRef.current);
+
+      if (clockAcc >= 1) {
+        clockAcc -= 1;
+        remaining -= 1;
+        setTimeLeft(remaining);
+        const nextWave = Math.min(TIME_WAVES.length - 1, Math.floor((28 - remaining) / 10));
+        if (nextWave !== waveIdxRef.current) {
+          waveIdxRef.current = nextWave;
+          setWaveIdx(nextWave);
+        }
+        if (remaining <= 0) {
+          finishRef.current(scoreRef.current);
+          return;
+        }
+      }
+
+      const next: TimeDropItem[] = [];
+      for (const item of listRef.current) {
+        const ny = item.yPct + item.speed * dt;
+        const caught = ny >= 76 && ny <= 90 && Math.abs(item.xPct - shipXRef.current) < 12;
+        if (caught) {
+          if (item.authentic) {
+            scoreRef.current += 45;
+            setScore(scoreRef.current);
+            setCollected((c) => c + 1);
+            AudioManager.playStarCollect();
+          } else {
+            scoreRef.current = Math.max(0, scoreRef.current - 20);
+            setScore(scoreRef.current);
+            AudioManager.playPianoNote(175, 0.2, 0.75, 'txalaparta');
+          }
+          continue;
+        }
+        if (ny < 102) next.push({ ...item, yPct: ny });
+      }
+
+      if (spawnRef.current >= 0.74) {
+        spawnRef.current = 0;
+        idRef.current += 1;
+        const wave = TIME_WAVES[waveIdxRef.current];
+        const isAuthentic = Math.random() < 0.66;
+        const pool = isAuthentic ? wave.authenticPool[language] : wave.anachronismPool[language];
+        const label = pool[idRef.current % pool.length];
+        next.push({
+          id: idRef.current,
+          label,
+          authentic: isAuthentic,
+          xPct: 12 + Math.random() * 76,
+          yPct: -4,
+          speed: 34 + Math.random() * 14,
+        });
+      }
+
+      listRef.current = next;
+      setDrops(next);
+      raf = requestAnimationFrame(step);
+    };
+
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [language]);
+
+  const activeWave = TIME_WAVES[waveIdx];
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between text-xs font-semibold text-slate-200 px-1">
+        <div className="flex items-center gap-3">
+          <span className="text-amber-300">SCORE: {score}</span>
+          <span className="text-emerald-300">
+            {language === 'eu' ? `Erlikiak: ${collected}` : language === 'en' ? `Relics: ${collected}` : `Reliquias: ${collected}`}
+          </span>
+        </div>
+        <span className="font-mono text-slate-300">{timeLeft}s</span>
+      </div>
+
+      <div className="px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/35 text-center text-xs font-bold text-amber-200">
+        {activeWave.eraLabel[language]}
+      </div>
+
+      <div
+        className="relative h-64 rounded-xl overflow-hidden border border-amber-400/35 bg-gradient-to-b from-[#1a130b] to-[#2c1c0f] cursor-ew-resize select-none"
+        onPointerMove={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          const pct = Math.max(8, Math.min(92, ((e.clientX - rect.left) / rect.width) * 100));
+          shipXRef.current = pct;
+        }}
+      >
+        {drops.map((d) => (
+          <div
+            key={d.id}
+            className={`absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg border text-[11px] font-bold shadow-md ${
+              d.authentic
+                ? 'bg-amber-400/90 border-amber-100 text-slate-950'
+                : 'bg-rose-600/90 border-rose-300 text-white'
+            }`}
+            style={{ left: `${d.xPct}%`, top: `${d.yPct}%` }}
+          >
+            {d.label}
+          </div>
+        ))}
+
+        {/* Golden Chrono-Astrolabe Vessel */}
+        <div
+          className="absolute top-[82%] -translate-x-1/2 -translate-y-1/2 w-16 h-6 rounded-full bg-amber-400 border-2 border-amber-100 flex items-center justify-center shadow-lg"
+          style={{ left: `${shipX}%` }}
+        >
+          <div className="w-4 h-4 rounded-full border-2 border-slate-900 bg-sky-300" />
+        </div>
+      </div>
+
+      <div className="text-[11px] text-amber-200/90 bg-amber-950/50 border border-amber-400/20 rounded-lg px-3 py-2">
+        {language === 'eu'
+          ? 'Oroitu: Anakronismoa bere garaitik kanpo dagoen objektu bat da (adib. smartphone bat Erroman!).'
+          : language === 'en'
+            ? 'Time Tip: An anachronism is an object out of its true historical era—dodge the red decoys!'
+            : 'Pista histórica: Un anacronismo es un objeto fuera de su época (como un móvil en el Imperio Romano).'}
+      </div>
+    </div>
+  );
+};
+
+// ============================================================================
 // MAIN ARCADE MODAL CONTAINER
 // ============================================================================
 export const ArcadeGameModal: React.FC<ArcadeGameModalProps> = ({
@@ -1227,6 +1490,9 @@ export const ArcadeGameModal: React.FC<ArcadeGameModalProps> = ({
               )}
               {academyId === 'natura' && (
                 <PollinatorFlightGame language={language} onFinish={handleFinish} />
+              )}
+              {academyId === 'historia' && (
+                <TimeRunnerGame language={language} onFinish={handleFinish} />
               )}
             </div>
           )}

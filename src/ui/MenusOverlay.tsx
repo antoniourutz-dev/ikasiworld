@@ -338,10 +338,10 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                     </div>
                     <div className="text-slate-400">
                       {language === 'eu'
-                        ? 'Munduetan oinez dabiltzanak'
+                        ? '6 munduetan oinez dabiltzanak'
                         : language === 'en'
-                          ? 'Strolling across all 5 worlds'
-                          : 'Paseando por los mundos'}
+                          ? 'Strolling across all 6 worlds'
+                          : 'Paseando por los 6 mundos'}
                     </div>
                   </div>
                   <div className="space-y-0.5">
@@ -353,7 +353,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                           : 'Laboratorios Prácticos'}
                     </div>
                     <div className="font-mono-num text-white text-sm">
-                      {(narrative.completedLabs ?? []).length} / 5
+                      {(narrative.completedLabs ?? []).length} / 6
                     </div>
                     <div className="text-slate-400">
                       {language === 'eu'
@@ -910,7 +910,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                         : `${totalTreasures} tesoros`}
                   </div>
                   <div className="px-3 py-1.5 rounded-xl bg-sky-500/15 border border-sky-400/35 text-sky-300 font-mono-num">
-                    {completedQuestsCount}/5
+                    {completedQuestsCount}/{allQuests.length}
                   </div>
                 </div>
               </div>

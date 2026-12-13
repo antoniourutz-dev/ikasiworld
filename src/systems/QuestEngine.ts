@@ -38,6 +38,7 @@ export const VALLE_VIVO_QUEST_ID: QuestId = 'valle_vivo';
 export const MAESTRO_QUEST_ID: QuestId = 'maestro_ikasigune';
 export const PIONEERS_QUEST_ID: QuestId = 'pioneras_saber';
 export const EXPEDITION_QUEST_ID: QuestId = 'expedicion_interdisciplinar';
+export const HISTORIA_QUEST_ID: QuestId = 'cronicas_historia';
 
 export const ALL_QUEST_IDS: QuestId[] = [
   WELCOME_QUEST_ID,
@@ -45,6 +46,7 @@ export const ALL_QUEST_IDS: QuestId[] = [
   MAESTRO_QUEST_ID,
   PIONEERS_QUEST_ID,
   EXPEDITION_QUEST_ID,
+  HISTORIA_QUEST_ID,
 ];
 
 function pick(lang: AppLanguage, es: string, eu: string, en: string): string {
@@ -69,6 +71,9 @@ export class QuestEngine {
     }
     if (questId === EXPEDITION_QUEST_ID) {
       return this.evaluateExpeditionQuest(narrative, lang);
+    }
+    if (questId === HISTORIA_QUEST_ID) {
+      return this.evaluateHistoriaQuest(narrative, pedagogical, lang);
     }
     return this.evaluateWelcomeQuest(narrative, pedagogical, lang);
   }
@@ -446,7 +451,7 @@ export class QuestEngine {
     pedagogical: PedagogicalProgress,
     lang: AppLanguage = 'es'
   ): QuestViewState {
-    const anyAdvanced = (['ku', 'doinu', 'bira', 'zientzia', 'natura'] as AcademyId[]).some(
+    const anyAdvanced = (['ku', 'doinu', 'bira', 'zientzia', 'natura', 'historia'] as AcademyId[]).some(
       (id) => pedagogical.activities[id]?.completedAdvanced
     );
     const arenaDone = narrative.bestArenaTimeSec !== null;
@@ -952,6 +957,174 @@ export class QuestEngine {
       objectives,
       readyToClaimInPlaza,
       readyToClaimQuestId: readyToClaimInPlaza ? EXPEDITION_QUEST_ID : null,
+    };
+  }
+
+  static evaluateHistoriaQuest(
+    narrative: NarrativeProgress,
+    pedagogical: PedagogicalProgress,
+    lang: AppLanguage = 'es'
+  ): QuestViewState {
+    const visitedHistoria = (narrative.visitedWorlds ?? []).includes('historia');
+    const metHypatia = (narrative.metPioneers ?? []).includes('npc_pioneer_hypatia');
+    const historiaLab = (narrative.completedLabs ?? []).includes('historia');
+    const historiaTimeline = Boolean(pedagogical.activities.historia?.completed);
+    const relicOrArcade =
+      (narrative.collectedRelics ?? []).includes('relic_historia_astrolabe') ||
+      (narrative.arcadeHighScores?.historia ?? 0) > 0;
+    const isCompleted = narrative.completedQuests.includes(HISTORIA_QUEST_ID);
+
+    const readyToClaimInPlaza =
+      visitedHistoria && metHypatia && historiaLab && historiaTimeline && relicOrArcade && !isCompleted;
+
+    const objectives: QuestObjectiveStatus[] = [
+      {
+        id: 'enter_historia',
+        label: pick(
+          lang,
+          'Cruza el Portal de Historia (sur del valle)',
+          'Zeharkatu Historia Ataria (haranaren hegoaldea)',
+          'Enter the History Portal (South Valley)'
+        ),
+        completed: visitedHistoria,
+      },
+      {
+        id: 'meet_hypatia',
+        label: pick(
+          lang,
+          'Conversa con Hipatia de Alejandría en la Ciudadela',
+          'Hitz egin Hipatia Alexandriakoarekin Ziudadelan',
+          'Speak with Hypatia of Alexandria in the Citadel'
+        ),
+        completed: metHypatia,
+      },
+      {
+        id: 'lab_historia',
+        label: pick(
+          lang,
+          'Completa el Laboratorio Arqueológico de Hipatia',
+          'Osatu Hipatiaren Indusketa Laborategia',
+          'Complete Hypatia’s Archaeological Excavation Lab'
+        ),
+        completed: historiaLab,
+      },
+      {
+        id: 'timeline_historia',
+        label: pick(
+          lang,
+          'Ordena las eras en El Telar del Tiempo',
+          'Ordenatu aroak Denboraren Ehungailuan',
+          'Order the Eras in the Timeline Loom'
+        ),
+        completed: historiaTimeline,
+      },
+      {
+        id: 'historia_relic_arcade',
+        label: pick(
+          lang,
+          'Recoge el Astrolabio de Hipatia o juega al Arcade de Historia',
+          'Jaso Hipatiaren Astrolabioa edo jokatu Historia Arcadera',
+          'Collect Hypatia’s Astrolabe or play Time Runner Arcade'
+        ),
+        completed: relicOrArcade,
+      },
+    ];
+
+    let currentStepHint = pick(
+      lang,
+      '¡Eres Guardián de la Memoria Histórica!',
+      'Memoriaren Zaindaria zara orain!',
+      'You are now a Guardian of Historical Memory!'
+    );
+    let targetPosition: [number, number, number] | null = null;
+    let targetLabel: string | null = null;
+
+    if (!isCompleted) {
+      if (!visitedHistoria) {
+        currentStepHint = pick(
+          lang,
+          'Sigue el camino sur más allá de Natura y cruza el Portal dorado de Historia.',
+          'Jarraitu hegoaldeko bidea Naturatik harago eta zeharkatu Historiako urrezko ataria.',
+          'Follow the southern path past Natura and step through the golden History Portal.'
+        );
+        targetPosition = SCHOOL_REGISTRY.historia.doorPosition ?? [0, 0, 53.8];
+        targetLabel = pick(lang, 'Portal Historia', 'Historia Ataria', 'History Portal');
+      } else if (!metHypatia) {
+        currentStepHint = pick(
+          lang,
+          'Busca a Hipatia de Alejandría caminando por la Ciudadela del Tiempo.',
+          'Bilatu Hipatia Alexandriakoa Denboraren Ziudadelan oinez.',
+          'Find Hypatia of Alexandria strolling inside the Citadel of Time.'
+        );
+        targetPosition = SCHOOL_REGISTRY.historia.doorPosition ?? [0, 0, 53.8];
+        targetLabel = 'Hipatia · Historia';
+      } else if (!historiaLab) {
+        currentStepHint = pick(
+          lang,
+          'Abre el Laboratorio Arqueológico de Hipatia en la Máquina de las Eras.',
+          'Ireki Hipatiaren Indusketa Laborategia Aroen Makinan.',
+          'Open Hypatia’s Archaeological Lab from the 5-Era Time Machine.'
+        );
+        targetPosition = SCHOOL_REGISTRY.historia.doorPosition ?? [0, 0, 53.8];
+        targetLabel = 'Lab · Historia';
+      } else if (!historiaTimeline) {
+        currentStepHint = pick(
+          lang,
+          'Supera El Telar del Tiempo (estación norte de la Ciudadela).',
+          'Gainditu Denboraren Ehungailua (Ziudadelako iparraldeko gunea).',
+          'Complete the Timeline Loom challenge at the North pedestal.'
+        );
+        targetPosition = SCHOOL_REGISTRY.historia.doorPosition ?? [0, 0, 53.8];
+        targetLabel = pick(lang, 'Telar del Tiempo', 'Denboraren Ehungailua', 'Timeline Loom');
+      } else if (!relicOrArcade) {
+        currentStepHint = pick(
+          lang,
+          'Recoge el Astrolabio dorado al suroeste de la Ciudadela o juega la cabina Arcade de Historia.',
+          'Jaso urrezko Astrolabioa Ziudadelako hego-mendebaldean edo jokatu Historia Arcadera.',
+          'Grab the golden Astrolabe in the Citadel or play History Time Runner Arcade.'
+        );
+        targetPosition = SCHOOL_REGISTRY.historia.doorPosition ?? [0, 0, 53.8];
+        targetLabel = pick(lang, 'Reliquia / Arcade', 'Errelikia / Arcade', 'Relic / Arcade');
+      } else {
+        currentStepHint = pick(
+          lang,
+          '¡Crónicas completadas! Habla con Kimu en la plaza para recibir el Códice Dorado (+360 XP).',
+          'Kronikak osatuta! Hitz egin Kimurekin plazan Urrezko Kodex-a jasotzeko (+360 XP).',
+          'Chronicles complete! Speak with Kimu in the plaza to claim the Golden Codex (+360 XP).'
+        );
+        targetPosition = [0, 0, 5.5];
+        targetLabel = 'Kimu';
+      }
+    }
+
+    return {
+      questId: HISTORIA_QUEST_ID,
+      title: pick(
+        lang,
+        'Crónicas del Tiempo y la Historia',
+        'Denboraren eta Historiaren Kronikak',
+        'Chronicles of Time & History'
+      ),
+      subtitle: pick(
+        lang,
+        'Misión 6 · Hipatia, excavación arqueológica y eras',
+        '6. Misioa · Hipatia, indusketa eta aroak',
+        'Quest 6 · Hypatia, Excavation & Eras'
+      ),
+      rewardSummary: pick(
+        lang,
+        'Insignia Guardián de la Memoria + Códice Dorado 3D + 360 XP',
+        'Memoriaren Zaindaria Domina + 3D Kodex-a + 360 XP',
+        'Memory Guardian Badge + 3D Codex + 360 XP'
+      ),
+      isCompleted,
+      isPaused: narrative.questTrackingPaused,
+      currentStepHint,
+      targetPosition: narrative.questTrackingPaused ? null : targetPosition,
+      targetLabel: narrative.questTrackingPaused ? null : targetLabel,
+      objectives,
+      readyToClaimInPlaza,
+      readyToClaimQuestId: readyToClaimInPlaza ? HISTORIA_QUEST_ID : null,
     };
   }
 

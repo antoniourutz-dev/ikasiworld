@@ -30,6 +30,7 @@ import { ProgressManager } from './systems/ProgressManager';
 import { InventorySystem, SHOP_CATALOG } from './systems/InventorySystem';
 import {
   EXPEDITION_QUEST_ID,
+  HISTORIA_QUEST_ID,
   MAESTRO_QUEST_ID,
   PIONEERS_QUEST_ID,
   QuestEngine,
@@ -62,10 +63,10 @@ function getLocalizedSignDialogue(key: string, lang: AppLanguage): DialogueSessi
     if (lang === 'eu') {
       return {
         speaker: 'Atarien Seinalea · Kimu Plaza',
-        role: '5 Munduen Orientazioa',
+        role: '6 Munduen Orientazioa',
         accentColor: '#2ea873',
         lines: [
-          '5 Atari Dimentsional: Ipar-mendebaldean Matematika (Ku) · Ipar-ekialdean Musika (Doinu) · Hego-mendebaldean Euskara (Bira) · Ekialdean Zientzia (Zientzia) · Hegoaldean Natura (Biosferaren Harana).',
+          '6 Atari Dimentsional: Ipar-mendebaldean Matematika (Ku) · Ipar-ekialdean Musika (Doinu) · Hego-mendebaldean Euskara (Bira) · Ekialdean Zientzia · Hegoaldean Natura · Hegoalde urrunean Historia (Denboraren Gotorlekua).',
           'Atari bakoitzak 3D mundu guztiz desberdina irekitzen du, azalpen-makina eta joko propioekin!',
         ],
       };
@@ -73,20 +74,20 @@ function getLocalizedSignDialogue(key: string, lang: AppLanguage): DialogueSessi
     if (lang === 'en') {
       return {
         speaker: 'Portal Signpost · Kimu Plaza',
-        role: 'Guide to the 5 Worlds',
+        role: 'Guide to the 6 Worlds',
         accentColor: '#2ea873',
         lines: [
-          '5 Dimensional Portals: NW Math (Ku) · NE Music (Doinu) · SW Basque (Bira) · East across the bridge Science (Zientzia) · South Nature (Biosphere Valley).',
+          '6 Dimensional Portals: NW Math (Ku) · NE Music (Doinu) · SW Basque (Bira) · East Science (Zientzia) · South Nature (Biosphere) · Far South History (Citadel of Time).',
           'Every portal opens a completely unique 3D world with interactive learning machines and playable challenges!',
         ],
       };
     }
     return {
       speaker: 'Señalización de Portales · Kimu Plaza',
-      role: 'Orientación de los 5 Mundos',
+      role: 'Orientación de los 6 Mundos',
       accentColor: '#2ea873',
       lines: [
-        '5 Portales Dimensionales: Noroeste Matemáticas (Ku) · Noreste Música (Doinu) · Suroeste Euskera (Bira) · Este tras el puente Ciencia (Zientzia) · Sur Naturaleza (Natura).',
+        '6 Portales Dimensionales: Noroeste Matemáticas (Ku) · Noreste Música (Doinu) · Suroeste Euskera (Bira) · Este tras el puente Ciencia · Sur Naturaleza · Sur lejano Historia (Ciudadela del Tiempo).',
         '¡Cada portal abre un mundo 3D totalmente distinto con máquinas interactivas y juegos propios!',
       ],
     };
@@ -298,7 +299,8 @@ export default function App() {
         nextScene === 'doinu' ||
         nextScene === 'bira' ||
         nextScene === 'zientzia' ||
-        nextScene === 'natura';
+        nextScene === 'natura' ||
+        nextScene === 'historia';
 
       window.setTimeout(() => {
         runtimeRef.current.scene = nextScene;
@@ -354,9 +356,9 @@ export default function App() {
             setCelebration({
               id: `portal_voyager_${Date.now()}`,
               kind: 'badge_unlocked',
-              subtitle: 'Insignia Desbloqueada · 4/4 Mundos',
-              title: 'Viajero de los 4 Mundos',
-              rewardText: '+100 XP por cruzar todos los Portales Dimensionales',
+              subtitle: 'Insignia Desbloqueada · Mundos Dimensionales',
+              title: 'Viajero de los Mundos',
+              rewardText: '+100 XP por cruzar los Portales Dimensionales',
               accentColor: '#38bdf8',
             });
           }
@@ -584,6 +586,7 @@ export default function App() {
             { id: 'bira', dest: 'bira', x: -26, z: 24 },
             { id: 'zientzia_gunea', dest: 'zientzia', x: 63, z: 0 },
             { id: 'natura', dest: 'natura', x: 0, z: 32 },
+            { id: 'historia', dest: 'historia', x: 0, z: 56 },
             { id: 'arcade', dest: 'arcade', x: -36, z: 0 },
           ];
           for (let i = 0; i < portalEntries.length; i++) {
@@ -650,7 +653,7 @@ export default function App() {
   const handleToggleHoverboard = useCallback(() => {
     const rt = runtimeRef.current;
     if (rt.scene === 'etxea') {
-      showToast('Solo al aire libre', 'El Eco-Patinete Volador se usa en el valle y en los 4 Mundos.', 2800);
+      showToast('Solo al aire libre', 'El Eco-Patinete Volador se usa en el valle y en los Mundos.', 2800);
       return;
     }
     const next = !rt.hoverboardActive;
@@ -696,18 +699,18 @@ export default function App() {
           curLang === 'eu'
             ? [
                 'Ongi etorri IkasiGune World-era! Kimu naiz eta haranean zehar esploratzen, jolasten eta ikasten lagunduko dizut.',
-                '5 atari dimentsional dituzu plazaren inguruan: Matematika (Ku), Musika (Doinu), Euskara (Bira), Zientzia eta Natura (Biosferaren Harana).',
+                '6 atari dimentsional dituzu plazaren inguruan: Matematika (Ku), Musika (Doinu), Euskara (Bira), Zientzia, Natura eta Historia (Denboraren Gotorlekua).',
                 'Sakatu V aeropatinetea aktibatzeko edo aldatu hizkuntza (ES/EU/EN) beheko barran nahi duzunean!',
               ]
             : curLang === 'en'
               ? [
                   'Welcome to IkasiGune World! I am Kimu, your companion across the valley as you explore, play, and learn.',
-                  'Around the plaza wait 5 glowing portals: Math (Ku), Music (Doinu), Basque (Bira), Science (Zientzia), and Nature (Biosphere Valley).',
+                  'Around the plaza wait 6 glowing portals: Math (Ku), Music (Doinu), Basque (Bira), Science, Nature, and History (Citadel of Time).',
                   'Press V for your Eco-Hoverboard or switch between Spanish, Basque, and English anytime from the bottom bar!',
                 ]
               : [
                   '¡Ongi etorri a IkasiGune World! Soy Kimu y te acompañaré mientras exploras, juegas y aprendes por todo el valle.',
-                  'Alrededor de la plaza te esperan 5 portales luminosos: Matemáticas (Ku), Música (Doinu), Euskera (Bira), Ciencia y Naturaleza (Valle de la Biosfera).',
+                  'Alrededor de la plaza te esperan 6 portales luminosos: Matemáticas (Ku), Música (Doinu), Euskera (Bira), Ciencia, Naturaleza e Historia (Ciudadela del Tiempo).',
                   'Pulsa V para tu Eco-Patinete Volador o cambia el idioma entre Español, Euskara e Inglés en un clic desde la barra inferior.',
                 ],
       });
@@ -831,7 +834,7 @@ export default function App() {
           accentColor: '#eab308',
           lines: [
             '¡Zorionak, Leyenda de IkasiGune! Recibes la insignia "Leyenda de IkasiGune" y +350 XP.',
-            'Ahora he activado la misión «Voces de Pioneras»: busca a Marie Curie, Ada Lovelace, Clara Schumann, Bizenta Mogel y Jane Goodall paseando por los 5 mundos.',
+            'Ahora he activado la misión «Voces de Pioneras»: busca a Marie Curie, Ada Lovelace, Clara Schumann, Bizenta Mogel, Jane Goodall e Hipatia paseando por los 6 mundos.',
           ],
         });
       } else if (qId === PIONEERS_QUEST_ID) {
@@ -881,6 +884,7 @@ export default function App() {
             completedQuests: prev.narrative.completedQuests.includes(EXPEDITION_QUEST_ID)
               ? prev.narrative.completedQuests
               : [...prev.narrative.completedQuests, EXPEDITION_QUEST_ID],
+            activeQuestId: HISTORIA_QUEST_ID,
           },
           pedagogical: {
             ...prev.pedagogical,
@@ -908,7 +912,45 @@ export default function App() {
           accentColor: '#f59e0b',
           lines: [
             '¡Increíble logro interdisciplinar! Has recogido reliquias 3D, esculpido planos geométricos, compuesto música y equilibrado la ciencia y la naturaleza.',
-            'Recibes el Astrolabio Interdisciplinar 3D, la insignia "Gran Expedicionario" y +350 XP.',
+            'He activado tu nueva misión: «Crónicas de Historia» en la Ciudadela del Tiempo al sur del valle. ¡Habla con Hipatia de Alejandría y excava estratos antiguos!',
+          ],
+        });
+      } else if (qId === HISTORIA_QUEST_ID) {
+        setGameState((prev) => ({
+          ...prev,
+          narrative: {
+            ...prev.narrative,
+            completedQuests: prev.narrative.completedQuests.includes(HISTORIA_QUEST_ID)
+              ? prev.narrative.completedQuests
+              : [...prev.narrative.completedQuests, HISTORIA_QUEST_ID],
+          },
+          pedagogical: {
+            ...prev.pedagogical,
+            earnedBadges: prev.pedagogical.earnedBadges.includes('cronicas_historia_badge')
+              ? prev.pedagogical.earnedBadges
+              : [...prev.pedagogical.earnedBadges, 'cronicas_historia_badge'],
+            inventoryIds: prev.pedagogical.inventoryIds.includes('trofeo_cronicas')
+              ? prev.pedagogical.inventoryIds
+              : [...prev.pedagogical.inventoryIds, 'trofeo_cronicas'],
+            totalPoints: prev.pedagogical.totalPoints + 380,
+            coins: (prev.pedagogical.coins ?? 0) + 260,
+          },
+        }));
+        setCelebration({
+          id: `quest_6_${Date.now()}`,
+          kind: 'quest_complete',
+          subtitle: 'Misión 6 Completada',
+          title: 'Crónicas de Historia',
+          rewardText: 'Insignia Guardián de la Memoria + Reloj Solar 3D + 380 XP',
+          accentColor: '#d97706',
+        });
+        setDialogue({
+          speaker: 'Kimu',
+          role: 'Misión 6 Completada · Crónicas de Historia',
+          accentColor: '#d97706',
+          lines: [
+            '¡Asombroso viaje por los siglos! Has excavado reliquias milenarias con Hipatia y tejido la cronología desde la Prehistoria hasta hoy.',
+            'Recibes el Reloj Solar de Bronce 3D para Nire Etxea, la insignia "Guardián de la Memoria", +380 XP y +260 monedas.',
           ],
         });
       }
@@ -992,7 +1034,7 @@ export default function App() {
         } else {
           showToast(
             '¡Descubrimiento interactivo! (+40 XP)',
-            `Has probado ${nextExplored.length}/4 máquinas vivas del valle. ¡Explora las 4 para ganar "Mente Curiosa"!`,
+            `Has probado ${nextExplored.length}/6 máquinas vivas del valle. ¡Explora 4 para ganar "Mente Curiosa"!`,
             4200
           );
         }
@@ -1050,10 +1092,10 @@ export default function App() {
           const curLang = cur.preferences.language ?? 'es';
           showToast(
             curLang === 'eu'
-              ? `Laborategi Praktikoa osatuta! (${nextLabs.length}/5)`
+              ? `Laborategi Praktikoa osatuta! (${nextLabs.length}/6)`
               : curLang === 'en'
-                ? `Hands-On Lab Completed! (${nextLabs.length}/5)`
-                : `¡Laboratorio Práctico completado! (${nextLabs.length}/5)`,
+                ? `Hands-On Lab Completed! (${nextLabs.length}/6)`
+                : `¡Laboratorio Práctico completado! (${nextLabs.length}/6)`,
             '+70 XP · ¡Gran experimento práctico!',
             4400
           );
@@ -1672,6 +1714,7 @@ export default function App() {
         bira: 0,
         zientzia: 0,
         natura: 0,
+        historia: 0,
       };
       const updatedScores = {
         ...prevScores,
@@ -1688,6 +1731,7 @@ export default function App() {
           bira: 0,
           zientzia: 0,
           natura: 0,
+          historia: 0,
         };
         const nextScores = {
           ...curScores,

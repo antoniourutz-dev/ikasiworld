@@ -19,7 +19,7 @@ interface InteractiveStory {
   question: Record<AppLanguage, string>;
   options: Record<AppLanguage, string[]>;
   correctIdx: number;
-  illustration: 'hedy' | 'rosalind' | 'katherine' | 'oak' | 'txalaparta';
+  illustration: 'hedy' | 'rosalind' | 'katherine' | 'oak' | 'txalaparta' | 'astrolabe';
 }
 
 export const INTERACTIVE_STORIES: InteractiveStory[] = [
@@ -218,6 +218,45 @@ export const INTERACTIVE_STORIES: InteractiveStory[] = [
     correctIdx: 1,
     illustration: 'txalaparta',
   },
+  {
+    id: 'story_historia_voyage',
+    accent: '#d97706',
+    subject: { es: 'Historia Universal', eu: 'Historia Unibertsala', en: 'World History' },
+    title: {
+      es: 'Hipatia, Elkano y las Estrellas del Saber',
+      eu: 'Hipatia, Elkano eta Jakintzaren Izarrak',
+      en: 'Hypatia, Elkano & the Stars of Wisdom',
+    },
+    pages: {
+      es: [
+        'En el siglo IV, en la soleada Alejandría, la astrónoma y matemática Hipatia enseñaba a sus estudiantes a leer el cielo nocturno usando discos de latón grabados llamados astrolabios.',
+        'Más de mil años después, en 1522, el navegante vasco Juan Sebastián Elkano miró esas mismas estrellas y brújulas para cruzar océanos desconocidos y completar la primera vuelta al mundo en la Nao Victoria.',
+        'Así viaja la Historia: cada generación recoge las preguntas, mapas e inventos del pasado y abre nuevos caminos para comprender nuestro planeta.',
+      ],
+      eu: [
+        'IV. mendean, Alexandriako eguzkipean, Hipatia astronomo eta matematikariak gaueko zerua irakurtzen irakasten zien ikasleei letoizko astrolabioak erabiliz.',
+        'Mila urte baino gehiago geroago, 1522an, Juan Sebastian Elkano getariar nabigatzaileak izar haiei eta iparrorratzari begiratu zien ozeanoak zeharkatu eta Victoria Naoan munduari lehen bira osatzeko.',
+        'Horrela bidaiatzen du Historiak: belaunaldi bakoitzak iraganeko mapak eta asmakizunak jasotzen ditu etorkizuneko bide berriak irekitzeko.',
+      ],
+      en: [
+        'In the 4th century, beneath the skies of Alexandria, astronomer and mathematician Hypatia taught students how to read the heavens with engraved brass discs called astrolabes.',
+        'Over a thousand years later, in 1522, Basque navigator Juan Sebastián Elkano followed those same stars and a magnetic compass across uncharted oceans to complete Earth’s first circumnavigation aboard Nao Victoria.',
+        'That is how History connects us: every generation inherits questions, maps, and tools from the past to illuminate new horizons ahead.',
+      ],
+    },
+    question: {
+      es: '¿Qué instrumento perfeccionó Hipatia para observar la posición de las estrellas?',
+      eu: 'Zein tresna hobetu zuen Hipatiak izarren kokapena neurtzeko?',
+      en: 'Which sky-measuring instrument did Hypatia help refine to chart the stars?',
+    },
+    options: {
+      es: ['El astrolabio de latón', 'El microondas moderno', 'La locomotora de vapor'],
+      eu: ['Letoizko astrolabioa', 'Mikrouhin labea', 'Lurrun-tren makina'],
+      en: ['The brass astrolabe', 'The microwave oven', 'The steam locomotive'],
+    },
+    correctIdx: 0,
+    illustration: 'astrolabe',
+  },
 ];
 
 const StoryIllustration: React.FC<{ kind: InteractiveStory['illustration']; accent: string }> = ({
@@ -333,6 +372,24 @@ const StoryIllustration: React.FC<{ kind: InteractiveStory['illustration']; acce
             <line x1="230" y1="42" x2="214" y2="88" stroke="#fef3c7" strokeWidth="7" strokeLinecap="round" />
             <path d="M 110 56 Q 180 18 250 56" fill="none" stroke="#fbbf24" strokeWidth="3" />
             <path d="M 130 68 Q 180 38 230 68" fill="none" stroke="#fde047" strokeWidth="2.5" opacity="0.7" />
+          </g>
+        )}
+
+        {kind === 'astrolabe' && (
+          <g>
+            {/* Stars + Golden Brass Astrolabe + Nao Victoria Sail */}
+            <circle cx="52" cy="34" r="2.5" fill="#fef08a" />
+            <circle cx="95" cy="24" r="2" fill="#fef08a" />
+            <circle cx="290" cy="32" r="2.5" fill="#fef08a" />
+            <circle cx="115" cy="76" r="40" fill="none" stroke="#f59e0b" strokeWidth="4.5" />
+            <circle cx="115" cy="76" r="27" fill="none" stroke="#fde68a" strokeWidth="2.5" />
+            <circle cx="115" cy="76" r="12" fill="#d97706" />
+            <line x1="72" y1="76" x2="158" y2="76" stroke="#fcd34d" strokeWidth="2" />
+            <line x1="115" y1="33" x2="115" y2="119" stroke="#fcd34d" strokeWidth="2" />
+            <rect x="195" y="116" width="110" height="18" fill="#0369a1" rx="4" />
+            <path d="M 212 104 L 290 104 L 278 120 L 222 120 Z" fill="#92400e" stroke="#fde68a" strokeWidth="1.5" />
+            <line x1="250" y1="46" x2="250" y2="104" stroke="#fef3c7" strokeWidth="3.5" />
+            <path d="M 252 50 Q 284 72 252 94 Z" fill="#f8fafc" />
           </g>
         )}
       </svg>

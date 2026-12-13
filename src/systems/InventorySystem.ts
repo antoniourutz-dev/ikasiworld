@@ -86,15 +86,15 @@ export const BADGE_CATALOG: Record<string, BadgeDefinition> = {
   curious_mind: {
     id: 'curious_mind',
     title: 'Mente Curiosa',
-    subtitle: '4 Máquinas Interactivas',
-    description: 'Experimentaste con las 4 máquinas vivas: Energía, Partituras, Mates Reales y Mitología Vasca.',
+    subtitle: '6 Máquinas Interactivas',
+    description: 'Experimentaste con las máquinas vivas de Energía, Partituras, Mates Reales, Mitología, Natura e Historia.',
     color: '#38bdf8',
   },
   portal_voyager: {
     id: 'portal_voyager',
     title: 'Viajero de los Mundos',
     subtitle: 'Portales Dimensionales',
-    description: 'Atravesaste los portales temáticos hacia el Archipiélago, las Islas, el Bosque, el Observatorio y la Biosfera.',
+    description: 'Atravesaste los portales hacia el Archipiélago, las Islas, el Bosque, el Observatorio, la Biosfera y la Ciudadela.',
     color: '#a855f7',
   },
   astronomy_navigator: {
@@ -121,6 +121,14 @@ export const BADGE_CATALOG: Record<string, BadgeDefinition> = {
     description: 'Dominaste la fotosíntesis, el ciclo del agua, las cadenas tróficas y los ecosistemas en el Mundo Natura.',
     color: '#10b981',
   },
+  historia_chronicler: {
+    id: 'historia_chronicler',
+    title: 'Cronista del Tiempo',
+    subtitle: 'Ciudadela del Tiempo · Historia',
+    schoolId: 'historia',
+    description: 'Ordenaste las 5 grandes eras de la Historia y sus inventos clave en la Ciudadela del Tiempo.',
+    color: '#d97706',
+  },
   ikasigune_master: {
     id: 'ikasigune_master',
     title: 'Leyenda de IkasiGune',
@@ -132,14 +140,14 @@ export const BADGE_CATALOG: Record<string, BadgeDefinition> = {
     id: 'pioneers_chronicle',
     title: 'Voces de Pioneras',
     subtitle: 'Misión 4 · Mujeres en la Historia',
-    description: 'Escuchaste las historias de Marie Curie, Ada Lovelace, Clara Schumann, Bizenta Mogel y Jane Goodall.',
+    description: 'Escuchaste las historias de Marie Curie, Ada Lovelace, Clara Schumann, Bizenta Mogel, Jane Goodall e Hipatia.',
     color: '#f472b6',
   },
   hands_on_scientist: {
     id: 'hands_on_scientist',
     title: 'Creador de Laboratorio',
     subtitle: 'Talleres Prácticos Interactivos',
-    description: 'Completaste al menos 3 laboratorios prácticos construyendo, componiendo y experimentando.',
+    description: 'Completaste al menos 3 laboratorios prácticos construyendo, componiendo, excavando y experimentando.',
     color: '#38bdf8',
   },
   grand_expedition: {
@@ -149,10 +157,17 @@ export const BADGE_CATALOG: Record<string, BadgeDefinition> = {
     description: 'Reuniste reliquias 3D por los mundos y completaste experimentos prácticos interdisciplinares.',
     color: '#f59e0b',
   },
+  cronicas_historia_badge: {
+    id: 'cronicas_historia_badge',
+    title: 'Guardián de la Memoria',
+    subtitle: 'Misión 6 · Crónicas de Historia',
+    description: 'Conociste a Hipatia de Alejandría, excavaste estratos históricos y ordenaste la Línea del Tiempo.',
+    color: '#f59e0b',
+  },
   arcade_champion: {
     id: 'arcade_champion',
     title: 'Campeón Neo-Retro',
-    subtitle: 'Mundo Arcade · 5 Cabinas',
+    subtitle: 'Mundo Arcade · 6 Cabinas',
     description: 'Jugaste y puntuaste en al menos 3 cabinas educativas del Mundo Arcade.',
     color: '#e879f9',
   },
@@ -229,6 +244,13 @@ export const INVENTORY_CATALOG: Record<string, InventoryItem> = {
     description: 'Ecosistema en miniatura con roble vivo y cristal exhibible en Nire Etxea.',
     accentColor: '#10b981',
   },
+  trofeo_historia: {
+    id: 'trofeo_historia',
+    name: 'Reloj Solar de la Ciudadela',
+    category: 'trophy',
+    description: 'Esfera armilar dorada de las 5 eras de la Historia exhibible en Nire Etxea.',
+    accentColor: '#d97706',
+  },
   trofeo_esploratzailea: {
     id: 'trofeo_esploratzailea',
     name: 'Estela de IkasiGune',
@@ -240,7 +262,7 @@ export const INVENTORY_CATALOG: Record<string, InventoryItem> = {
     id: 'trofeo_pioneras',
     name: 'Medallón de Pioneras',
     category: 'trophy',
-    description: 'Homenaje a Marie Curie, Ada Lovelace, Clara Schumann, Bizenta Mogel, Jane Goodall y Elbira Zipitria.',
+    description: 'Homenaje a Marie Curie, Ada Lovelace, Clara Schumann, Bizenta Mogel, Jane Goodall, Hipatia y Elbira Zipitria.',
     accentColor: '#f472b6',
   },
   trofeo_expedicion: {
@@ -248,6 +270,13 @@ export const INVENTORY_CATALOG: Record<string, InventoryItem> = {
     name: 'Astrolabio Interdisciplinar',
     category: 'trophy',
     description: 'Trofeo de expedición logrado al reunir reliquias 3D y superar laboratorios prácticos.',
+    accentColor: '#f59e0b',
+  },
+  trofeo_cronicas: {
+    id: 'trofeo_cronicas',
+    name: 'Códice Dorado del Tiempo',
+    category: 'trophy',
+    description: 'Reliquia otorgada por Kimu al completar las Crónicas de Historia.',
     accentColor: '#f59e0b',
   },
 };
@@ -326,6 +355,12 @@ export const AVATAR_HATS: HatOption[] = [
     requiredBadge: 'star_hunter',
     shopItemId: 'shop_hat_crown',
   },
+  {
+    id: 'laurel_crown',
+    label: 'Corona de Laurel',
+    hint: 'Disponible en IkasiGune Denda · Mundo Historia',
+    shopItemId: 'shop_hat_laurel',
+  },
 ];
 
 export interface BackpackOption {
@@ -358,6 +393,12 @@ export const AVATAR_BACKPACKS: BackpackOption[] = [
     label: { es: 'Mochila Cósmica', eu: 'Motxila Kosmikoa', en: 'Cosmic Astro Pack' },
     shopItemId: 'shop_pack_astro',
     accentColor: '#38bdf8',
+  },
+  {
+    id: 'scroll_pack',
+    label: { es: 'Pergamino y Astrolabio', eu: 'Pergaminoa eta Astrolabioa', en: 'Scroll & Astrolabe Pack' },
+    shopItemId: 'shop_pack_scroll',
+    accentColor: '#d97706',
   },
   {
     id: 'jet_wings',
@@ -586,6 +627,47 @@ export const SHOP_CATALOG: ShopItemDef[] = [
       en: 'Champion gold finish to glide across the Basque valley.',
     },
     applyPatch: { hoverboardSkin: 'gold' },
+  },
+  {
+    id: 'shop_outfit_historian',
+    category: 'outfit',
+    price: 90,
+    accentColor: '#d97706',
+    name: { es: 'Túnica de Cronista Imperial', eu: 'Kronikari Inperialaren Tunika', en: 'Imperial Chronicler Tunic' },
+    description: {
+      es: 'Elegante atuendo púrpura y dorado de la Ciudadela del Tiempo.',
+      eu: 'Denboraren Ziudadelako jantzi purpura eta urreztatua.',
+      en: 'Regal crimson-gold tunic from the Citadel of Time.',
+    },
+    applyPatch: { jacketColor: '#9f1239', scarfColor: '#fde68a' },
+  },
+  {
+    id: 'shop_hat_laurel',
+    category: 'hat',
+    price: 85,
+    accentColor: '#fbbf24',
+    requiredTreasures: 2,
+    name: { es: 'Corona de Laurel Dorado', eu: 'Urrezko Ereñotz Koroa', en: 'Golden Laurel Wreath' },
+    description: {
+      es: 'Símbolo clásico de sabiduría en Grecia, Roma y la Ciudadela.',
+      eu: 'Grezia eta Erromako jakituriaren ikur klasikoa.',
+      en: 'Classical wreath worn by scholars of Alexandria and Rome.',
+    },
+    applyPatch: { hat: 'laurel_crown' },
+  },
+  {
+    id: 'shop_pack_scroll',
+    category: 'backpack',
+    price: 115,
+    accentColor: '#d97706',
+    requiredTreasures: 3,
+    name: { es: 'Mochila de Pergaminos y Astrolabio', eu: 'Pergamino eta Astrolabio Motxila', en: 'Scroll & Astrolabe Pack' },
+    description: {
+      es: 'Lleva mapas antiguos y un astrolabio dorado a tu espalda en 3D.',
+      eu: 'Eraman mapa zaharrak eta urrezko astrolabioa bizkarrean 3Dn.',
+      en: 'Wear ancient parchment scrolls and a golden astrolabe in 3D.',
+    },
+    applyPatch: { backpack: 'scroll_pack' },
   },
 ];
 

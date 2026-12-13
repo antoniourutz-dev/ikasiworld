@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
-export type PortalThemeId = 'ku' | 'doinu' | 'bira' | 'zientzia' | 'natura' | 'arcade' | 'return';
+export type PortalThemeId = 'ku' | 'doinu' | 'bira' | 'zientzia' | 'natura' | 'historia' | 'arcade' | 'return';
 
 interface PortalArch3DProps {
   theme: PortalThemeId;
@@ -62,6 +62,14 @@ const PORTAL_PALETTES: Record<
     frame: '#5b3c22',
     trim: '#a3e635',
     accent: '#34d399',
+  },
+  historia: {
+    colorA: '#92400e',
+    colorB: '#fbbf24',
+    core: '#fef3c7',
+    frame: '#e2d5bd',
+    trim: '#f59e0b',
+    accent: '#fcd34d',
   },
   arcade: {
     colorA: '#6b21a8',
@@ -396,6 +404,44 @@ export const PortalArch3D: React.FC<PortalArch3DProps> = ({
             </mesh>
             <mesh rotation={[Math.PI / 2, 0, 0]} material={mats.accent}>
               <torusGeometry args={[1.05, 0.08, 8, 24]} />
+            </mesh>
+          </group>
+        </group>
+      )}
+
+      {theme === 'historia' && (
+        <group>
+          {/* Classical travertine fluted columns with capitals & bases */}
+          {[-2.9, 2.9].map((px, i) => (
+            <group key={i} position={[px, 0.45, 0]}>
+              <mesh position={[0, 0.25, 0]} material={mats.frame} castShadow>
+                <boxGeometry args={[1.18, 0.5, 1.18]} />
+              </mesh>
+              <mesh position={[0, 2.65, 0]} material={mats.frame} castShadow>
+                <cylinderGeometry args={[0.42, 0.5, 4.7, 12]} />
+              </mesh>
+              <mesh position={[0, 5.15, 0]} material={mats.trim} castShadow>
+                <boxGeometry args={[1.15, 0.36, 1.15]} />
+              </mesh>
+            </group>
+          ))}
+          {/* Classical architrave & stepped triangular pediment */}
+          <mesh position={[0, 5.75, 0]} material={mats.frame} castShadow>
+            <boxGeometry args={[7.1, 0.55, 1.25]} />
+          </mesh>
+          <mesh position={[0, 6.32, 0]} rotation={[0, Math.PI / 4, 0]} material={mats.trim} castShadow>
+            <coneGeometry args={[2.1, 0.85, 4]} />
+          </mesh>
+          {/* Floating Golden Armillary Sphere Crown */}
+          <group ref={crownRef} position={[0, 7.25, 0]}>
+            <mesh material={mats.accent}>
+              <sphereGeometry args={[0.38, 12, 12]} />
+            </mesh>
+            <mesh rotation={[Math.PI / 3, 0, 0]} material={mats.trim}>
+              <torusGeometry args={[0.88, 0.065, 8, 24]} />
+            </mesh>
+            <mesh rotation={[-Math.PI / 4, Math.PI / 3, 0]} material={mats.accent}>
+              <torusGeometry args={[1.05, 0.05, 8, 24]} />
             </mesh>
           </group>
         </group>

@@ -54,6 +54,7 @@ export function createInitialGameState(): SavedGameState {
         bira: 0,
         zientzia: 0,
         natura: 0,
+        historia: 0,
       },
       bestArenaTimeSec: null,
       melodyPuzzleSolved: false,
@@ -82,6 +83,7 @@ export function createInitialGameState(): SavedGameState {
         bira: createEmptyActivity('bira'),
         zientzia: createEmptyActivity('zientzia'),
         natura: createEmptyActivity('natura'),
+        historia: createEmptyActivity('historia'),
       },
       earnedBadges: [],
       inventoryIds: InventorySystem.getStarterItemIds(),
@@ -228,6 +230,7 @@ export class ProgressManager {
             bira: { ...fallback.pedagogical.activities.bira, ...(parsed.pedagogical?.activities?.bira ?? {}) },
             zientzia: { ...fallback.pedagogical.activities.zientzia, ...(parsed.pedagogical?.activities?.zientzia ?? {}) },
             natura: { ...fallback.pedagogical.activities.natura, ...(parsed.pedagogical?.activities?.natura ?? {}) },
+            historia: { ...fallback.pedagogical.activities.historia, ...(parsed.pedagogical?.activities?.historia ?? {}) },
           },
           earnedBadges: Array.isArray(parsed.pedagogical?.earnedBadges)
             ? parsed.pedagogical.earnedBadges

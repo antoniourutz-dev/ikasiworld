@@ -8,7 +8,7 @@ export interface WorldRelicDefinition {
   worldId: AcademyId;
   position: [number, number, number];
   color: string;
-  shape: 'compass' | 'tuning_fork' | 'quill' | 'crystal' | 'seed_pod';
+  shape: 'compass' | 'tuning_fork' | 'quill' | 'crystal' | 'seed_pod' | 'astrolabe';
   label: Record<AppLanguage, string>;
   hint: Record<AppLanguage, string>;
 }
@@ -99,6 +99,23 @@ export const WORLD_RELICS: WorldRelicDefinition[] = [
       en: 'Collected in Biosphere Valley',
     },
   },
+  {
+    id: 'relic_historia_astrolabe',
+    worldId: 'historia',
+    position: [-13.4, 1.25, 8.2],
+    color: '#fbbf24',
+    shape: 'astrolabe',
+    label: {
+      es: 'Astrolabio de Hipatia',
+      eu: 'Hipatiaren Astrolabioa',
+      en: 'Hypatia’s Golden Astrolabe',
+    },
+    hint: {
+      es: 'Recogido en la Ciudadela del Tiempo',
+      eu: 'Denboraren Ziudadelan jasoa',
+      en: 'Collected in the Citadel of Time',
+    },
+  },
 ];
 
 const STATIC_INTERACTABLES: InteractableTarget[] = [
@@ -154,11 +171,21 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     payload: 'natura',
   },
   {
+    id: 'door_historia',
+    scene: 'exterior',
+    type: 'door_enter',
+    label: 'Cruzar Portal de Historia',
+    sublabel: 'Viajar a la Ciudadela del Tiempo (Historia)',
+    position: SCHOOL_REGISTRY.historia.doorPosition!,
+    radius: 4.4,
+    payload: 'historia',
+  },
+  {
     id: 'door_arcade',
     scene: 'exterior',
     type: 'door_enter',
     label: 'Cruzar Portal Arcade',
-    sublabel: 'Viajar al Salón Neo-Retro de Minijuegos (5 materias)',
+    sublabel: 'Viajar al Salón Neo-Retro de Minijuegos (6 materias)',
     position: SCHOOL_REGISTRY.arcade.doorPosition!,
     radius: 4.4,
     payload: 'arcade',
@@ -189,7 +216,7 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     scene: 'exterior',
     type: 'story',
     label: 'Leer Crónicas del Valle',
-    sublabel: '5 Historias interactivas ilustradas de ciencia, música y cultura',
+    sublabel: '6 Historias interactivas ilustradas de cultura, ciencia e historia',
     position: [-11.2, 0, 13.4],
     radius: 3.5,
     payload: 'stories',
@@ -209,7 +236,7 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     scene: 'exterior',
     type: 'sign',
     label: 'Leer Señalización de Portales',
-    sublabel: 'Mapa de los 6 Mundos y zonas divertidas',
+    sublabel: 'Mapa de los 7 Mundos y zonas divertidas',
     position: [5.5, 0, 7.5],
     radius: 3.3,
     payload: 'plaza_sign',
@@ -486,6 +513,50 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
   },
 
   // =========================================================================
+  // MUNDO HISTORIA — CIUDADELA DEL TIEMPO (HISTORIA)
+  // =========================================================================
+  {
+    id: 'exit_historia',
+    scene: 'historia',
+    type: 'door_exit',
+    label: 'Regresar a Kimu Plaza',
+    sublabel: 'Portal de retorno al Valle Vasco',
+    position: [0, 0, 14.8],
+    radius: 3.8,
+    payload: 'historia',
+  },
+  {
+    id: 'activity_historia_timeline',
+    scene: 'historia',
+    type: 'activity',
+    label: 'El Telar del Tiempo (Reto Principal)',
+    sublabel: 'Ordena las grandes eras, inventos y momentos históricos',
+    position: [0, 0, -10.4],
+    radius: 3.8,
+    payload: 'historia',
+  },
+  {
+    id: 'activity_historia_machine',
+    scene: 'historia',
+    type: 'explainer',
+    label: 'Máquina de las 5 Eras de la Historia',
+    sublabel: 'Viaja desde la Prehistoria y Roma hasta el siglo XXI',
+    position: [10.4, 0, -2.5],
+    radius: 3.8,
+    payload: 'historia',
+  },
+  {
+    id: 'minigame_historia_relics',
+    scene: 'historia',
+    type: 'minigame',
+    label: 'Jugar: Detective de Reliquias e Inventos',
+    sublabel: 'Minijuego histórico · Identifica épocas, monumentos y inventos',
+    position: [-10.4, 0, -2.5],
+    radius: 3.8,
+    payload: 'historia',
+  },
+
+  // =========================================================================
   // NIRE ETXEA (PERSONAL HOME)
   // =========================================================================
   {
@@ -520,7 +591,7 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
   },
 
   // =========================================================================
-  // MUNDO ARCADE — SALÓN NEO-RETRO (5 MÁQUINAS EDUCATIVAS)
+  // MUNDO ARCADE — SALÓN NEO-RETRO (6 MÁQUINAS EDUCATIVAS)
   // =========================================================================
   {
     id: 'exit_arcade',
@@ -538,7 +609,7 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     type: 'arcade_game',
     label: 'Arcade: Defensa Meteoro Matemático',
     sublabel: 'Matemáticas · Destruye meteoritos resolviendo operaciones',
-    position: [-9.8, 0, -2.1],
+    position: [-9.6, 0, -1.7],
     radius: 3.6,
     payload: 'ku',
   },
@@ -548,7 +619,7 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     type: 'arcade_game',
     label: 'Arcade: Lluvia de Estrellas Musicales',
     sublabel: 'Música · Atrapa notas al ritmo en 4 carriles luminosos',
-    position: [-5.1, 0, -7.8],
+    position: [-6.5, 0, -6.3],
     radius: 3.6,
     payload: 'doinu',
   },
@@ -558,7 +629,7 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     type: 'arcade_game',
     label: 'Arcade: Sprint de Palabras en Euskera',
     sublabel: 'Euskera · Atrapa la palabra correcta antes de que caiga',
-    position: [0, 0, -9.9],
+    position: [-2.3, 0, -8.9],
     radius: 3.6,
     payload: 'bira',
   },
@@ -568,7 +639,7 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     type: 'arcade_game',
     label: 'Arcade: Caza-Átomos y Cosmos',
     sublabel: 'Ciencia · Pilota el dron y atrapa energías y planetas',
-    position: [5.1, 0, -7.8],
+    position: [2.3, 0, -8.9],
     radius: 3.6,
     payload: 'zientzia',
   },
@@ -578,9 +649,19 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     type: 'arcade_game',
     label: 'Arcade: Vuelo de la Abeja Polinizadora',
     sublabel: 'Naturaleza · Poliniza flores y esquiva nubes de humo',
-    position: [9.8, 0, -2.1],
+    position: [6.5, 0, -6.3],
     radius: 3.6,
     payload: 'natura',
+  },
+  {
+    id: 'arcade_cabinet_historia',
+    scene: 'arcade',
+    type: 'arcade_game',
+    label: 'Arcade: Guardián de la Máquina del Tiempo',
+    sublabel: 'Historia · Atrapa reliquias de cada época y esquiva anacronismos',
+    position: [9.6, 0, -1.7],
+    radius: 3.6,
+    payload: 'historia',
   },
 
   ...WORLD_NPCS.map<InteractableTarget>((npc) => ({
@@ -619,6 +700,10 @@ const LOCALIZED_TARGETS: Record<
     eu: { label: 'Zeharkatu Natura Ataria', sublabel: 'Bidaiatu Biosferaren Haranera (Natura)' },
     en: { label: 'Enter Nature Portal', sublabel: 'Travel to Biosphere Valley (Natura)' },
   },
+  door_historia: {
+    eu: { label: 'Zeharkatu Historia Ataria', sublabel: 'Bidaiatu Denboraren Ziudadelara (Historia)' },
+    en: { label: 'Enter History Portal', sublabel: 'Travel to the Citadel of Time (History)' },
+  },
   door_etxea: {
     eu: { label: 'Sartu Nire Etxean', sublabel: 'Zure etxe pertsonala eta garaikurrak' },
     en: { label: 'Enter Nire Etxea', sublabel: 'Your personal home & trophy display' },
@@ -628,8 +713,8 @@ const LOCALIZED_TARGETS: Record<
     en: { label: 'Open Quest Board', sublabel: 'Kimu Plaza · Journal & goals' },
   },
   plaza_signpost: {
-    eu: { label: 'Irakurri Atarien Seinaleak', sublabel: '5 Munduen eta jolas guneen mapa' },
-    en: { label: 'Read Portal Signpost', sublabel: 'Guide to all 5 Worlds & fun zones' },
+    eu: { label: 'Irakurri Atarien Seinaleak', sublabel: '6 Mundu akademiko eta jolas guneen mapa' },
+    en: { label: 'Read Portal Signpost', sublabel: 'Guide to all 6 Learning Worlds & fun zones' },
   },
   arena_race_totem: {
     eu: { label: 'Hasi Eraztunen Lasterketa', sublabel: 'IkasiGune Arena · 8 eraztunen erronka' },
@@ -731,6 +816,22 @@ const LOCALIZED_TARGETS: Record<
     eu: { label: 'Jokatu: Flora eta Fauna Esploratzailea', sublabel: 'Natura minijokoa · Biomak, animaliak eta basoak' },
     en: { label: 'Play: Flora & Fauna Explorer', sublabel: 'Nature mini-game · Biomes, wildlife & forests' },
   },
+  exit_historia: {
+    eu: { label: 'Itzuli Kimu Plazara', sublabel: 'Euskal Haranera itzultzeko ataria' },
+    en: { label: 'Return to Kimu Plaza', sublabel: 'Portal back to the Basque Valley' },
+  },
+  activity_historia_timeline: {
+    eu: { label: 'Denboraren Ehungailua (Erronka Nagusia)', sublabel: 'Ordenatu historiako aroak eta asmakizunak' },
+    en: { label: 'Timeline Loom (Main Challenge)', sublabel: 'Order historical eras, inventions & milestones' },
+  },
+  activity_historia_machine: {
+    eu: { label: 'Historiako 5 Aroen Makina', sublabel: 'Bidaiatu Historiaurretik XXI. mendera' },
+    en: { label: '5-Era History Time Machine', sublabel: 'Explore from Prehistory & Rome to the 21st Century' },
+  },
+  minigame_historia_relics: {
+    eu: { label: 'Jokatu: Errelikien Detektibea', sublabel: 'Historia minijokoa · Ezagutu monumentuak eta aroak' },
+    en: { label: 'Play: Artifact & Invention Detective', sublabel: 'History mini-game · Match monuments & eras' },
+  },
   etxea_trophy_shelf: {
     eu: { label: 'Ikusi Garaikur eta Dominen Bitrina', sublabel: 'Zure IkasiGune bilduma pertsonala' },
     en: { label: 'View Trophy & Badge Showcase', sublabel: 'Your personal IkasiGune collection' },
@@ -740,16 +841,16 @@ const LOCALIZED_TARGETS: Record<
     en: { label: 'Open Wardrobe & Style', sublabel: 'Customize your explorer & home decor' },
   },
   door_arcade: {
-    eu: { label: 'Zeharkatu Arcade Ataria', sublabel: 'Bidaiatu Neo-Retro Jolas Aretora (5 gai)' },
-    en: { label: 'Enter Arcade Portal', sublabel: 'Travel to the Neo-Retro Arcade Hall (5 subjects)' },
+    eu: { label: 'Zeharkatu Arcade Ataria', sublabel: 'Bidaiatu Neo-Retro Jolas Aretora (6 gai)' },
+    en: { label: 'Enter Arcade Portal', sublabel: 'Travel to the Neo-Retro Arcade Hall (6 subjects)' },
   },
   plaza_shop_kiosk: {
     eu: { label: 'Ireki IkasiGune Denda', sublabel: 'Jantzi, 3D hego, txapel eta patinete denda' },
     en: { label: 'Open IkasiGune Shop', sublabel: 'Outfits, 3D wings, hats & hoverboard skins' },
   },
   plaza_story_totem: {
-    eu: { label: 'Irakurri Haraneko Kronikak', sublabel: '5 Istorio interaktibo ilustratu' },
-    en: { label: 'Read Valley Chronicles', sublabel: '5 Illustrated interactive educational stories' },
+    eu: { label: 'Irakurri Haraneko Kronikak', sublabel: '6 Istorio interaktibo ilustratu' },
+    en: { label: 'Read Valley Chronicles', sublabel: '6 Illustrated interactive educational stories' },
   },
   exit_arcade: {
     eu: { label: 'Itzuli Kimu Plazara', sublabel: 'Euskal Haranera itzultzeko ataria' },
@@ -774,6 +875,10 @@ const LOCALIZED_TARGETS: Record<
   arcade_cabinet_natura: {
     eu: { label: 'Arcade: Erle Polinizatzailearen Hegaldia', sublabel: 'Natura · Polinizatu loreak eta saihestu kea' },
     en: { label: 'Arcade: Biosphere Pollinator Flight', sublabel: 'Nature · Pollinate wildflowers and dodge smog puffs' },
+  },
+  arcade_cabinet_historia: {
+    eu: { label: 'Arcade: Denboraren Makinaren Zaindaria', sublabel: 'Historia · Harrapatu aro bakoitzeko errelikiak' },
+    en: { label: 'Arcade: Time Runner Relics', sublabel: 'History · Collect real era artifacts & dodge anachronisms' },
   },
   talk_kimu: {
     eu: { label: 'Hitz egin Kimurekin', sublabel: 'IkasiGuneko lagun gidaria' },

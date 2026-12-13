@@ -110,6 +110,8 @@ export const COLLECTIBLE_STARS: CollectibleStarDef[] = [
   { id: 'star_zientzia_wind', x: 69.5, y: 1.6, z: 16.5, label: 'Estrella Eólica de Zientzia' },
   { id: 'star_zientzia_deck', x: 56.5, y: 4.0, z: 9.5, label: 'Estrella del Mirador Solar' },
   { id: 'star_arena_center', x: 0, y: 1.7, z: -52.0, label: 'Estrella del IkasiGune Arena' },
+  { id: 'star_natura_pond', x: -9.5, y: 1.5, z: 36.0, label: 'Estrella del Sendero Sur' },
+  { id: 'star_historia_arch', x: 8.5, y: 1.5, z: 48.0, label: 'Estrella de la Ciudadela' },
 ];
 
 export interface TreasureChestDef {
@@ -169,6 +171,14 @@ export const TREASURE_CHESTS: TreasureChestDef[] = [
     coins: 75,
     xp: 50,
     label: { es: 'Cofre Neo-Arcade', eu: 'Neo-Arcade Kutxa', en: 'Neo-Arcade Chest' },
+  },
+  {
+    id: 'chest_historia_arch',
+    position: [-12.5, 0, 49.5],
+    rotationY: 0.72,
+    coins: 85,
+    xp: 55,
+    label: { es: 'Cofre del Tiempo Antiguo', eu: 'Denboraren Altxor Kutxa', en: 'Ancient Time Chest' },
   },
 ];
 
@@ -341,13 +351,15 @@ const INTERIOR_COLLIDERS: Record<Exclude<SceneId, 'exterior'>, BoxCollider[]> = 
     { id: 'station_zientzia_grid', minX: 9.2, maxX: 12.8, minY: 0, maxY: 2.4, minZ: 5.4, maxZ: 9.0 },
   ],
   natura: THEMED_WORLD_BOXES,
+  historia: THEMED_WORLD_BOXES,
   arcade: [
-    // 5 giant playable 3D Arcade Cabinets arranged in a bright semicircle
-    { id: 'cab_ku', minX: -12.6, maxX: -10.2, minY: 0, maxY: 3.6, minZ: -4.2, maxZ: -1.6 },
-    { id: 'cab_doinu', minX: -7.4, maxX: -4.8, minY: 0, maxY: 3.6, minZ: -10.6, maxZ: -8.0 },
-    { id: 'cab_bira', minX: -1.4, maxX: 1.4, minY: 0, maxY: 3.6, minZ: -13.0, maxZ: -10.4 },
-    { id: 'cab_zientzia', minX: 4.8, maxX: 7.4, minY: 0, maxY: 3.6, minZ: -10.6, maxZ: -8.0 },
-    { id: 'cab_natura', minX: 10.2, maxX: 12.6, minY: 0, maxY: 3.6, minZ: -4.2, maxZ: -1.6 },
+    // 6 giant playable 3D Arcade Cabinets arranged symmetrically in a bright semicircle
+    { id: 'cab_ku', minX: -12.7, maxX: -10.1, minY: 0, maxY: 3.6, minZ: -3.3, maxZ: -0.7 },
+    { id: 'cab_doinu', minX: -9.1, maxX: -6.5, minY: 0, maxY: 3.6, minZ: -8.9, maxZ: -6.3 },
+    { id: 'cab_bira', minX: -4.1, maxX: -1.5, minY: 0, maxY: 3.6, minZ: -12.1, maxZ: -9.5 },
+    { id: 'cab_zientzia', minX: 1.5, maxX: 4.1, minY: 0, maxY: 3.6, minZ: -12.1, maxZ: -9.5 },
+    { id: 'cab_natura', minX: 6.5, maxX: 9.1, minY: 0, maxY: 3.6, minZ: -8.9, maxZ: -6.3 },
+    { id: 'cab_historia', minX: 10.1, maxX: 12.7, minY: 0, maxY: 3.6, minZ: -3.3, maxZ: -0.7 },
   ],
   etxea: createInteriorRoomColliders(6.6, 5.6, [
     { id: 'etxea_pedestal', minX: -2.2, maxX: 2.2, minY: 0, maxY: 1.5, minZ: -4.6, maxZ: -3.0 },

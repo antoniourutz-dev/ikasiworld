@@ -496,7 +496,175 @@ export const EDUCATION_REWARDS: Record<
     title: 'Guardián de la Biosfera',
     points: 160,
   },
+  historia: {
+    badgeId: 'historia_chronicler',
+    trophyId: 'trofeo_historia',
+    title: 'Ciudadela del Tiempo',
+    points: 165,
+  },
 };
+
+export interface HistoriaTimelineEvent {
+  id: string;
+  yearLabel: string;
+  title: { es: string; eu: string; en: string };
+  era: { es: string; eu: string; en: string };
+}
+
+export interface HistoriaTimelineStage {
+  id: number;
+  difficulty: DifficultyLevel;
+  title: { es: string; eu: string; en: string };
+  prompt: { es: string; eu: string; en: string };
+  conceptTag: string;
+  correctIds: string[];
+  events: HistoriaTimelineEvent[];
+  studyTakeaway: { es: string; eu: string; en: string };
+}
+
+export const HISTORIA_TIMELINE_STAGES: HistoriaTimelineStage[] = [
+  {
+    id: 1,
+    difficulty: 'basico',
+    title: {
+      es: 'Reto 1 · Las Grandes Edades de la Humanidad',
+      eu: '1. Erronka · Gizateriaren Aro Handiak',
+      en: 'Stage 1 · Great Ages of Humanity',
+    },
+    prompt: {
+      es: 'Ordena estos 4 grandes momentos desde el más antiguo hasta el más reciente.',
+      eu: 'Ordenatu 4 une handi hauek zaharrenetik berrienera.',
+      en: 'Order these 4 major milestones from earliest to most recent.',
+    },
+    conceptTag: 'Cronología Básica',
+    correctIds: ['prehist_art', 'rome_arch', 'castle_guild', 'printing_press'],
+    events: [
+      {
+        id: 'castle_guild',
+        yearLabel: 's. XII (Edad Media)',
+        title: { es: 'Castillos y Ferrerías Vascas', eu: 'Gazteluak eta Euskal Burdinolak', en: 'Castles & Medieval Ironworks' },
+        era: { es: 'Edad Media', eu: 'Erdi Aroa', en: 'Middle Ages' },
+      },
+      {
+        id: 'prehist_art',
+        yearLabel: '~14.000 a.C.',
+        title: { es: 'Pinturas rupestres (Santimamiñe)', eu: 'Haitzuloetako margoak (Santimamiñe)', en: 'Prehistoric Cave Art (Santimamiñe)' },
+        era: { es: 'Prehistoria', eu: 'Historiaurrea', en: 'Prehistory' },
+      },
+      {
+        id: 'printing_press',
+        yearLabel: '1440 (Renacimiento)',
+        title: { es: 'Imprenta de tipos móviles', eu: 'Inprenta modernoa', en: 'Movable-Type Printing Press' },
+        era: { es: 'Edad Moderna', eu: 'Aro Modernoa', en: 'Early Modern' },
+      },
+      {
+        id: 'rome_arch',
+        yearLabel: 's. I (Antigüedad)',
+        title: { es: 'Acueductos y calzadas romanas', eu: 'Erromatar akueduktu eta galtzadak', en: 'Roman Aqueducts & Roads' },
+        era: { es: 'Antigüedad', eu: 'Antzinaroa', en: 'Antiquity' },
+      },
+    ],
+    studyTakeaway: {
+      es: 'La Historia se divide en Prehistoria (sin escritura), Edad Antigua, Edad Media, Edad Moderna y Edad Contemporánea.',
+      eu: 'Historia bost arotan banatzen da: Historiaurrea, Antzinaroa, Erdi Aroa, Aro Modernoa eta Aro Garaikidea.',
+      en: 'History flows from Prehistory (before writing) through Antiquity, Middle Ages, Early Modern, and Modern times.',
+    },
+  },
+  {
+    id: 2,
+    difficulty: 'basico',
+    title: {
+      es: 'Reto 2 · Inventos que Cambiaron la Vida',
+      eu: '2. Erronka · Bizitza Aldatu Zuten Asmakizunak',
+      en: 'Stage 2 · Inventions That Shaped Civilization',
+    },
+    prompt: {
+      es: 'Coloca en orden cronológico estos 4 inventos históricos clave.',
+      eu: 'Jarri ordena kronologikoan 4 asmakizun historiko hauek.',
+      en: 'Place these 4 key historical inventions in chronological order.',
+    },
+    conceptTag: 'Inventos y Progreso',
+    correctIds: ['mesop_writing', 'compass_sea', 'steam_engine', 'moon_landing'],
+    events: [
+      {
+        id: 'steam_engine',
+        yearLabel: '1769',
+        title: { es: 'Máquina de vapor y ferrocarril', eu: 'Lurrun-makina eta trena', en: 'Steam Engine & Railways' },
+        era: { es: 'Rev. Industrial', eu: 'Industria Iraultza', en: 'Industrial Rev.' },
+      },
+      {
+        id: 'mesop_writing',
+        yearLabel: '~3.300 a.C.',
+        title: { es: 'Invención de la escritura (Sumeria)', eu: 'Idazkeraren sorrera (Sumeria)', en: 'Invention of Writing (Sumer)' },
+        era: { es: 'Antigüedad', eu: 'Antzinaroa', en: 'Antiquity' },
+      },
+      {
+        id: 'moon_landing',
+        yearLabel: '1969',
+        title: { es: 'Llegada del ser humano a la Luna', eu: 'Gizakia Ilargira iristea', en: 'First Human Moon Landing' },
+        era: { es: 'Edad Contemporánea', eu: 'Aro Garaikidea', en: 'Contemporary' },
+      },
+      {
+        id: 'compass_sea',
+        yearLabel: 's. XI–XV',
+        title: { es: 'Brújula magnética y carabelas', eu: 'Iparrorratza eta karabelak', en: 'Magnetic Compass & Caravels' },
+        era: { es: 'Navegación', eu: 'Nabigazioa', en: 'Age of Sail' },
+      },
+    ],
+    studyTakeaway: {
+      es: 'La invención de la escritura hacia el 3.300 a.C. marca el paso de la Prehistoria a la Historia escrita.',
+      eu: 'Idazkeraren asmakuntzak (K.a. 3.300 inguruan) Historiaurretik Historiarako jauzia markatzen du.',
+      en: 'The invention of writing around 3300 BCE marks the transition from Prehistory to recorded History.',
+    },
+  },
+  {
+    id: 3,
+    difficulty: 'avanzado',
+    title: {
+      es: 'Reto Avanzado 1 · Hitos de Euskal Herria y del Mundo',
+      eu: 'Erronka Aurreratua 1 · Euskal Herriko eta Munduko Mugarriak',
+      en: 'Advanced Stage 1 · Basque & Global Milestones',
+    },
+    prompt: {
+      es: 'Ordena estos 4 acontecimientos históricos con precisión de siglo.',
+      eu: 'Ordenatu zehaztasunez 4 gertaera historiko hauek.',
+      en: 'Order these 4 historical turning points with exact chronology.',
+    },
+    conceptTag: 'Historia Global y Vasca',
+    correctIds: ['hypatia_alexandria', 'elkano_voyage', 'basque_books_mogel', 'freq_hop_hedy'],
+    events: [
+      {
+        id: 'basque_books_mogel',
+        yearLabel: '1804',
+        title: { es: 'Bizenta Mogel publica «Ipui Onak» en euskera', eu: 'Bizenta Mogelek «Ipui Onak» argitaratzen du', en: 'Bizenta Mogel publishes "Ipui Onak"' },
+        era: { es: 'Ilustración Vasca', eu: 'Euskal Argien Mendea', en: '19th Century' },
+      },
+      {
+        id: 'hypatia_alexandria',
+        yearLabel: '~400 d.C.',
+        title: { es: 'Hipatia enseña astronomía en Alejandría', eu: 'Hipatiak astronomia irakasten du Alexandrian', en: 'Hypatia teaches astronomy in Alexandria' },
+        era: { es: 'Antigüedad Tardía', eu: 'Antzinaro Berantiarra', en: 'Late Antiquity' },
+      },
+      {
+        id: 'freq_hop_hedy',
+        yearLabel: '1941',
+        title: { es: 'Hedy Lamarr patenta el salto de frecuencia', eu: 'Hedy Lamarrek maiztasun-jauzia patentatzen du', en: 'Hedy Lamarr patents frequency hopping' },
+        era: { es: 'Siglo XX', eu: 'XX. Mendea', en: '20th Century' },
+      },
+      {
+        id: 'elkano_voyage',
+        yearLabel: '1522',
+        title: { es: 'Juan Sebastián Elkano completa la 1.ª vuelta al mundo', eu: 'Juan Sebastian Elkanok munduari lehen bira osatzen du', en: 'Elkano completes the first circumnavigation' },
+        era: { es: 'Edad Moderna', eu: 'Aro Modernoa', en: 'Age of Discovery' },
+      },
+    ],
+    studyTakeaway: {
+      es: 'En 1522 el navegante de Getaria Juan Sebastián Elkano culminó la primera vuelta al mundo en la Nao Victoria.',
+      eu: '1522an Getariako Juan Sebastian Elkanok munduari lehen bira osatu zuen Victoria itsasontzian.',
+      en: 'In 1522 Basque navigator Juan Sebastián Elkano completed humanity’s first circumnavigation of Earth.',
+    },
+  },
+];
 
 export class EducationEngine {
   static validateKuStage(stage: KuBridgeStage, selectedIds: string[]): {
@@ -630,7 +798,7 @@ export class EducationEngine {
 
 export interface DailyBlitzQuestion {
   id: string;
-  subject: 'Matemáticas' | 'Música' | 'Euskera' | 'Ciencias' | 'Naturaleza';
+  subject: 'Matemáticas' | 'Música' | 'Euskera' | 'Ciencias' | 'Naturaleza' | 'Historia';
   accentColor: string;
   question: string;
   options: string[];
@@ -783,5 +951,37 @@ export const DAILY_BLITZ_POOL: DailyBlitzQuestion[] = [
     options: ['Son depredadores gigantes', 'Son descomponedores que devuelven nutrientes al suelo', 'Son rocas', 'No forman parte del ecosistema'],
     correctIndex: 1,
     explanation: 'Los descomponedores reciclan hojas y restos orgánicos en tierra fértil para que nazcan nuevas plantas.',
+  },
+  {
+    id: 'q_hist_1',
+    subject: 'Historia',
+    accentColor: '#d97706',
+    question: '¿Qué invento ocurrido hacia el año 3.300 a.C. marca el final de la Prehistoria y el inicio de la Historia?',
+    options: ['El tren de vapor', 'La invención de la escritura', 'El telescopio', 'La electricidad'],
+    correctIndex: 1,
+    explanation: 'Con los primeros textos escritos en tablillas de arcilla comenzó la Historia documentada.',
+  },
+  {
+    id: 'q_hist_2',
+    subject: 'Historia',
+    accentColor: '#d97706',
+    question: '¿Quién capitaneó la Nao Victoria para completar en 1522 la primera vuelta al mundo en barco?',
+    options: ['Juan Sebastián Elkano (de Getaria)', 'Julio César', 'Leonardo da Vinci', 'Galileo Galilei'],
+    correctIndex: 0,
+    explanation: 'Juan Sebastián Elkano regresó en 1522 completando la primera circunnavegación del planeta.',
+  },
+  {
+    id: 'q_hist_3',
+    subject: 'Historia',
+    accentColor: '#d97706',
+    question: '¿Por qué fue tan importante la imprenta moderna de Gutenberg en 1440?',
+    options: [
+      'Permitió multiplicar libros rápidamente y compartir el saber con miles de personas',
+      'Servía para construir pirámides',
+      'Inventó el motor de avión',
+      'Eliminó todos los mapas antiguos',
+    ],
+    correctIndex: 0,
+    explanation: 'Antes los libros se copiaban a mano uno a uno; la imprenta democratizó la lectura y la ciencia.',
   },
 ];

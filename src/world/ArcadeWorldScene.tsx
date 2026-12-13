@@ -29,8 +29,8 @@ interface CabinetConfig {
 const ARCADE_CABINETS: CabinetConfig[] = [
   {
     id: 'ku',
-    pos: [-11.4, 0, -2.9],
-    rotY: Math.PI * 0.35,
+    pos: [-11.4, 0, -2.0],
+    rotY: Math.PI * 0.42,
     accent: '#38bdf8',
     bodyColor: '#0f2744',
     title: { es: 'METEORO KU', eu: 'KU METEORO', en: 'MATH METEOR' },
@@ -38,8 +38,8 @@ const ARCADE_CABINETS: CabinetConfig[] = [
   },
   {
     id: 'doinu',
-    pos: [-6.1, 0, -9.3],
-    rotY: Math.PI * 0.18,
+    pos: [-7.8, 0, -7.6],
+    rotY: Math.PI * 0.28,
     accent: '#f59e0b',
     bodyColor: '#3b1d0b',
     title: { es: 'RITMO DOINU', eu: 'DOINU ERRITMO', en: 'RHYTHM STAR' },
@@ -47,8 +47,8 @@ const ARCADE_CABINETS: CabinetConfig[] = [
   },
   {
     id: 'bira',
-    pos: [0, 0, -11.7],
-    rotY: 0,
+    pos: [-2.8, 0, -10.8],
+    rotY: Math.PI * 0.1,
     accent: '#34d399',
     bodyColor: '#0a2e23',
     title: { es: 'SPRINT BIRA', eu: 'BIRA SPRINT', en: 'WORD DASH' },
@@ -56,8 +56,8 @@ const ARCADE_CABINETS: CabinetConfig[] = [
   },
   {
     id: 'zientzia',
-    pos: [6.1, 0, -9.3],
-    rotY: -Math.PI * 0.18,
+    pos: [2.8, 0, -10.8],
+    rotY: -Math.PI * 0.1,
     accent: '#22d3ee',
     bodyColor: '#0a2538',
     title: { es: 'CAZA-ÁTOMOS', eu: 'ATOMO EHIZA', en: 'ATOM CATCHER' },
@@ -65,12 +65,21 @@ const ARCADE_CABINETS: CabinetConfig[] = [
   },
   {
     id: 'natura',
-    pos: [11.4, 0, -2.9],
-    rotY: -Math.PI * 0.35,
+    pos: [7.8, 0, -7.6],
+    rotY: -Math.PI * 0.28,
     accent: '#4ade80',
     bodyColor: '#11331c',
     title: { es: 'VUELO NATURA', eu: 'NATURA HEGAZ', en: 'BEE FLIGHT' },
     subtitle: { es: 'Naturaleza Arcade', eu: 'Natura Arcade', en: 'Nature Arcade' },
+  },
+  {
+    id: 'historia',
+    pos: [11.4, 0, -2.0],
+    rotY: -Math.PI * 0.42,
+    accent: '#fbbf24',
+    bodyColor: '#3b240b',
+    title: { es: 'TIEMPO HISTORIA', eu: 'DENBORA HISTORIA', en: 'TIME RUNNER' },
+    subtitle: { es: 'Historia Arcade', eu: 'Historia Arcade', en: 'History Arcade' },
   },
 ];
 
@@ -144,7 +153,7 @@ export const ArcadeWorldScene: React.FC<ArcadeWorldSceneProps> = ({
     return geo;
   }, []);
 
-  // Marquee textures for all 5 cabinets + return portal sign
+  // Marquee textures for all 6 cabinets + return portal sign
   const signTextures = useMemo(() => {
     const map: Record<string, THREE.CanvasTexture> = {};
     ARCADE_CABINETS.forEach((cab) => {
@@ -351,7 +360,7 @@ export const ArcadeWorldScene: React.FC<ArcadeWorldSceneProps> = ({
         );
       })}
 
-      {/* 5 SCULPTED 3D EDUCATIONAL ARCADE CABINETS */}
+      {/* 6 SCULPTED 3D EDUCATIONAL ARCADE CABINETS */}
       {ARCADE_CABINETS.map((cab, idx) => (
         <group
           key={cab.id}

@@ -164,7 +164,8 @@ function isClearOfStructures(x: number, z: number): boolean {
   if (Math.hypot(x - 24, z - 26) < 12) return false; // Nire Etxea
   if (Math.hypot(x - 65, z) < 17) return false; // Zientzia Gunea
   if (Math.hypot(x, z - 32) < 12) return false; // Natura Portal (South)
-  if (Math.abs(x) < 5.5 && z > 10 && z < 38) return false; // South Natura avenue
+  if (Math.hypot(x, z - 56) < 12) return false; // Historia Portal (Far South)
+  if (Math.abs(x) < 5.5 && z > 10 && z < 60) return false; // South Natura & Historia avenue
   if (Math.hypot(x, z + 52) < 21) return false; // IkasiGune Arena
   if (Math.hypot(x - 24, z + 3) < 12) return false; // Jolas Parkea
   if (Math.hypot(x + 19, z) < 8.5) return false; // Plaza Sonora
@@ -199,6 +200,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
   const cloudsRef = useRef<THREE.Group>(null);
   const storyBookRef = useRef<THREE.Group>(null);
   const shopCrownRef = useRef<THREE.Mesh>(null);
+  const butterfliesRef = useRef<THREE.Group>(null);
 
   const isEvening = skyPreset === 'sunset' || skyPreset === 'night';
   const isNight = skyPreset === 'night';
@@ -400,6 +402,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
     const biraCopy = getPortalSignCopy('bira', language);
     const zientziaCopy = getPortalSignCopy('zientzia', language);
     const naturaCopy = getPortalSignCopy('natura', language);
+    const historiaCopy = getPortalSignCopy('historia', language);
     const arcadeCopy = getPortalSignCopy('arcade', language);
     const etxeaCopy = getPortalSignCopy('etxea', language);
     const arenaCopy = getPortalSignCopy('arena', language);
@@ -412,13 +415,14 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
     const bira = createSignTexture(biraCopy.title, biraCopy.subtitle, '#34d399');
     const zientzia = createSignTexture(zientziaCopy.title, zientziaCopy.subtitle, '#22d3ee');
     const natura = createSignTexture(naturaCopy.title, naturaCopy.subtitle, '#10b981');
+    const historia = createSignTexture(historiaCopy.title, historiaCopy.subtitle, '#f59e0b');
     const arcade = createSignTexture(arcadeCopy.title, arcadeCopy.subtitle, '#e879f9');
     const etxea = createSignTexture(etxeaCopy.title, etxeaCopy.subtitle, '#c28b48');
     const arena = createSignTexture(arenaCopy.title, arenaCopy.subtitle, '#c9564a');
     const misiones = createSignTexture(misionesCopy.title, misionesCopy.subtitle, '#2ea873');
     const shop = createSignTexture(shopCopy.title, shopCopy.subtitle, '#f59e0b');
     const stories = createSignTexture(storiesCopy.title, storiesCopy.subtitle, '#fb7185');
-    return { ku, doinu, bira, zientzia, natura, arcade, etxea, arena, misiones, shop, stories };
+    return { ku, doinu, bira, zientzia, natura, historia, arcade, etxea, arena, misiones, shop, stories };
   }, [language]);
 
   useEffect(() => {
@@ -737,6 +741,22 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
       shopCrownRef.current.rotation.y += dt * 1.5;
       shopCrownRef.current.position.y = 1.68 + Math.sin(t * 2.8) * 0.08;
     }
+    if (butterfliesRef.current) {
+      const children = butterfliesRef.current.children;
+      for (let i = 0; i < children.length; i++) {
+        const b = children[i];
+        const baseA = (i / children.length) * Math.PI * 2 + t * (0.35 + (i % 3) * 0.08);
+        const rad = 8.2 + (i % 3) * 2.2 + Math.sin(t * 1.4 + i) * 0.9;
+        b.position.set(
+          Math.cos(baseA) * rad,
+          1.45 + Math.sin(t * 3.1 + i * 1.3) * 0.42,
+          Math.sin(baseA) * rad
+        );
+        b.rotation.y = -baseA;
+        const wingFlap = 0.45 + Math.abs(Math.sin(t * 11.5 + i)) * 0.75;
+        b.scale.set(wingFlap, 1, 1);
+      }
+    }
   });
 
   const exteriorNPCs = useMemo(() => NPCSystem.getNPCsForScene('exterior'), []);
@@ -801,9 +821,12 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
         <mesh position={[0, 0.025, -24]} receiveShadow material={mats.pathStone}>
           <boxGeometry args={[3.8, 0.04, 28]} />
         </mesh>
-        {/* Path South to Portal Natura — Valle de la Biosfera */}
+        {/* Path South to Portal Natura & Portal Historia */}
         <mesh position={[0, 0.025, 22]} receiveShadow material={mats.pathStone}>
           <boxGeometry args={[3.6, 0.04, 19]} />
+        </mesh>
+        <mesh position={[0, 0.025, 44]} receiveShadow material={mats.pathStone}>
+          <boxGeometry args={[3.6, 0.04, 21]} />
         </mesh>
         {/* Path East to River Bridge & Zientzia Gunea */}
         <mesh position={[26.5, 0.025, 0]} receiveShadow material={mats.pathStone}>
@@ -1065,7 +1088,16 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
         signTexture={signs.natura}
       />
 
-      {/* 6. PORTAL ARCADE — SALÓN NEO-RETRO (Oeste de Plaza Sonora) */}
+      {/* 6. PORTAL DE HISTORIA — CIUDADELA DEL TIEMPO (Sur Extendido) */}
+      <PortalArch3D
+        theme="historia"
+        position={[0, 0, 56]}
+        rotationY={Math.PI}
+        scale={1.06}
+        signTexture={signs.historia}
+      />
+
+      {/* 7. PORTAL ARCADE — SALÓN NEO-RETRO (Oeste de Plaza Sonora) */}
       <PortalArch3D
         theme="arcade"
         position={[-36, 0, 0]}
@@ -1073,6 +1105,32 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
         scale={1.06}
         signTexture={signs.arcade}
       />
+
+      {/* Animated Glowing Plaza Butterflies / Fireflies & Southern Lantern Posts */}
+      <group ref={butterfliesRef} name="plaza-butterflies">
+        {['#fde047', '#f472b6', '#38bdf8', '#a3e635', '#fb923c', '#c084fc'].map((col, idx) => (
+          <mesh key={idx}>
+            <octahedronGeometry args={[0.14, 0]} />
+            <meshStandardMaterial color={col} emissive={col} emissiveIntensity={1.15} roughness={0.25} />
+          </mesh>
+        ))}
+      </group>
+      {[
+        [-2.8, 39],
+        [2.8, 39],
+        [-2.8, 49],
+        [2.8, 49],
+      ].map(([lx, lz], idx) => (
+        <group key={`south-lantern-${idx}`} position={[lx, 0, lz]}>
+          <mesh position={[0, 1.35, 0]} material={mats.limestone} castShadow>
+            <cylinderGeometry args={[0.14, 0.22, 2.7, 8]} />
+          </mesh>
+          <mesh position={[0, 2.82, 0]}>
+            <octahedronGeometry args={[0.24, 0]} />
+            <meshStandardMaterial color="#fef08a" emissive="#f59e0b" emissiveIntensity={1.35} />
+          </mesh>
+        </group>
+      ))}
 
       {/* ================================================================
           3D SHOP KIOSK — IKASIGUNE DENDA (13.8, 0, 12.8)

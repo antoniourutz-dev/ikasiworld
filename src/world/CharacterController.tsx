@@ -834,6 +834,26 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
           </group>
         )}
 
+        {avatar.backpack === 'scroll_pack' && (
+          <group position={[0, 1.1, -0.25]}>
+            {/* Leather historian satchel */}
+            <mesh material={mats.pack} castShadow>
+              <boxGeometry args={[0.34, 0.4, 0.17]} />
+            </mesh>
+            {/* Twin parchment scrolls strapped across top */}
+            <mesh position={[0, 0.23, -0.02]} rotation={[0, 0, Math.PI / 2]} material={mats.shirtTrim} castShadow>
+              <cylinderGeometry args={[0.068, 0.068, 0.44, 12]} />
+            </mesh>
+            <mesh position={[0, 0.12, -0.1]} rotation={[0, 0, 0.28]} material={mats.shirtTrim} castShadow>
+              <cylinderGeometry args={[0.055, 0.055, 0.38, 12]} />
+            </mesh>
+            {/* Brass astrolabe clasp */}
+            <mesh position={[0, -0.02, -0.11]} rotation={[Math.PI / 2, 0, 0]} material={mats.brass}>
+              <torusGeometry args={[0.075, 0.018, 8, 16]} />
+            </mesh>
+          </group>
+        )}
+
         <group ref={leftArmRef} position={[-0.29, 1.28, 0]}>
           <mesh position={[0, -0.22, 0]} material={mats.jacket} castShadow>
             <capsuleGeometry args={[0.075, 0.28, 6, 8]} />
@@ -1053,6 +1073,24 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
                   </mesh>
                 );
               })}
+            </group>
+          )}
+
+          {avatar.hat === 'laurel_crown' && (
+            <group position={[0, 0.16, 0]} rotation={[0.08, 0, 0]}>
+              <mesh rotation={[Math.PI / 2, 0, 0]} material={mats.brass}>
+                <torusGeometry args={[0.23, 0.022, 8, 22]} />
+              </mesh>
+              {[-1, -0.6, -0.25, 0.25, 0.6, 1].map((ang, idx) => (
+                <mesh
+                  key={idx}
+                  position={[Math.sin(ang * 1.4) * 0.23, 0.05 + (idx % 2) * 0.03, Math.cos(ang * 1.4) * 0.22]}
+                  rotation={[0.2, -ang * 1.2, ang > 0 ? -0.45 : 0.45]}
+                  material={mats.starGold}
+                >
+                  <boxGeometry args={[0.065, 0.1, 0.018]} />
+                </mesh>
+              ))}
             </group>
           )}
         </group>

@@ -247,7 +247,8 @@ export const WorldUI: React.FC<WorldUIProps> = ({
     gameState.narrative.scene === 'doinu' ||
     gameState.narrative.scene === 'bira' ||
     gameState.narrative.scene === 'zientzia' ||
-    gameState.narrative.scene === 'natura'
+    gameState.narrative.scene === 'natura' ||
+    gameState.narrative.scene === 'historia'
       ? gameState.narrative.scene
       : 'natura';
 

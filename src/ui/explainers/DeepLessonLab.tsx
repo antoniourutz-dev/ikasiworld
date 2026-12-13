@@ -1,7 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
+  Compass,
   FlaskConical,
+  Landmark,
+  Layers,
   Play,
   RotateCcw,
   Sparkles,
@@ -1201,6 +1204,290 @@ const NaturaTerrariumLab: React.FC<{
   );
 };
 
+/* ============================================================================
+   6. HISTORIA LAB — HIPATIA DE ALEJANDRÍA ARCHAEOLOGICAL EXCAVATION LAB
+   ============================================================================ */
+type HistoriaEraChoice = 'prehistory' | 'antiquity' | 'middle' | 'modern';
+
+interface ExcavationStratum {
+  id: string;
+  depthLabel: string;
+  eraId: HistoriaEraChoice;
+  artifactName: Record<AppLanguage, string>;
+  clue: Record<AppLanguage, string>;
+  color: string;
+}
+
+const EXCAVATION_STRATA: ExcavationStratum[] = [
+  {
+    id: 'stratum_modern',
+    depthLabel: '-0.8 m',
+    eraId: 'modern',
+    artifactName: {
+      es: 'Brújula oceánica de la Nao Victoria',
+      eu: 'Victoria Naoaren itsas iparrorratza',
+      en: 'Nao Victoria Ocean Compass',
+    },
+    clue: {
+      es: 'Aguja imantada grabada en latón del año 1522 · Navegación oceánica',
+      eu: '1522ko letoizko orratz magnetizatua · Itsas nabigazioa',
+      en: 'Magnetized brass needle dated 1522 · Global navigation',
+    },
+    color: '#38bdf8',
+  },
+  {
+    id: 'stratum_middle',
+    depthLabel: '-1.9 m',
+    eraId: 'middle',
+    artifactName: {
+      es: 'Sello medieval de ferrería y pergamino',
+      eu: 'Erdi Aroko burdinolako zigilua eta pergaminoa',
+      en: 'Medieval Ironworks Seal & Parchment',
+    },
+    clue: {
+      es: 'Escudo de un gremio de artesanos de piedra del siglo XII',
+      eu: 'XII. mendeko hargin-gremio baten armarri zigilatua',
+      en: '12th-century stonecutter guild seal and charter',
+    },
+    color: '#a78bfa',
+  },
+  {
+    id: 'stratum_antiquity',
+    depthLabel: '-3.4 m',
+    eraId: 'antiquity',
+    artifactName: {
+      es: 'Astrolabio de Alejandría (Hipatia)',
+      eu: 'Alexandriako Astrolabioa (Hipatia)',
+      en: 'Alexandrian Brass Astrolabe (Hypatia)',
+    },
+    clue: {
+      es: 'Discos astronómicos griegos para calcular estrellas y estaciones',
+      eu: 'Izarrak eta urtaroak kalkulatzeko greziar disko astronomikoak',
+      en: 'Greek astronomical discs used to chart stars and seasons',
+    },
+    color: '#f59e0b',
+  },
+  {
+    id: 'stratum_prehistory',
+    depthLabel: '-5.2 m',
+    eraId: 'prehistory',
+    artifactName: {
+      es: 'Bifaz de sílex tallado',
+      eu: 'Suharrizko bifaz landua',
+      en: 'Knapped Flint Handaxe',
+    },
+    clue: {
+      es: 'Piedra tallada por dos caras hace más de 15.000 años',
+      eu: 'Duela 15.000 urte baino gehiago bi aldeetatik landutako harria',
+      en: 'Stone tool flaked on both sides over 15,000 years ago',
+    },
+    color: '#fb923c',
+  },
+];
+
+const ERA_BADGE_LABELS: { id: HistoriaEraChoice; label: Record<AppLanguage, string> }[] = [
+  { id: 'prehistory', label: { es: 'Prehistoria', eu: 'Historiaurrea', en: 'Prehistory' } },
+  { id: 'antiquity', label: { es: 'Edad Antigua', eu: 'Antzinaroa', en: 'Antiquity' } },
+  { id: 'middle', label: { es: 'Edad Media', eu: 'Erdi Aroa', en: 'Middle Ages' } },
+  { id: 'modern', label: { es: 'Edad Moderna', eu: 'Aro Modernoa', en: 'Early Modern' } },
+];
+
+const HistoriaExcavationLab: React.FC<{
+  lang: AppLanguage;
+  completed: boolean;
+  onComplete: () => void;
+}> = ({ lang, completed, onComplete }) => {
+  const [dugIds, setDugIds] = useState<string[]>(['stratum_antiquity']);
+  const [selectedId, setSelectedId] = useState<string>('stratum_antiquity');
+  const [assignedEra, setAssignedEra] = useState<Record<string, HistoriaEraChoice | undefined>>({});
+
+  const matchedCount = useMemo(
+    () => EXCAVATION_STRATA.filter((s) => dugIds.includes(s.id) && assignedEra[s.id] === s.eraId).length,
+    [dugIds, assignedEra]
+  );
+
+  const selectedStratum = EXCAVATION_STRATA.find((s) => s.id === selectedId) ?? EXCAVATION_STRATA[0];
+  const isDug = dugIds.includes(selectedStratum.id);
+  const allMatched = matchedCount === EXCAVATION_STRATA.length;
+
+  const handleDig = (id: string) => {
+    AudioManager.playUiClick();
+    setSelectedId(id);
+    if (!dugIds.includes(id)) {
+      AudioManager.playStarCollect();
+      setDugIds((prev) => [...prev, id]);
+    }
+  };
+
+  const handleAssignEra = (era: HistoriaEraChoice) => {
+    if (!isDug) return;
+    setAssignedEra((prev) => ({ ...prev, [selectedStratum.id]: era }));
+    if (era === selectedStratum.eraId) {
+      AudioManager.playSuccess();
+    } else {
+      AudioManager.playError();
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="p-3.5 rounded-xl bg-[#0e1821] border border-amber-400/30">
+        <div className="text-xs font-bold text-amber-300">
+          {t(
+            lang,
+            'Yacimiento de Hipatia de Alejandría · Estratigrafía Arqueológica',
+            'Alexandriako Hipatiaren Aztarnategia · Estratigrafia Arkeologikoa',
+            'Hypatia’s Excavation Site · Archaeological Stratigraphy'
+          )}
+        </div>
+        <p className="text-xs text-slate-300 mt-0.5">
+          {t(
+            lang,
+            'Cuanto más profundo es el estrato de tierra, más antigua es la reliquia. Excava las 4 capas y clasifica cada hallazgo en su etapa histórica.',
+            'Lur-geruza zenbat eta sakonagoa izan, orduan eta zaharragoa da erlikia. Induskatu 4 geruzak eta sailkatu aurkikuntza bakoitza.',
+            'Deeper earth layers hold older relics. Unearth all 4 archaeological strata and match each artifact to its correct historical age.'
+          )}
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+        {/* Left: Interactive Stratigraphy Trench */}
+        <div className="md:col-span-6 p-3.5 rounded-xl bg-[#0b131b] border border-white/10 space-y-2">
+          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-400">
+            <span className="inline-flex items-center gap-1.5">
+              <Layers className="w-3.5 h-3.5 text-amber-300" />
+              {t(lang, 'Corte del Yacimiento', 'Aztarnategiaren Ebakidura', 'Excavation Strata')}
+            </span>
+            <span className="font-mono-num text-amber-300">{matchedCount}/4 OK</span>
+          </div>
+
+          <div className="space-y-2">
+            {EXCAVATION_STRATA.map((st) => {
+              const unearthed = dugIds.includes(st.id);
+              const isSelected = st.id === selectedId;
+              const isCorrect = unearthed && assignedEra[st.id] === st.eraId;
+              return (
+                <button
+                  key={st.id}
+                  type="button"
+                  onClick={() => handleDig(st.id)}
+                  className={`w-full p-2.5 rounded-xl border text-left transition-all ${
+                    isSelected
+                      ? 'bg-[#1a2634] border-amber-300'
+                      : unearthed
+                        ? 'bg-[#111c27] border-white/15 hover:border-white/30'
+                        : 'bg-[#291e16] border-amber-900/60 hover:border-amber-500/60'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-mono font-bold text-amber-300">
+                      {st.depthLabel}
+                    </span>
+                    <span
+                      className={`text-[11px] font-bold ${
+                        isCorrect
+                          ? 'text-emerald-400'
+                          : unearthed
+                            ? 'text-amber-300'
+                            : 'text-slate-400'
+                      }`}
+                    >
+                      {isCorrect
+                        ? '● OK'
+                        : unearthed
+                          ? t(lang, 'Desenterrado', 'Induskatua', 'Unearthed')
+                          : t(lang, 'Clic para excavar', 'Klik induskatzeko', 'Click to dig')}
+                    </span>
+                  </div>
+                  <div className="text-xs font-bold text-white mt-0.5">
+                    {unearthed
+                      ? st.artifactName[lang]
+                      : t(lang, 'Capa de tierra compacta...', 'Lur-geruza trinkoa...', 'Compacted soil layer...')}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Right: Artifact Inspector & Era Classifier */}
+        <div className="md:col-span-6 p-4 rounded-xl bg-[#0e1821] border border-white/10 space-y-3">
+          <div className="flex items-center gap-2 text-xs font-bold text-amber-300">
+            <Compass className="w-4 h-4" />
+            {selectedStratum.depthLabel} ·{' '}
+            {isDug
+              ? selectedStratum.artifactName[lang]
+              : t(lang, 'Sin excavar todavía', 'Oraindik induskatu gabe', 'Not yet unearthed')}
+          </div>
+
+          <div className="p-3 rounded-lg bg-[#091118] border border-white/10 min-h-[68px] text-xs text-slate-200 leading-relaxed">
+            {isDug
+              ? selectedStratum.clue[lang]
+              : t(
+                  lang,
+                  'Haz clic en el estrato de la izquierda para retirar la arena y analizar la pieza.',
+                  'Sakatu ezkerreko geruzan harea kentzeko eta pieza aztertzeko.',
+                  'Click the soil stratum on the left to brush away sand and inspect the artifact.'
+                )}
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="text-[11px] font-semibold text-slate-300">
+              {t(lang, 'Clasifica este hallazgo en su época:', 'Sailkatu aurkikuntza bere aroan:', 'Assign this artifact to its era:')}
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {ERA_BADGE_LABELS.map((era) => {
+                const picked = assignedEra[selectedStratum.id] === era.id;
+                const right = picked && era.id === selectedStratum.eraId;
+                return (
+                  <button
+                    key={era.id}
+                    type="button"
+                    disabled={!isDug}
+                    onClick={() => handleAssignEra(era.id)}
+                    className={`px-3 py-2 rounded-lg border text-xs font-bold transition-colors ${
+                      !isDug
+                        ? 'bg-slate-800/50 border-white/5 text-slate-500 cursor-not-allowed'
+                        : right
+                          ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+                          : picked
+                            ? 'bg-rose-500/20 border-rose-400 text-rose-200'
+                            : 'bg-[#142230] border-white/10 hover:border-amber-400/70 text-white'
+                    }`}
+                  >
+                    {era.label[lang]}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            disabled={!allMatched}
+            onClick={() => {
+              AudioManager.playSuccess();
+              onComplete();
+            }}
+            className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors ${
+              allMatched
+                ? 'bg-amber-400 hover:bg-amber-300 text-slate-950'
+                : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+            }`}
+          >
+            <Landmark className="w-4 h-4" />
+            {completed
+              ? t(lang, 'Yacimiento Catalogado (+70 XP)', 'Aztarnategia Katalogatuta (+70 XP)', 'Excavation Catalogued (+70 XP)')
+              : allMatched
+                ? t(lang, 'Certificar Hallazgos (4/4 OK) +70 XP', 'Ziurtatu Aurkikuntzak (4/4 OK) +70 XP', 'Certify Artifacts (4/4 OK) +70 XP')
+                : t(lang, `Clasificados: ${matchedCount}/4 estratos`, `Sailkatuak: ${matchedCount}/4 geruza`, `Classified: ${matchedCount}/4 strata`)}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 export const DeepLessonLab: React.FC<DeepLessonLabProps> = ({
   academyId,
   language,
@@ -1220,6 +1507,9 @@ export const DeepLessonLab: React.FC<DeepLessonLabProps> = ({
   }
   if (academyId === 'zientzia') {
     return <ZientziaCurieLab lang={language} completed={alreadyCompleted} onComplete={handleDone} />;
+  }
+  if (academyId === 'historia') {
+    return <HistoriaExcavationLab lang={language} completed={alreadyCompleted} onComplete={handleDone} />;
   }
   return <NaturaTerrariumLab lang={language} completed={alreadyCompleted} onComplete={handleDone} />;
 };
