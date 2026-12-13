@@ -1,3 +1,5 @@
+import { SongTracker } from './SongPanel';
+import { route } from '../systems/WaterSong';
 import React, { useState } from 'react';
 import {
   Award,
@@ -77,6 +79,8 @@ export interface HudSnapshot {
 }
 
 interface WorldUIProps {
+  onVisitSong:()=>void;
+  onToggleSong:()=>void;
   gameState: SavedGameState;
   language: AppLanguage;
   onChangeLanguage: (lang: AppLanguage) => void;
@@ -166,6 +170,7 @@ function getInteractAccent(type: InteractableTarget['type']) {
 
 export const WorldUI: React.FC<WorldUIProps> = ({
   gameState,
+  onVisitSong,onToggleSong,
   language,
   onChangeLanguage,
   onCycleLanguage,
@@ -220,7 +225,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
   onRespawn,
   onResetProgress,
 }) => {
-  const [dockCollapsed, setDockCollapsed] = useState(gameState.preferences.showTouchControls);
+  const [dockCollapsed, setDockCollapsed] = useState(true);
   const ui = getUiCopy(language);
 
   const anyModalOpen = Boolean(
@@ -233,6 +238,10 @@ export const WorldUI: React.FC<WorldUIProps> = ({
       dailyBlitzOpen ||
       dialogue
   );
+  const song=gameState.pedagogical.waterSong;
+  const showGuide=gameState.narrative.scene==='exterior'&&!hud.arenaRaceActive&&!anyModalOpen&&!isTransitioning;
+  const guide=showGuide&&song.tracking?route[song.results.length]:undefined;
+  const guideDistance=guide?Math.hypot(hud.x-guide.x,hud.z-guide.z):0;
   const completedCount = activeQuest.objectives.filter((o) => o.completed).length;
   const levelInfo = InventorySystem.getExplorerLevel(gameState.pedagogical.totalPoints);
   const levelTitle = getExplorerLevelTitle(levelInfo.level, language);
@@ -313,7 +322,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
             </div>
           </div>
 
-          <button
+          {!guide&&(<button
             type="button"
             onClick={() => onOpenMenu('missions')}
             className="w-full text-left pt-1.5 border-t border-white/10 group"
@@ -331,7 +340,9 @@ export const WorldUI: React.FC<WorldUIProps> = ({
             <p className="text-xs text-slate-300 leading-snug mt-0.5 line-clamp-2">
               {activeQuest.isPaused ? ui.pauseMissionNotice : activeQuest.currentStepHint}
             </p>
-          </button>
+          </button>)}
+          {showGuide && <SongTracker lang={language} song={song} near={guideDistance<=3.9}
+             distance={Math.round(guideDistance)} onVisit={onVisitSong} onToggle={onToggleSong}/>}
         </div>
       </div>
 
@@ -352,7 +363,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
           cameraYaw={hud.cameraYaw}
           discoveredPlaces={gameState.narrative.discoveredPlaces}
           questTargetPos={
-            gameState.narrative.scene === 'exterior' ? activeQuest.targetPosition : null
+            gameState.narrative.scene === 'exterior' ? guide?[guide.x,0,guide.z]:activeQuest.targetPosition : null
           }
           onOpenFastTravel={() => onOpenMenu('travel')}
         />
@@ -406,7 +417,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
       {hud.nearestTarget && !anyModalOpen && (() => {
         const { color, Icon } = getInteractAccent(hud.nearestTarget.type);
         return (
-          <div className="city-prompt fixed bottom-24 left-1/2 -translate-x-1/2 z-20 pointer-events-auto">
+          <div className={`city-prompt ${dockCollapsed?"dock-closed":""} fixed bottom-24 left-1/2 -translate-x-1/2 z-20 pointer-events-auto`}>
             <button
               type="button"
               onClick={onInteract}
@@ -510,7 +521,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
           >
             {dockCollapsed ? (
               <>
-                <ChevronUp className="w-3.5 h-3.5" /> {ui.showHud}
+                <ChevronUp className="w-3.5 h-3.5" /> {language==='eu'?'Menua':language==='es'?'Menú':'Menu'}
               </>
             ) : (
               <>

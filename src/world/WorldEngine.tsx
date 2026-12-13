@@ -31,6 +31,7 @@ interface WorldEngineProps {
   language: AppLanguage;
   cameraSensitivity: number;
   runtimeRef: React.MutableRefObject<WorldRuntimeState>;
+  waterStage: number;
   questTargetPos: [number, number, number] | null;
   nearestTargetId: string | null;
   crystals: string[];
@@ -87,6 +88,10 @@ const EnvironmentAndLightingRig: React.FC<{
     };
   }, [gl, scene]);
 
+  useEffect(() => {
+    scene.environmentIntensity = sceneId === 'exterior' ? (skyPreset === 'night' ? .09 : .32) : 1;
+  }, [scene,sceneId,skyPreset]);
+
   // Indoor background & fog only when inside Nire Etxea (themed worlds own their sky & fog)
   useEffect(() => {
     if (sceneId === 'etxea') {
@@ -139,6 +144,7 @@ const SceneContents: React.FC<{
   cameraSensitivity: number;
   isSoftwareGl: boolean;
   runtimeRef: React.MutableRefObject<WorldRuntimeState>;
+  waterStage: number;
   questTargetPos: [number, number, number] | null;
   nearestTargetId: string | null;
   crystals: string[];
@@ -160,6 +166,7 @@ const SceneContents: React.FC<{
   cameraSensitivity,
   isSoftwareGl,
   runtimeRef,
+  waterStage,
   questTargetPos,
   nearestTargetId,
   crystals,
@@ -216,6 +223,7 @@ const SceneContents: React.FC<{
           skyPreset={skyPreset}
           language={language}
           runtimeRef={runtimeRef}
+          waterStage={waterStage}
           questTargetPos={questTargetPos}
           collectedStars={collectedStars}
           collectedChests={collectedChests}
@@ -261,6 +269,7 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
   language,
   cameraSensitivity,
   runtimeRef,
+  waterStage,
   questTargetPos,
   nearestTargetId,
   crystals,
@@ -438,8 +447,9 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
     };
   }, [runtimeRef]);
 
-  const dpr: [number, number] = isSoftwareGl
-    ? [1, 1]
+  // Keep UI text at native resolution while limiting the software renderer's pixel load.
+  const dpr: number | [number, number] = isSoftwareGl
+    ? Math.max(.55, Math.min(1, Math.sqrt(420000 / (window.innerWidth * window.innerHeight))))
     : graphicsQuality === 'low'
       ? [0.75, 1]
       : graphicsQuality === 'medium'
@@ -509,6 +519,7 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
           cameraSensitivity={cameraSensitivity}
           isSoftwareGl={isSoftwareGl}
           runtimeRef={runtimeRef}
+          waterStage={waterStage}
           questTargetPos={questTargetPos}
           nearestTargetId={nearestTargetId}
           crystals={crystals}

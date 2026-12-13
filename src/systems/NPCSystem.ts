@@ -1,3 +1,5 @@
+import { cast } from './WaterSong';
+import { translator } from '../valley/puzzles';
 import {
   AcademyId,
   AppLanguage,
@@ -24,17 +26,11 @@ export interface NPCDefinition {
 }
 
 export const WORLD_NPCS: NPCDefinition[] = [
-  {
-    id: 'npc_ane_plaza',
-    name: 'Ane',
-    role: 'Guía de Kimu Plaza',
-    scene: 'exterior',
-    position: [-7.6, 0, 4.4],
-    yaw: 0.75,
-    shirtColor: '#3a6f5c',
-    scarfColor: '#e0b354',
-    hairColor: '#3b2820',
-  },
+  ...Object.values(cast).map((person):NPCDefinition=>({
+    id:person.id,name:person.name,scene:'exterior',yaw:.58,
+    role:'Uraren kantua',position:[person.x,0,person.z],
+    shirtColor:person.shirt,scarfColor:person.scarf,hairColor:person.hair,
+  })),
   {
     id: 'npc_gorka_zientzia',
     name: 'Gorka',
@@ -56,17 +52,6 @@ export const WORLD_NPCS: NPCDefinition[] = [
     shirtColor: '#b84239',
     scarfColor: '#fde047',
     hairColor: '#241c1a',
-  },
-  {
-    id: 'npc_aitor_parkea',
-    name: 'Aitor',
-    role: 'Guía de Juegos · Jolas Parkea',
-    scene: 'exterior',
-    position: [15.8, 0, -7.2],
-    yaw: -0.9,
-    shirtColor: '#ca8a04',
-    scarfColor: '#38bdf8',
-    hairColor: '#452b1d',
   },
   {
     id: 'npc_unai_ku',
@@ -335,7 +320,20 @@ export class NPCSystem {
     onOpenLab?: (id: AcademyId) => void,
     onOpenShop?: () => void
   ): DialogueSession {
+    const t=translator(language);
     switch (npcId) {
+      case 'npc_leire_mill':
+      case 'npc_lur_music':
+      case 'npc_ibon_bridge': {
+        const step=pedagogical.waterSong.results.length;
+        const person = npcId===cast.ibon.id?cast.ibon:npcId===cast.lur.id?cast.lur:cast.leire;
+        const line=person===cast.ibon?
+          t('El río me trae historias. ¿Has oído la de la carta de Ane?', 'Ibaiak istorioak dakartza. Entzun duzu Aneren gutunarena?', 'The river brings me stories. Heard about Ane’s letter?'):
+          person===cast.leire?(step>=3?t('¡Escucha ese tac, tac! La rueda vuelve a girar.', 'Entzun tak, tak hori! Gurpila berriro dabil.', 'Hear that clack? My wheel is turning again.'):
+            t('Con la rueda quieta ni siquiera bailan los patos.', 'Gurpila geldirik dago eta ahateek ere ez dute dantza egiten.', 'Even the ducks stop dancing when my wheel is still.')):
+            t('Pisa las piedras de colores. Cada una tiene su propia voz.', 'Zapaldu koloretako harriak. Bakoitzak bere ahotsa du.', 'Step on the coloured stones. Each one has its own voice.');
+        return {speaker:person.name,role:'Uraren kantua',accentColor:'#5eead4',lines:[line]};
+      }
       case 'npc_ane_plaza':
         return {
           speaker: 'Ane',

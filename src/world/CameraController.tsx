@@ -197,6 +197,34 @@ export const CameraController: React.FC<CameraControllerProps> = ({
       _target.z + Math.cos(rt.cameraYaw) * horizDist
     );
 
+    if(rt.closeUp || rt.festivalStart !== null) {
+      if(rt.festivalStart !== null){
+        const seconds = Math.max(0, (performance.now()-rt.festivalStart)/1000);
+        const t = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? .5 : Math.min(1,seconds/12);
+        const angle = -.72+1.34*t;
+        const r = 9+4*t;
+        camera.position.set(Math.sin(angle)*r,3.8+3.2*t,Math.cos(angle)*r);
+        camera.lookAt(0,2.4+t,0);
+      } else if (rt.closeUp?.reveal === 1) {
+        camera.position.set(40, 6, 14);
+        camera.lookAt(45, -1.6, 0);
+      } else if (rt.closeUp?.reveal === 3) {
+        camera.position.set(43, 3.2, 8.5);
+        camera.lookAt(50.45, -.25, 11.5);
+      } else if (rt.closeUp?.reveal === 4) {
+        camera.position.set(2, 3.5, 8.6);
+        camera.lookAt(0, -.4, 0);
+      } else if(rt.closeUp) {
+        const {x,z}=rt.closeUp;
+        const angle = Math.atan2(rt.playerPos.x-x,rt.playerPos.z-z);
+        const portrait=camera instanceof THREE.PerspectiveCamera && camera.aspect<1;
+        const r=portrait?1.80:2.08;
+        camera.position.set(x+Math.sin(angle)*r,1.63,z+Math.cos(angle)*r);
+        camera.lookAt(x,portrait?.98:1.12,z);
+      }
+      rt.cameraSnapRequested=true;
+      return;
+    }
     // Anti-clipping check against buildings and interior walls
     CollisionSystem.resolveCameraPosition(_target, _desiredPos, rt.scene, _resolvedPos);
 
@@ -232,7 +260,7 @@ export const CameraController: React.FC<CameraControllerProps> = ({
           ? 57.5
           : 52;
       // Preserve room for Kimu and nearby landmarks on a narrow portrait screen.
-      const targetFov = baseFov + THREE.MathUtils.clamp((1 - camera.aspect) * 28, 0, 15);
+      const targetFov = baseFov + (rt.scene === 'exterior'?4:0) + THREE.MathUtils.clamp((1 - camera.aspect) * 28, 0, 15);
       if (Math.abs(camera.fov - targetFov) > 0.05) {
         camera.fov = THREE.MathUtils.damp(camera.fov, targetFov, 6.5, dt);
         camera.updateProjectionMatrix();

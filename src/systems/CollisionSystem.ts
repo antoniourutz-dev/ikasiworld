@@ -1,3 +1,4 @@
+import { footprints } from '../world/villagePlan';
 import * as THREE from 'three';
 import { SceneId } from '../types/world';
 
@@ -282,6 +283,7 @@ export function isDeepWater(x: number, z: number): boolean {
 }
 
 const EXTERIOR_BOXES: BoxCollider[] = [
+  ...footprints,
   // NIRE ETXEA (Personal Basque Home)
   { id: 'etxea_building', minX: 18.8, maxX: 29.2, minY: 0, maxY: 8.5, minZ: 21.2, maxZ: 30.8, blocksCamera: true },
   // ZIENTZIA Solar pavilion base

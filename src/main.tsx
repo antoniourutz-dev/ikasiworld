@@ -65,11 +65,30 @@ function Game() {
         <>
           <ValleyMap
             state={game}
+            onProgress={(pedagogical) => setGame((g) => ({ ...g, pedagogical }))}
             onPlay={(id) => {
               AudioManager.playUiClick();
               setActive(id);
             }}
-            onEnter={() => {
+            onEnter={(story) => {
+              if (story) {
+                setGame((g) => ({
+                  ...g,
+                  narrative: {
+                    ...g.narrative,
+                    scene: 'exterior',
+                    playerPosition: { x: 0, y: 0, z: 9.2 },
+                    playerYaw: Math.PI,
+                  },
+                  pedagogical: {
+                    ...g.pedagogical,
+                    waterSong: {
+                      ...g.pedagogical.waterSong,
+                      tracking: g.pedagogical.waterSong.results.length < 6,
+                    },
+                  },
+                }));
+              }
               AudioManager.playDiscovery();
               setCity(true);
             }}

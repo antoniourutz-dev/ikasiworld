@@ -76,6 +76,13 @@ export const BADGE_CATALOG: Record<string, BadgeDefinition> = {
     description: 'Equilibraste Zientzia Gunea, descubriste Jolas Parkea y reuniste Estrellas del Saber.',
     color: '#06b6d4',
   },
+  water_song: {
+    id: 'water_song',
+    title: 'Uraren kantua',
+    subtitle: 'La canción del agua',
+    description: 'Descifraste la carta, repartiste el agua y devolviste su voz a la fuente.',
+    color: '#18b6b0',
+  },
   valley_keeper: {
     id: 'valley_keeper',
     title: 'Haraneko Zaindaria',

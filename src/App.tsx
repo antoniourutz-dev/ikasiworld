@@ -57,6 +57,8 @@ import { createWorldRuntimeState } from './world/RuntimeBridge';
 import { WorldEngine } from './world/WorldEngine';
 import { HudSnapshot, WorldUI } from './ui/WorldUI';
 import { translator } from './valley/puzzles';
+import { attemptSong,landings,route } from './systems/WaterSong';
+import { Festival, SongPanel } from './ui/SongPanel';
 import { landmarks } from './valley/Map';
 import { lights, subjects, levels } from './valley/learning';
 import { ActiveMenuTab } from './ui/MenusOverlay';
@@ -136,6 +138,11 @@ export default function App({ gameState, setGameState, onMap }: {
   setGameState: React.Dispatch<React.SetStateAction<SavedGameState>>;
   onMap: () => void;
 }) {
+  const [songIndex,setSongIndex]=useState<number|null>(null);
+  const [dedication,setDedication]=useState<number|null>(null);
+  const waterSong=gameState.pedagogical.waterSong;
+  const waterStage=waterSong.results.length;
+  const guide=waterSong.tracking?route[waterStage]:undefined;
   const [activeMenu, setActiveMenu] = useState<ActiveMenuTab | null>(null);
   const [activeActivity, setActiveActivity] = useState<AcademyId | null>(null);
   const [activeExplainer, setActiveExplainer] = useState<AcademyId | null>(null);
@@ -209,7 +216,12 @@ export default function App({ gameState, setGameState, onMap }: {
   }, []);
 
   useEffect(() => {
+    const speaker = songIndex === null ? null : route[songIndex];
+    runtimeRef.current.closeUp = speaker && songIndex !== null
+      ? { x: speaker.x, z: speaker.z, reveal: waterStage > songIndex ? waterStage : undefined }
+      : null;
     runtimeRef.current.controlsLocked = Boolean(
+      songIndex!==null || dedication!==null ||
       activeMenu ||
         activeActivity ||
         activeExplainer ||
@@ -231,7 +243,7 @@ export default function App({ gameState, setGameState, onMap }: {
       inp.jumpPressed = false;
     }
   }, [
-    activeMenu,
+    songIndex,waterStage,dedication,activeMenu,
     activeActivity,
     activeExplainer,
     activeMiniGame,
@@ -245,7 +257,7 @@ export default function App({ gameState, setGameState, onMap }: {
   // Trigger joyful celebration banner automatically when explorer levels up
   useEffect(() => {
     const info = InventorySystem.getExplorerLevel(gameState.pedagogical.totalPoints);
-    if (info.level > prevLevelRef.current) {
+    if (info.level > prevLevelRef.current && songIndex===null) {
       const ui = getUiCopy(language);
       const rankTitle = getExplorerLevelTitle(info.level, language);
       AudioManager.playSuccess();
@@ -263,7 +275,7 @@ export default function App({ gameState, setGameState, onMap }: {
   }, [gameState.pedagogical.totalPoints, language]);
 
   useEffect(() => {
-    if (!gameState.narrative.talkedToKimuIntro) {
+    if (!gameState.narrative.talkedToKimuIntro && !guide) {
       const t = translator(language);
       const controls = gameState.preferences.showTouchControls
         ? t('Muévete con el mando izquierdo y desliza a la derecha para mirar.',
@@ -373,6 +385,22 @@ export default function App({ gameState, setGameState, onMap }: {
     []
   );
 
+  const visitSong = () => {
+    if(isTransitioning || runtimeRef.current.arenaRaceActive)return;
+    const person=route[waterStage];
+    if(!person){setSongIndex(route.length);return;}
+    const pos=runtimeRef.current.playerPos;
+    if(Math.hypot(person.x-pos.x,person.z-pos.z)<=3.9) {
+      setSongIndex(waterStage);
+      return;
+    }
+    const [x,z]=landings[waterStage];
+    transitionToScene('exterior',[x,0,z],Math.atan2(person.x-x,person.z-z));
+  };
+  const endFestival = useCallback(()=>{
+    runtimeRef.current.festivalStart=null;
+    setDedication(null);
+  },[]);
   const savePosition = useCallback(() => {
     const rt = runtimeRef.current;
     if (rt.teleportQueue) return;
@@ -1235,6 +1263,11 @@ export default function App({ gameState, setGameState, onMap }: {
           const npcId = target.payload ?? '';
           const curState = gameStateRef.current;
           const curLang: AppLanguage = curState.preferences.language ?? 'es';
+          const song=curState.pedagogical.waterSong;
+          if(song.tracking && route[song.results.length]?.id===npcId && !runtimeRef.current.arenaRaceActive){
+            setSongIndex(song.results.length);
+            break;
+          }
           const npcDef = NPCSystem.getById(npcId);
           if (npcDef?.isPioneer) {
             const prevMet = curState.narrative.metPioneers ?? [];
@@ -1310,6 +1343,7 @@ export default function App({ gameState, setGameState, onMap }: {
   );
 
   const handleInteract = useCallback(() => {
+    if(songIndex!==null||dedication!==null)return;
     if (
       activeMenu ||
       activeActivity ||
@@ -1352,6 +1386,7 @@ export default function App({ gameState, setGameState, onMap }: {
     dailyBlitzOpen,
     dialogue,
     dialogueIndex,
+    songIndex,dedication,
     executeInteractable,
     isTransitioning,
     storybookOpen,
@@ -1372,6 +1407,7 @@ export default function App({ gameState, setGameState, onMap }: {
       ) {
         return;
       }
+      if(runtimeRef.current.controlsLocked)return;
       const p = runtimeRef.current.playerPos;
       let tx = target.position[0];
       let tz = target.position[2];
@@ -1764,6 +1800,8 @@ export default function App({ gameState, setGameState, onMap }: {
   }, [showToast, transitionToScene]);
 
   const handlePauseKey = useCallback(() => {
+    if(songIndex!==null){setSongIndex(null);return;}
+    if(dedication!==null){endFestival();return;}
     if (activeExplainer) {
       setActiveExplainer(null);
     } else if (activeArcadeGame) {
@@ -1784,7 +1822,7 @@ export default function App({ gameState, setGameState, onMap }: {
       setActiveMenu('settings');
     }
   }, [
-    activeActivity,
+    songIndex,dedication,endFestival,activeActivity,
     activeArcadeGame,
     activeExplainer,
     activeMenu,
@@ -1838,11 +1876,13 @@ export default function App({ gameState, setGameState, onMap }: {
         sceneId={gameState.narrative.scene}
         language={language}
         graphicsQuality={gameState.preferences.graphicsQuality}
-        skyPreset={gameState.preferences.skyPreset}
+        skyPreset={dedication!==null?'sunset':gameState.preferences.skyPreset}
         cameraSensitivity={gameState.preferences.cameraSensitivity}
         runtimeRef={runtimeRef}
+        waterStage={waterStage}
         questTargetPos={
-          gameState.narrative.scene === 'exterior' ? activeQuest.targetPosition : null
+          gameState.narrative.scene === 'exterior' && songIndex===null && dedication===null ?
+            guide ? [guide.x,0,guide.z] : activeQuest.targetPosition : null
         }
         nearestTargetId={hud.nearestTarget?.id ?? null}
         crystals={crystals}
@@ -1863,7 +1903,20 @@ export default function App({ gameState, setGameState, onMap }: {
         onEmoteKey={handleEmote}
       />
 
+      {songIndex!==null?<SongPanel n={songIndex} lang={language} song={waterSong}
+        exit={()=>setSongIndex(null)}
+        respond={answer=>{
+          setGameState(prev=>({...prev,pedagogical:attemptSong(prev.pedagogical,songIndex,answer)}));
+        }}
+        celebrate={choice=>{
+          runtimeRef.current.festivalStart=performance.now();
+          setSongIndex(null);
+          setDedication(choice);
+        }}
+      /> : dedication!==null?<Festival lang={language} choice={dedication} onExit={endFestival}/>:
       <WorldUI
+        onVisitSong={visitSong}
+        onToggleSong={()=>setGameState(prev=>({...prev,pedagogical:{...prev.pedagogical,waterSong:{...prev.pedagogical.waterSong,tracking:!prev.pedagogical.waterSong.tracking}}}))}
         gameState={gameState}
         language={language}
         onChangeLanguage={handleChangeLanguage}
@@ -1938,7 +1991,7 @@ export default function App({ gameState, setGameState, onMap }: {
         onUpdatePreferences={handleUpdatePreferences}
         onRespawn={handleRespawn}
         onResetProgress={handleResetProgress}
-      />
+      />}
     </main>
   );
 }

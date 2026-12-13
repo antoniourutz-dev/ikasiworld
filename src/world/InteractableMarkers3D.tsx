@@ -99,6 +99,7 @@ const MarkerItem: React.FC<MarkerItemProps> = ({
       }
     }
 
+    if(rootRef.current) rootRef.current.visible = !runtimeRef.current.closeUp && runtimeRef.current.festivalStart === null;
     const dx = p.x - tx;
     const dz = p.z - tz;
     const dist = Math.hypot(dx, dz);

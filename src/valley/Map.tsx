@@ -36,6 +36,8 @@ import {
   trail,
 } from './learning';
 import { names, translator } from './puzzles';
+import { recallSong, songName } from '../systems/WaterSong';
+import { SongPanel } from '../ui/SongPanel';
 import './valley.css';
 
 export const landmarks = {
@@ -120,12 +122,15 @@ export function ValleyMap({
   onPlay,
   onEnter,
   onPrefs,
+  onProgress,
 }: {
   state: SavedGameState;
+  onProgress: (progress: SavedGameState['pedagogical']) => void;
   onPlay: (subject: AcademyId | 'daily') => void;
-  onEnter: () => void;
+  onEnter: (story?: boolean) => void;
   onPrefs: (prefs: Partial<UserPreferences>) => void;
 }) {
+  const [recall, setRecall] = useState<{ n: number; variant: number } | null>(null);
   const [book, setBook] = useState(false);
   const [day, setDay] = useState(studyDay);
   useEffect(() => {
@@ -148,187 +153,246 @@ export function ValleyMap({
   const sound = t('Sonido', 'Soinua', 'Sound');
   const streak = currentStreak(p, day);
   return (
-    <main className="valley">
-      <div className="v-land" aria-hidden="true" />
-      <header>
-        <h1>
-          IkasiGune <span>World</span>
-        </h1>
-        <div className="v-tools">
-          <button
-            className="v-book"
-            aria-label={journal}
-            title={journal}
-            onClick={() => {
-              AudioManager.playUiClick();
-              setBook(true);
-            }}
-          >
-            <BookOpen />
-            <span>{p.totalPoints} XP</span>
-            <i />
-            <Gem />
-            {done}/6
-          </button>
-          <button
-            aria-label={t('Idioma', 'Hizkuntza', 'Language') + ' · ' + LANGUAGE_META[lang].nativeName}
-            onClick={() => {
-              AudioManager.playUiClick();
-              onPrefs({ language: nextLanguage(lang) });
-            }}
-          >
-            <Globe2 />
-            {lang.toUpperCase()}
-          </button>
-          <button
-            aria-label={sound}
-            aria-pressed={soundEnabled}
-            onClick={() => onPrefs({ soundEnabled: !soundEnabled })}
-          >
-            {soundEnabled ? <Volume2 /> : <VolumeX />}
-          </button>
-        </div>
-      </header>
-      {subjects.map((id) => {
-        const { x, y, mx, my, Icon, color } = landmarks[id];
-        const count = lights(journey, id);
-        return (
-          <button
-            key={id}
-            className={'v-pin' + (count === levels ? ' is-lit' : '')}
-            style={
-              {
-                '--accent': color,
-                '--x': x + '%',
-                '--y': y + '%',
-                '--mx': mx + '%',
-                '--my': my + '%',
-              } as CSSProperties
-            }
-            aria-label={labels[id] + ' · ' + count + '/3'}
-            onClick={() => onPlay(id)}
-          >
-            <span className="v-medal">
-              <Icon />
-            </span>
-            <span className="v-sign">
-              {labels[id]}
-              <span className="v-stars">
-                {[0, 1, 2].map((n) => (
-                  <Star key={n} className={count > n ? 'won' : ''} />
-                ))}
-              </span>
-            </span>
-          </button>
-        );
-      })}
-      <footer>
-        <button className="v-guide" onClick={() => setBook(true)} aria-label={journal}>
-          <Kimu />
-          <span>
-            <b>Kimu</b>
-            {done === 6
-              ? t('¡Has iluminado todo el valle!', 'Haran osoa argitu duzu!', 'You lit up the valley!')
-              : t(
-                  'Elige un lugar y enciende sus tres estrellas.',
-                  'Aukeratu leku bat eta piztu hiru izarrak.',
-                  'Pick a place and light up its three stars.',
-                )}
-          </span>
-        </button>
-        <button className="v-play" onClick={onEnter}>
-          <Play fill="currentColor" />
-          {t('Explorar en 3D', 'Esploratu 3Dn', 'Explore in 3D')}
-        </button>
-        <button className="v-daily" onClick={() => onPlay('daily')}>
-          {daily.results.length === dailySize ? <Check /> : <Zap fill="currentColor" />}
-          <span>
-            {t('Reto diario', 'Eguneko erronka', 'Daily challenge')}
-            <small>
-              {daily.results.length}/{dailySize} · {streak} <Flame size={15} />
-            </small>
-          </span>
-          <ChevronRight />
-        </button>
-      </footer>
-      {book && (
-        <Sheet title={journal} lang={lang} onClose={() => setBook(false)}>
-          <div className="v-head">
-            <BookOpen />
-            {journal}
+    <>
+      <main className="valley">
+        <div className="v-land" aria-hidden="true" />
+        <header>
+          <h1>
+            IkasiGune <span>World</span>
+          </h1>
+          <div className="v-tools">
+            <button
+              className="v-book"
+              aria-label={journal}
+              title={journal}
+              onClick={() => {
+                AudioManager.playUiClick();
+                setBook(true);
+              }}
+            >
+              <BookOpen />
+              <span>{p.totalPoints} XP</span>
+              <i />
+              <Gem />
+              {done}/6
+            </button>
+            <button
+              aria-label={t('Idioma', 'Hizkuntza', 'Language') + ' · ' + LANGUAGE_META[lang].nativeName}
+              onClick={() => {
+                AudioManager.playUiClick();
+                onPrefs({ language: nextLanguage(lang) });
+              }}
+            >
+              <Globe2 />
+              {lang.toUpperCase()}
+            </button>
+            <button
+              aria-label={sound}
+              aria-pressed={soundEnabled}
+              onClick={() => onPrefs({ soundEnabled: !soundEnabled })}
+            >
+              {soundEnabled ? <Volume2 /> : <VolumeX />}
+            </button>
           </div>
-          <section>
-            <div className="v-totals">
-              <span>
-                <Star />
-                {p.totalPoints} XP
+        </header>
+        {subjects.map((id) => {
+          const { x, y, mx, my, Icon, color } = landmarks[id];
+          const count = lights(journey, id);
+          return (
+            <button
+              key={id}
+              className={'v-pin' + (count === levels ? ' is-lit' : '')}
+              style={
+                {
+                  '--accent': color,
+                  '--x': x + '%',
+                  '--y': y + '%',
+                  '--mx': mx + '%',
+                  '--my': my + '%',
+                } as CSSProperties
+              }
+              aria-label={labels[id] + ' · ' + count + '/3'}
+              onClick={() => onPlay(id)}
+            >
+              <span className="v-medal">
+                <Icon />
               </span>
-              <span>
-                <Coins />
-                {p.coins}
+              <span className="v-sign">
+                {labels[id]}
+                <span className="v-stars">
+                  {[0, 1, 2].map((n) => (
+                    <Star key={n} className={count > n ? 'won' : ''} />
+                  ))}
+                </span>
               </span>
-              <span>
-                <Flame />
-                {streak} {streak === 1 ? t('día', 'egun', 'day') : t('días', 'egun', 'days')}
-              </span>
+            </button>
+          );
+        })}
+        <footer>
+          <button className="v-guide" onClick={() => setBook(true)} aria-label={journal}>
+            <Kimu />
+            <span>
+              <b>Kimu</b>
+              {done === 6
+                ? t('¡Has iluminado todo el valle!', 'Haran osoa argitu duzu!', 'You lit up the valley!')
+                : t(
+                    'Elige un lugar y enciende sus tres estrellas.',
+                    'Aukeratu leku bat eta piztu hiru izarrak.',
+                    'Pick a place and light up its three stars.',
+                  )}
+            </span>
+          </button>
+          <button className="v-play" onClick={() => onEnter()}>
+            <Play fill="currentColor" />
+            {t('Explorar en 3D', 'Esploratu 3Dn', 'Explore in 3D')}
+          </button>
+          <button className="v-daily" onClick={() => onPlay('daily')}>
+            {daily.results.length === dailySize ? <Check /> : <Zap fill="currentColor" />}
+            <span>
+              {t('Reto diario', 'Eguneko erronka', 'Daily challenge')}
+              <small>
+                {daily.results.length}/{dailySize} · {streak} <Flame size={15} />
+              </small>
+            </span>
+            <ChevronRight />
+          </button>
+        </footer>
+        {book && (
+          <Sheet title={journal} lang={lang} onClose={() => setBook(false)}>
+            <div className="v-head">
+              <BookOpen />
+              {journal}
             </div>
-            <h2>
-              {done === 6 ? (
-                <>
-                  <Award />
-                  {t('Guardián del valle', 'Haraneko zaindaria', 'Valley keeper')}
-                </>
-              ) : (
-                t('Las seis luces del valle', 'Haraneko sei argiak', 'Six lights of the valley')
-              )}
-            </h2>
-            <p>
-              {t(
-                'Cada lugar con tres estrellas añade una gema al aro de Kimu en 3D.',
-                'Leku bakoitzeko hiru izarrek harribitxi bat gehitzen diote Kimuren uztaiari 3Dn.',
-                'Each place with three stars adds a gem to Kimu’s ring in 3D.',
-              )}
-            </p>
-            <div className="v-list">
-              {subjects.map((id) => {
-                const { Icon, color } = landmarks[id];
-                const records = trail(id)
-                  .map((s) => journey.review[stopId(s)])
-                  .filter(Boolean);
-                const due = records.some((r) => r.due <= day);
-                return (
-                  <button
-                    key={id}
-                    onClick={() => {
-                      setBook(false);
-                      onPlay(id);
-                    }}
-                  >
-                    <Icon color={color} />
-                    <span>
-                      {labels[id]}
-                      <small>
-                        {due
-                          ? t('Repaso pendiente', 'Berrikusteko', 'Review due')
-                          : records.length
-                            ? t('Sin ayuda', 'Laguntzarik gabe', 'Unaided') +
+            <section>
+              <div className="v-totals">
+                <span>
+                  <Star />
+                  {p.totalPoints} XP
+                </span>
+                <span>
+                  <Coins />
+                  {p.coins}
+                </span>
+                <span>
+                  <Flame />
+                  {streak} {streak === 1 ? t('día', 'egun', 'day') : t('días', 'egun', 'days')}
+                </span>
+              </div>
+              <div className="v-list">
+                <button onClick={() => onEnter(true)}>
+                  <Music2 color="#0c887d" />
+                  <span>
+                    {songName(lang)} · 3D
+                    <small>{t('Aventura en la ciudad', 'Abentura hirian', 'City adventure')}</small>
+                  </span>
+                  {p.waterSong.results.length}/6 <ChevronRight />
+                </button>
+                {[1, 3, 5].map((n, i) => {
+                  const r = p.waterSong.reviews[n];
+                  if (!r) return null;
+                  const Icon = [MessagesSquare, Calculator, Music2][i];
+                  const title = [
+                    t('Rutas en euskera', 'Ibilbideak euskaraz', 'Basque routes'),
+                    t('Fracciones', 'Zatikiak', 'Fractions'),
+                    t('Ecos musicales', 'Musika-oihartzunak', 'Musical echoes'),
+                  ][i];
+                  const help = (ok: boolean) =>
+                    ok
+                      ? t('Sin ayuda', 'Laguntzarik gabe', 'Unaided')
+                      : t('Con apoyo', 'Laguntzarekin', 'With help');
+                  return (
+                    <button key={n} className="v-recall" onClick={() => setRecall({ n, variant: r.variant })}>
+                      <Icon color="#0c887d" />
+                      <span>
+                        {title}
+                        <small>
+                          {r.independent === undefined
+                            ? p.waterSong.results
+                                .slice(n - 1, n + 1)
+                                .map(help)
+                                .join(' → ')
+                            : t('Último repaso', 'Azken errepasoa', 'Last review') +
                               ' · ' +
-                              records.filter((r) => r.independent).length +
-                              '/' +
-                              records.length
-                            : t('Por descubrir', 'Ezagutzeko', 'Undiscovered')}
-                      </small>
-                    </span>
-                    <Star />
-                    {lights(journey, id)}/3
-                    <ChevronRight />
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        </Sheet>
+                              help(r.independent)}
+                        </small>
+                      </span>
+                      {day >= r.due
+                        ? t('Repasar hoy', 'Gaur berrikusi', 'Review today')
+                        : t('Practicar', 'Landu', 'Practise')}
+                      <ChevronRight />
+                    </button>
+                  );
+                })}
+              </div>
+              <h2>
+                {done === 6 ? (
+                  <>
+                    <Award />
+                    {t('Guardián del valle', 'Haraneko zaindaria', 'Valley keeper')}
+                  </>
+                ) : (
+                  t('Las seis luces del valle', 'Haraneko sei argiak', 'Six lights of the valley')
+                )}
+              </h2>
+              <p>
+                {t(
+                  'Cada lugar con tres estrellas añade una gema al aro de Kimu en 3D.',
+                  'Leku bakoitzeko hiru izarrek harribitxi bat gehitzen diote Kimuren uztaiari 3Dn.',
+                  'Each place with three stars adds a gem to Kimu’s ring in 3D.',
+                )}
+              </p>
+              <div className="v-list">
+                {subjects.map((id) => {
+                  const { Icon, color } = landmarks[id];
+                  const records = trail(id)
+                    .map((s) => journey.review[stopId(s)])
+                    .filter(Boolean);
+                  const due = records.some((r) => r.due <= day);
+                  return (
+                    <button
+                      key={id}
+                      onClick={() => {
+                        setBook(false);
+                        onPlay(id);
+                      }}
+                    >
+                      <Icon color={color} />
+                      <span>
+                        {labels[id]}
+                        <small>
+                          {due
+                            ? t('Repaso pendiente', 'Berrikusteko', 'Review due')
+                            : records.length
+                              ? t('Sin ayuda', 'Laguntzarik gabe', 'Unaided') +
+                                ' · ' +
+                                records.filter((r) => r.independent).length +
+                                '/' +
+                                records.length
+                              : t('Por descubrir', 'Ezagutzeko', 'Undiscovered')}
+                        </small>
+                      </span>
+                      <Star />
+                      {lights(journey, id)}/3
+                      <ChevronRight />
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          </Sheet>
+        )}
+      </main>
+      {recall && (
+        <SongPanel
+          lang={lang}
+          n={recall.n}
+          variant={recall.variant}
+          song={p.waterSong}
+          exit={() => setRecall(null)}
+          celebrate={() => setRecall(null)}
+          respond={(answer) => onProgress(recallSong(p, recall.n, recall.variant, answer, day))}
+        />
       )}
-    </main>
+    </>
   );
 }
