@@ -11,14 +11,14 @@
     overflow: hidden;
     background-color: #0e171f;
     color: #f3f6f8;
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-family: 'Nunito', system-ui, -apple-system, sans-serif;
     user-select: none;
     -webkit-user-select: none;
-    touch-action: none;
+    touch-action: manipulation;
   }
 
   h1, h2, h3, .font-display {
-    font-family: 'Outfit', system-ui, sans-serif;
+    font-family: 'Nunito', system-ui, sans-serif;
   }
 
   .font-mono-num {
@@ -38,3 +38,6 @@
   background: rgba(148, 163, 184, 0.35);
   border-radius: 3px;
 }
+
+canvas { touch-action: none; }
+button:not(:disabled) { cursor: pointer; }

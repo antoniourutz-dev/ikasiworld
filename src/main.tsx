@@ -1,5 +1,102 @@
-import {createRoot} from 'react-dom/client';
-import App from './App.tsx';
+import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { AudioManager } from './systems/AudioManager';
+import { ProgressManager } from './systems/ProgressManager';
+import type { AcademyId } from './types/world';
+import { DailyBlitzModal } from './ui/DailyBlitzModal';
+import { ValleyMap } from './valley/Map';
+import { translator } from './valley/puzzles';
 import './index.css';
 
-createRoot(document.getElementById('root')!).render(<App />);
+const City = lazy(() => import('./App'));
+
+class CityBoundary extends Component<{ children: ReactNode; fallback: ReactNode }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
+function Game() {
+  const [game, setGame] = useState(() => ProgressManager.loadSync());
+  const [city, setCity] = useState(false);
+  const [saving, setSaving] = useState(true);
+  const [active, setActive] = useState<AcademyId | 'daily' | null>(null);
+  const { language, soundEnabled, masterVolume } = game.preferences;
+  const t = translator(language);
+
+  useEffect(() => {
+    setSaving(ProgressManager.saveSync(game));
+  }, [game]);
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+  useEffect(() => {
+    AudioManager.setSettings(soundEnabled, masterVolume);
+  }, [soundEnabled, masterVolume]);
+
+  const status = (failed: boolean) => (
+    <div className="v-loading" role="status">
+      <strong>
+        {failed
+          ? t(
+              'No se pudo abrir la ciudad 3D. Puedes seguir jugando en el mapa.',
+              'Ezin izan da 3D hiria ireki. Mapan joka dezakezu.',
+              'The 3D city could not load. You can still play on the map.',
+            )
+          : t('Preparando la ciudad…', 'Hiria prestatzen…', 'Preparing the city…')}
+      </strong>
+      <button onClick={() => setCity(false)}>{t('Volver al mapa', 'Itzuli mapara', 'Return to map')}</button>
+    </div>
+  );
+
+  return (
+    <>
+      {city ? (
+        <CityBoundary fallback={status(true)}>
+          <Suspense fallback={status(false)}>
+            <City gameState={game} setGameState={setGame} onMap={() => setCity(false)} />
+          </Suspense>
+        </CityBoundary>
+      ) : (
+        <>
+          <ValleyMap
+            state={game}
+            onPlay={(id) => {
+              AudioManager.playUiClick();
+              setActive(id);
+            }}
+            onEnter={() => {
+              AudioManager.playDiscovery();
+              setCity(true);
+            }}
+            onPrefs={(patch) => setGame((g) => ({ ...g, preferences: { ...g.preferences, ...patch } }))}
+          />
+          {active && (
+            <DailyBlitzModal
+              subject={active === 'daily' ? undefined : active}
+              progress={game.pedagogical}
+              language={language}
+              onClose={() => setActive(null)}
+              onUpdate={(pedagogical) => setGame((g) => ({ ...g, pedagogical }))}
+            />
+          )}
+        </>
+      )}
+      {!saving && (
+        <div role="alert" className="v-save">
+          {t(
+            'No se puede guardar en este navegador.',
+            'Ezin da nabigatzaile honetan gorde.',
+            'This browser cannot save progress.',
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
+createRoot(document.getElementById('root')!).render(<Game />);

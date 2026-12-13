@@ -195,6 +195,7 @@ export interface NarrativeProgress {
 }
 
 export interface PedagogicalProgress {
+  journey: import('../valley/learning').Journey;
   activities: Record<AcademyId, ActivityResult>;
   earnedBadges: string[];
   inventoryIds: string[];

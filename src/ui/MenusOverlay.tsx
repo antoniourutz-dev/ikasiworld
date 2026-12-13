@@ -202,7 +202,7 @@ export const MenusOverlay: React.FC<MenusOverlayProps> = ({
                   onClick={onOpenDailyBlitz}
                   className="px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold whitespace-nowrap shrink-0 transition-colors"
                 >
-                  {ui.openBlitzBtn} (+XP)
+                  {ui.openBlitzBtn}
                 </button>
               </div>
 

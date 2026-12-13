@@ -33,6 +33,7 @@ interface WorldEngineProps {
   runtimeRef: React.MutableRefObject<WorldRuntimeState>;
   questTargetPos: [number, number, number] | null;
   nearestTargetId: string | null;
+  crystals: string[];
   earnedBadges: string[];
   collectedStars: string[];
   collectedRelics: string[];
@@ -50,12 +51,12 @@ interface WorldEngineProps {
   onEmoteKey: () => void;
 }
 
-function detectSoftwareWebGL(): boolean {
+function detectSoftwareWebGL(): boolean | null {
   if (typeof document === 'undefined') return false;
   try {
     const canvas = document.createElement('canvas');
-    const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
-    if (!gl) return true;
+    const gl = canvas.getContext('webgl2');
+    if (!gl) return null;
     const ext = gl.getExtension('WEBGL_debug_renderer_info');
     const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
     const gpu = String(gl.getParameter(param) || '');
@@ -140,6 +141,7 @@ const SceneContents: React.FC<{
   runtimeRef: React.MutableRefObject<WorldRuntimeState>;
   questTargetPos: [number, number, number] | null;
   nearestTargetId: string | null;
+  crystals: string[];
   earnedBadges: string[];
   collectedStars: string[];
   collectedRelics: string[];
@@ -160,6 +162,7 @@ const SceneContents: React.FC<{
   runtimeRef,
   questTargetPos,
   nearestTargetId,
+  crystals,
   earnedBadges,
   collectedStars,
   collectedRelics,
@@ -197,7 +200,7 @@ const SceneContents: React.FC<{
         avatar={avatar}
       />
       <CameraController runtimeRef={runtimeRef} sensitivity={cameraSensitivity} />
-      <KimuCompanion runtimeRef={runtimeRef} />
+      <KimuCompanion runtimeRef={runtimeRef} crystals={crystals} />
       <InteractableMarkers3D
         sceneId={sceneId}
         runtimeRef={runtimeRef}
@@ -260,6 +263,7 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
   runtimeRef,
   questTargetPos,
   nearestTargetId,
+  crystals,
   earnedBadges,
   collectedStars,
   collectedRelics,
@@ -277,6 +281,7 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
   onEmoteKey,
 }) => {
   const isSoftwareGl = useMemo(() => detectSoftwareWebGL(), []);
+  if (isSoftwareGl === null) throw new Error('WebGL 2 unavailable');
   const [contextLost, setContextLost] = useState(false);
 
   const interactCbRef = useRef(onInteractKey);
@@ -293,6 +298,7 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
   useEffect(() => {
     const clearHeldInput = () => {
       const input = runtimeRef.current.input;
+      input.joystickX = input.joystickY = 0;
       input.forward = false;
       input.backward = false;
       input.left = false;
@@ -505,6 +511,7 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
           runtimeRef={runtimeRef}
           questTargetPos={questTargetPos}
           nearestTargetId={nearestTargetId}
+          crystals={crystals}
           earnedBadges={earnedBadges}
           collectedStars={collectedStars}
           collectedRelics={collectedRelics}

@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { WorldRuntimeState } from './RuntimeBridge';
 
 interface KimuCompanionProps {
+  crystals: string[];
   runtimeRef: React.MutableRefObject<WorldRuntimeState>;
 }
 
@@ -15,7 +16,7 @@ const _desiredKimu = new THREE.Vector3();
  * brushed brass orbital gimbal ring, soft glowing eyes, floating petal fins).
  * Follows the player smoothly at shoulder distance without obstructing the viewport.
  */
-export const KimuCompanion: React.FC<KimuCompanionProps> = ({ runtimeRef }) => {
+export const KimuCompanion: React.FC<KimuCompanionProps> = ({ runtimeRef, crystals }) => {
   const groupRef = useRef<THREE.Group>(null);
   const ringRef = useRef<THREE.Mesh>(null);
   const leftFinRef = useRef<THREE.Mesh>(null);
@@ -143,6 +144,15 @@ export const KimuCompanion: React.FC<KimuCompanionProps> = ({ runtimeRef }) => {
       {/* Brushed brass nature-tech orbital ring */}
       <mesh ref={ringRef} material={mats.brassRing}>
         <torusGeometry args={[0.38, 0.022, 8, 28]} />
+        {crystals.map((color, i) => {
+          const angle = 2 * Math.PI * i / crystals.length;
+          return (
+            <mesh key={color} position={[0.38 * Math.cos(angle), 0.38 * Math.sin(angle), 0]}>
+              <octahedronGeometry args={[0.084]} />
+              <meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.3} />
+            </mesh>
+          );
+        })}
       </mesh>
       {/* Botanical twin leaf sprout crown */}
       <group ref={leafCrownRef} position={[0, 0.28, 0]}>

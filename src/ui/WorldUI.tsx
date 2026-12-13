@@ -11,6 +11,7 @@ import {
   Gamepad2,
   Globe,
   MapPin,
+  Map as MapIcon,
   MessageCircle,
   Moon,
   PackageOpen,
@@ -48,17 +49,19 @@ import { QuestViewState } from '../systems/QuestEngine';
 import { getExplorerLevelTitle, getUiCopy, LANGUAGE_META } from '../systems/i18n';
 import { WorldRuntimeState } from '../world/RuntimeBridge';
 import { Minimap } from './Minimap';
-import { ActiveMenuTab, MenusOverlay } from './MenusOverlay';
-import { ActivityModal } from './ActivityModal';
-import { InteractiveExplainerModal } from './InteractiveExplainerModal';
-import { WorldMiniGameModal } from './WorldMiniGameModal';
-import { AstronomyGame } from './games/AstronomyGame';
-import { EnergyGridGame } from './games/EnergyGridGame';
-import { ArcadeGameModal } from './ArcadeGameModal';
-import { StorybookModal } from './StorybookModal';
+import type { ActiveMenuTab } from './MenusOverlay';
 import { DailyBlitzModal } from './DailyBlitzModal';
 import { CelebrationOverlay } from './CelebrationOverlay';
 import { MobileControls } from './MobileControls';
+
+const MenusOverlay = React.lazy(() => import('./MenusOverlay').then(m => ({ default: m.MenusOverlay })));
+const ActivityModal = React.lazy(() => import('./ActivityModal').then(m => ({ default: m.ActivityModal })));
+const InteractiveExplainerModal = React.lazy(() => import('./InteractiveExplainerModal').then(m => ({ default: m.InteractiveExplainerModal })));
+const WorldMiniGameModal = React.lazy(() => import('./WorldMiniGameModal').then(m => ({ default: m.WorldMiniGameModal })));
+const AstronomyGame = React.lazy(() => import('./games/AstronomyGame').then(m => ({ default: m.AstronomyGame })));
+const EnergyGridGame = React.lazy(() => import('./games/EnergyGridGame').then(m => ({ default: m.EnergyGridGame })));
+const ArcadeGameModal = React.lazy(() => import('./ArcadeGameModal').then(m => ({ default: m.ArcadeGameModal })));
+const StorybookModal = React.lazy(() => import('./StorybookModal').then(m => ({ default: m.StorybookModal })));
 
 export interface HudSnapshot {
   x: number;
@@ -106,7 +109,8 @@ interface WorldUIProps {
   dailyBlitzOpen: boolean;
   onOpenDailyBlitz: () => void;
   onCloseDailyBlitz: () => void;
-  onCompleteDailyBlitz: (correct: number, total: number, xpEarned: number) => void;
+  onCompleteDailyBlitz: (pedagogical: SavedGameState['pedagogical']) => void;
+  onMap: () => void;
   dialogue: DialogueSession | null;
   dialogueIndex: number;
   onAdvanceDialogue: () => void;
@@ -194,6 +198,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
   onOpenDailyBlitz,
   onCloseDailyBlitz,
   onCompleteDailyBlitz,
+  onMap,
   dialogue,
   dialogueIndex,
   onAdvanceDialogue,
@@ -215,7 +220,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
   onRespawn,
   onResetProgress,
 }) => {
-  const [dockCollapsed, setDockCollapsed] = useState(false);
+  const [dockCollapsed, setDockCollapsed] = useState(gameState.preferences.showTouchControls);
   const ui = getUiCopy(language);
 
   const anyModalOpen = Boolean(
@@ -268,7 +273,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
       />
 
       {/* TOP-LEFT: Compact Brand, Explorer Level, Stars & Active Mission */}
-      <div className="fixed top-4 left-4 z-20 max-w-[300px] sm:max-w-[340px] pointer-events-auto">
+      <div className="city-tracker fixed top-4 left-4 z-20 max-w-[300px] sm:max-w-[340px] pointer-events-auto">
         <div
           className="px-3.5 py-2.5 rounded-xl border border-white/12 shadow-lg space-y-1.5"
           style={{ backgroundColor: 'rgba(14, 23, 31, 0.85)' }}
@@ -330,8 +335,14 @@ export const WorldUI: React.FC<WorldUIProps> = ({
         </div>
       </div>
 
+      {!anyModalOpen && !isTransitioning && !hud.arenaRaceActive && (
+        <button className="city-map" onClick={onMap}>
+          <MapIcon size={18}/>{language==='eu'?'Harana':language==='es'?'Valle':'Valley'}
+        </button>
+      )}
+
       {/* TOP-RIGHT: Dynamic Circular Minimap */}
-      <div className="fixed top-4 right-4 z-20 pointer-events-auto">
+      <div className="city-radar fixed top-4 right-4 z-20 pointer-events-auto">
         <Minimap
           scene={gameState.narrative.scene}
           language={language}
@@ -377,7 +388,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
 
       {/* KIMU CONTEXTUAL NOTIFICATION BANNER */}
       {kimuToast && !anyModalOpen && !hud.arenaRaceActive && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-30 max-w-md w-[90vw] pointer-events-none">
+        <div className="city-toast fixed top-4 left-1/2 -translate-x-1/2 z-30 max-w-md w-[90vw] pointer-events-none">
           <div
             className="px-4 py-2.5 rounded-xl border border-emerald-400/35 shadow-xl text-center"
             style={{ backgroundColor: 'rgba(14, 26, 28, 0.92)' }}
@@ -395,7 +406,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
       {hud.nearestTarget && !anyModalOpen && (() => {
         const { color, Icon } = getInteractAccent(hud.nearestTarget.type);
         return (
-          <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-20 pointer-events-auto">
+          <div className="city-prompt fixed bottom-24 left-1/2 -translate-x-1/2 z-20 pointer-events-auto">
             <button
               type="button"
               onClick={onInteract}
@@ -417,7 +428,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
                   <span>{hud.nearestTarget.label}</span>
                 </div>
                 <div className="text-[11px] text-slate-300 whitespace-nowrap leading-tight mt-0.5">
-                  {hud.nearestTarget.sublabel
+                  {gameState.preferences.showTouchControls ? hud.nearestTarget.sublabel : hud.nearestTarget.sublabel
                     ? `${hud.nearestTarget.sublabel} · ${ui.clickOrPressE} E`
                     : `${ui.clickOrPressE} E`}
                 </div>
@@ -489,8 +500,8 @@ export const WorldUI: React.FC<WorldUIProps> = ({
       )}
 
       {/* UNIFIED COLLAPSIBLE BOTTOM CONTROL DOCK */}
-      {!activeActivity && !activeMiniGame && !activeArcadeGame && !storybookOpen && !dailyBlitzOpen && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-auto max-w-[95vw]">
+      {!anyModalOpen && (
+        <div className="city-dock fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-auto max-w-[95vw]">
           <button
             type="button"
             onClick={() => setDockCollapsed((v) => !v)}
@@ -659,6 +670,11 @@ export const WorldUI: React.FC<WorldUIProps> = ({
         </div>
       )}
 
+      <React.Suspense fallback={
+        <div className="fixed inset-0 z-40 bg-slate-950/75 grid place-items-center pointer-events-auto" role="status">
+          <span className="text-xl">{language === 'eu' ? 'Kargatzen…' : language === 'en' ? 'Loading…' : 'Cargando…'}</span>
+        </div>
+      }>
       {/* MENUS OVERLAY */}
       {activeMenu && (
         <div className="pointer-events-auto">
@@ -746,7 +762,8 @@ export const WorldUI: React.FC<WorldUIProps> = ({
           <DailyBlitzModal
             language={language}
             onClose={onCloseDailyBlitz}
-            onComplete={onCompleteDailyBlitz}
+            progress={gameState.pedagogical}
+            onUpdate={onCompleteDailyBlitz}
           />
         </div>
       )}
@@ -775,6 +792,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
           />
         </div>
       )}
+      </React.Suspense>
     </div>
   );
 };

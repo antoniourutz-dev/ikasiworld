@@ -224,13 +224,15 @@ export const CameraController: React.FC<CameraControllerProps> = ({
 
     // Speed-scaled dynamic FOV (walk / sprint / Eco-Patinete cruise & turbo)
     if (camera instanceof THREE.PerspectiveCamera) {
-      const targetFov = rt.hoverboardActive
+      const baseFov = rt.hoverboardActive
         ? rt.isRunning
           ? 63
           : 58.5
         : rt.isRunning
           ? 57.5
           : 52;
+      // Preserve room for Kimu and nearby landmarks on a narrow portrait screen.
+      const targetFov = baseFov + THREE.MathUtils.clamp((1 - camera.aspect) * 28, 0, 15);
       if (Math.abs(camera.fov - targetFov) > 0.05) {
         camera.fov = THREE.MathUtils.damp(camera.fov, targetFov, 6.5, dt);
         camera.updateProjectionMatrix();
