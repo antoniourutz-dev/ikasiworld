@@ -184,6 +184,7 @@ export const NaturaGame: React.FC<NaturaGameProps> = ({
 }) => {
   const [idx, setIdx] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
+  const [assisted, setAssisted] = useState(false);
   const [correctCount, setCorrectCount] = useState(0);
   const [streak, setStreak] = useState(0);
   const [finished, setFinished] = useState(false);
@@ -196,9 +197,12 @@ export const NaturaGame: React.FC<NaturaGameProps> = ({
     setSelected(optId);
     if (optId === stage.correctId) {
       AudioManager.playSuccess();
-      setCorrectCount((c) => c + 1);
-      setStreak((s) => s + 1);
+      if (!assisted) {
+        setCorrectCount((c) => c + 1);
+        setStreak((s) => s + 1);
+      }
     } else {
+      setAssisted(true);
       AudioManager.playError();
       setStreak(0);
     }
@@ -206,13 +210,18 @@ export const NaturaGame: React.FC<NaturaGameProps> = ({
 
   const handleNext = () => {
     AudioManager.playUiClick();
+    if (!isCorrect) {
+      setSelected(null);
+      return;
+    }
+    setAssisted(false);
     if (idx + 1 < BIOSPHERE_CHALLENGES.length) {
       setIdx((i) => i + 1);
       setSelected(null);
     } else {
       const score = Math.round((correctCount / BIOSPHERE_CHALLENGES.length) * 100);
       setFinished(true);
-      onComplete(Math.max(60, score), 'avanzado');
+      onComplete(score, score >= 60 ? 'avanzado' : 'basico');
     }
   };
 
@@ -221,6 +230,7 @@ export const NaturaGame: React.FC<NaturaGameProps> = ({
     setIdx(0);
     setSelected(null);
     setCorrectCount(0);
+    setAssisted(false);
     setStreak(0);
     setFinished(false);
   };
@@ -295,9 +305,9 @@ export const NaturaGame: React.FC<NaturaGameProps> = ({
             <p className="text-sm text-emerald-200 mt-1">
               {pick(
                 language,
-                `Has acertado ${correctCount} de ${BIOSPHERE_CHALLENGES.length} retos · Insignia Guardián de la Biosfera + Terrario 3D (+160 XP)`,
-                `${BIOSPHERE_CHALLENGES.length} erronkatik ${correctCount} asmatu dituzu · Biosferaren Zaindaria Domina + 3D Terrarioa (+160 XP)`,
-                `You solved ${correctCount} of ${BIOSPHERE_CHALLENGES.length} challenges · Biosphere Guardian Badge + 3D Terrarium (+160 XP)`
+                `Has resuelto todos los retos. A la primera, ${correctCount} de ${BIOSPHERE_CHALLENGES.length}.`,
+                `Erronka guztiak ebatzi dituzu. Lehen saiakeran, ${BIOSPHERE_CHALLENGES.length} erronkatik ${correctCount}.`,
+                `You solved every challenge. First try, ${correctCount} out of ${BIOSPHERE_CHALLENGES.length}.`
               )}
             </p>
           </div>
@@ -347,7 +357,7 @@ export const NaturaGame: React.FC<NaturaGameProps> = ({
                   className={`w-full text-left px-4 py-3.5 rounded-xl border text-sm font-semibold transition-colors flex items-center justify-between gap-3 ${cls}`}
                 >
                   <span>{opt[language]}</span>
-                  {selected && isAns && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />}
+                  {chosen && isAns && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />}
                 </button>
               );
             })}
@@ -374,7 +384,7 @@ export const NaturaGame: React.FC<NaturaGameProps> = ({
                 onClick={handleNext}
                 className="px-4 py-2 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-bold whitespace-nowrap shrink-0 transition-colors"
               >
-                {idx + 1 < BIOSPHERE_CHALLENGES.length
+                {!isCorrect ? pick(language,'Intentarlo de nuevo','Saiatu berriro','Try again') : idx + 1 < BIOSPHERE_CHALLENGES.length
                   ? pick(language, 'Siguiente reto', 'Hurrengo erronka', 'Next challenge')
                   : pick(language, 'Ver recompensa', 'Ikusi saria', 'Claim reward')}
               </button>

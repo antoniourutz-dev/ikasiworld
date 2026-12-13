@@ -1,3 +1,4 @@
+import { WELCOME_QUEST_ID } from './ProgressManager';
 import {
   AcademyId,
   AppLanguage,
@@ -33,7 +34,7 @@ export interface QuestViewState {
   readyToClaimQuestId: QuestId | null;
 }
 
-export const WELCOME_QUEST_ID: QuestId = 'ikasigune_ongietorri';
+export { WELCOME_QUEST_ID };
 export const VALLE_VIVO_QUEST_ID: QuestId = 'valle_vivo';
 export const MAESTRO_QUEST_ID: QuestId = 'maestro_ikasigune';
 export const PIONEERS_QUEST_ID: QuestId = 'pioneras_saber';

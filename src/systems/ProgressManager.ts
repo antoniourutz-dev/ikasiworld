@@ -7,10 +7,11 @@ import {
   UserPreferences,
 } from '../types/world';
 import { InventorySystem } from './InventorySystem';
-import { WELCOME_QUEST_ID } from './QuestEngine';
+import { restoreJourney } from '../valley/learning';
+export const WELCOME_QUEST_ID = 'ikasigune_ongietorri';
 
 const STORAGE_KEY = 'ikasigune_world_v01_state';
-const CURRENT_VERSION = 3;
+const CURRENT_VERSION = 4;
 
 function createEmptyActivity(id: AcademyId) {
   return {
@@ -92,7 +93,8 @@ export function createInitialGameState(): SavedGameState {
       ownedShopIds: [],
       dailyBlitzCompletedCount: 0,
       bestBlitzScore: 0,
-      studyStreakDays: 1,
+      journey: restoreJourney(),
+      studyStreakDays: 0,
       lastStudyDate: null,
     },
     preferences: {
@@ -217,6 +219,7 @@ export class ProgressManager {
         pedagogical: {
           ...fallback.pedagogical,
           ...(parsed.pedagogical ?? {}),
+          journey: restoreJourney(parsed.pedagogical?.journey),
           coins:
             typeof parsed.pedagogical?.coins === 'number'
               ? parsed.pedagogical.coins
@@ -249,8 +252,8 @@ export class ProgressManager {
     }
   }
 
-  static saveSync(state: SavedGameState): void {
-    if (typeof window === 'undefined') return;
+  static saveSync(state: SavedGameState): boolean {
+    if (typeof window === 'undefined') return false;
     try {
       const payload: SavedGameState = {
         ...state,
@@ -258,8 +261,9 @@ export class ProgressManager {
         updatedAt: new Date().toISOString(),
       };
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      return true;
     } catch {
-      // Ignore storage errors
+      return false;
     }
   }
 

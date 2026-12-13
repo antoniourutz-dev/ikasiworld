@@ -76,6 +76,13 @@ export const BADGE_CATALOG: Record<string, BadgeDefinition> = {
     description: 'Equilibraste Zientzia Gunea, descubriste Jolas Parkea y reuniste Estrellas del Saber.',
     color: '#06b6d4',
   },
+  valley_keeper: {
+    id: 'valley_keeper',
+    title: 'Haraneko Zaindaria',
+    subtitle: 'Guardián del valle',
+    description: 'Encendiste los seis faros al resolver las 18 pruebas del mapa.',
+    color: '#ffc234',
+  },
   blitz_champion: {
     id: 'blitz_champion',
     title: 'Mente Relámpago',

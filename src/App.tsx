@@ -56,6 +56,9 @@ import {
 import { createWorldRuntimeState } from './world/RuntimeBridge';
 import { WorldEngine } from './world/WorldEngine';
 import { HudSnapshot, WorldUI } from './ui/WorldUI';
+import { translator } from './valley/puzzles';
+import { landmarks } from './valley/Map';
+import { lights, subjects, levels } from './valley/learning';
 import { ActiveMenuTab } from './ui/MenusOverlay';
 
 function getLocalizedSignDialogue(key: string, lang: AppLanguage): DialogueSession | null {
@@ -128,10 +131,11 @@ function getLocalizedSignDialogue(key: string, lang: AppLanguage): DialogueSessi
   return null;
 }
 
-export default function App() {
-  const [gameState, setGameState] = useState<SavedGameState>(() =>
-    ProgressManager.loadSync()
-  );
+export default function App({ gameState, setGameState, onMap }: {
+  gameState: SavedGameState;
+  setGameState: React.Dispatch<React.SetStateAction<SavedGameState>>;
+  onMap: () => void;
+}) {
   const [activeMenu, setActiveMenu] = useState<ActiveMenuTab | null>(null);
   const [activeActivity, setActiveActivity] = useState<AcademyId | null>(null);
   const [activeExplainer, setActiveExplainer] = useState<AcademyId | null>(null);
@@ -179,6 +183,9 @@ export default function App() {
 
   const language: AppLanguage = gameState.preferences.language ?? 'es';
 
+  const crystals = useMemo(() => subjects
+    .filter(id => lights(gameState.pedagogical.journey, id) === levels)
+    .map(id => landmarks[id].color), [gameState.pedagogical.journey]);
   const allQuests = useMemo(
     () => QuestEngine.evaluateAllQuests(gameState.narrative, gameState.pedagogical, language),
     [gameState.narrative, gameState.pedagogical, language]
@@ -202,13 +209,6 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    AudioManager.setSettings(
-      gameState.preferences.soundEnabled,
-      gameState.preferences.masterVolume
-    );
-  }, [gameState.preferences.soundEnabled, gameState.preferences.masterVolume]);
-
-  useEffect(() => {
     runtimeRef.current.controlsLocked = Boolean(
       activeMenu ||
         activeActivity ||
@@ -222,6 +222,7 @@ export default function App() {
     );
     if (runtimeRef.current.controlsLocked) {
       const inp = runtimeRef.current.input;
+      inp.joystickX = inp.joystickY = 0;
       inp.forward = false;
       inp.backward = false;
       inp.left = false;
@@ -240,10 +241,6 @@ export default function App() {
     dialogue,
     isTransitioning,
   ]);
-
-  useEffect(() => {
-    ProgressManager.saveSync(gameState);
-  }, [gameState]);
 
   // Trigger joyful celebration banner automatically when explorer levels up
   useEffect(() => {
@@ -267,9 +264,17 @@ export default function App() {
 
   useEffect(() => {
     if (!gameState.narrative.talkedToKimuIntro) {
-      const ui = getUiCopy(gameState.preferences.language ?? 'es');
-      showToast('Kimu · IkasiGune World', ui.kimuWelcome, 6800);
+      const t = translator(language);
+      const controls = gameState.preferences.showTouchControls
+        ? t('Muévete con el mando izquierdo y desliza a la derecha para mirar.',
+            'Mugitu ezkerreko agintearekin eta arrastatu eskuinaldean ingurua ikusteko.',
+            'Use the left stick to move and swipe on the right to look around.')
+        : t('Muévete con las flechas, arrastra para mirar y pulsa E para hablar.',
+            'Mugitu geziekin, arrastatu ingurua ikusteko eta sakatu E hitz egiteko.',
+            'Move with the arrow keys, drag to look around and press E to talk.');
+      showToast('Kimu · IkasiGune World', controls, 6200);
     }
+    return () => { if (toastTimerRef.current) clearTimeout(toastTimerRef.current); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -368,10 +373,23 @@ export default function App() {
     []
   );
 
+  const savePosition = useCallback(() => {
+    const rt = runtimeRef.current;
+    if (rt.teleportQueue) return;
+    const { x, y, z } = rt.playerPos;
+    const yaw = rt.playerYaw;
+    setGameState(prev => {
+      const pos = prev.narrative.playerPosition;
+      if (Math.hypot(pos.x - x, pos.z - z) < 0.1 && Math.abs(prev.narrative.playerYaw - yaw) < 0.05) return prev;
+      return {...prev, narrative:{...prev.narrative, playerPosition:{x,y,z}, playerYaw:yaw}};
+    });
+  }, [setGameState]);
+
   // 12Hz HUD & Live World Gameplay Loop (discoveries, stars, Plaza Sonora melody puzzle, Arena race)
   useEffect(() => {
     const interval = window.setInterval(() => {
       const rt = runtimeRef.current;
+      if (rt.controlsLocked) return;
       const curState = gameStateRef.current;
       const px = rt.playerPos.x;
       const py = rt.playerPos.y;
@@ -608,47 +626,33 @@ export default function App() {
         }
       }
 
-      setHud({
-        x: px,
-        z: pz,
-        playerYaw: rt.playerYaw,
-        cameraYaw: rt.cameraYaw,
-        zoneTitle,
-        nearestTarget,
-        hoverboardActive: rt.hoverboardActive,
-        arenaRaceActive: rt.arenaRaceActive,
-        arenaRaceRingIndex: rt.arenaRaceRingIndex,
-        arenaRaceElapsedSec: rt.arenaRaceElapsedSec,
+      setHud(previous => {
+        if (previous.x === px && previous.z === pz && previous.cameraYaw === rt.cameraYaw &&
+          previous.playerYaw === rt.playerYaw && previous.zoneTitle === zoneTitle &&
+          previous.nearestTarget?.id === nearestTarget?.id && previous.nearestTarget?.label === nearestTarget?.label &&
+          previous.hoverboardActive === rt.hoverboardActive && !previous.arenaRaceActive && !rt.arenaRaceActive) return previous;
+        return {
+          x: px,
+          z: pz,
+          playerYaw: rt.playerYaw,
+          cameraYaw: rt.cameraYaw,
+          zoneTitle,
+          nearestTarget,
+          hoverboardActive: rt.hoverboardActive,
+          arenaRaceActive: rt.arenaRaceActive,
+          arenaRaceRingIndex: rt.arenaRaceRingIndex,
+          arenaRaceElapsedSec: rt.arenaRaceElapsedSec,
+        };
       });
     }, 85);
 
-    const saveInterval = window.setInterval(() => {
-      const rt = runtimeRef.current;
-      const cur = gameStateRef.current;
-      const dx = Math.abs(rt.playerPos.x - cur.narrative.playerPosition.x);
-      const dz = Math.abs(rt.playerPos.z - cur.narrative.playerPosition.z);
-      if (dx > 0.4 || dz > 0.4) {
-        ProgressManager.saveSync({
-          ...cur,
-          narrative: {
-            ...cur.narrative,
-            scene: rt.scene,
-            playerPosition: {
-              x: Number(rt.playerPos.x.toFixed(2)),
-              y: Number(rt.playerPos.y.toFixed(2)),
-              z: Number(rt.playerPos.z.toFixed(2)),
-            },
-            playerYaw: Number(rt.playerYaw.toFixed(2)),
-          },
-        });
-      }
-    }, 2500);
+    const saveInterval = window.setInterval(savePosition, 2500);
 
     return () => {
       window.clearInterval(interval);
       window.clearInterval(saveInterval);
     };
-  }, [showToast, transitionToScene]);
+  }, [showToast, transitionToScene, savePosition]);
 
   const handleToggleHoverboard = useCallback(() => {
     const rt = runtimeRef.current;
@@ -1408,7 +1412,9 @@ export default function App() {
   const handleCompleteActivity = useCallback(
     (activityId: AcademyId, score: number, difficulty: DifficultyLevel) => {
       const reward = EDUCATION_REWARDS[activityId];
-      const earnedStars = score >= 95 ? 3 : score >= 80 ? 2 : 1;
+      const prior = gameStateRef.current.pedagogical.activities[activityId];
+      const xp = !prior.completed ? reward.points : difficulty === 'avanzado' && !prior.completedAdvanced ? 100 : 35;
+      const earnedStars = score >= 95 ? 3 : score >= 80 ? 2 : score >= 60 ? 1 : 0;
       runtimeRef.current.kimuCelebrateTimer = 2.2;
 
       setGameState((prev) => {
@@ -1450,39 +1456,8 @@ export default function App() {
 
       showToast(
         `Actividad superada · ${reward.title}`,
-        `+${reward.points} XP · +${70} monedas · ${earnedStars}/3 estrellas.`,
+        `+${xp} XP · +${prior.completed ? 30 : 70} monedas · ${earnedStars}/3 estrellas.`,
         5200
-      );
-    },
-    [showToast]
-  );
-
-  const handleCompleteDailyBlitz = useCallback(
-    (correctCount: number, totalQuestions: number, xpEarned: number) => {
-      runtimeRef.current.kimuCelebrateTimer = 2.0;
-      const pct = Math.round((correctCount / totalQuestions) * 100);
-      setGameState((prev) => {
-        const unlockBadge =
-          correctCount >= 3 && !prev.pedagogical.earnedBadges.includes('blitz_champion');
-        return {
-          ...prev,
-          pedagogical: {
-            ...prev.pedagogical,
-            dailyBlitzCompletedCount: prev.pedagogical.dailyBlitzCompletedCount + 1,
-            bestBlitzScore: Math.max(prev.pedagogical.bestBlitzScore, pct),
-            lastStudyDate: new Date().toISOString().slice(0, 10),
-            earnedBadges: unlockBadge
-              ? [...prev.pedagogical.earnedBadges, 'blitz_champion']
-              : prev.pedagogical.earnedBadges,
-            totalPoints: prev.pedagogical.totalPoints + xpEarned + (unlockBadge ? 60 : 0),
-            coins: (prev.pedagogical.coins ?? 0) + 35,
-          },
-        };
-      });
-      showToast(
-        `¡Desafío Relámpago completado (${correctCount}/${totalQuestions})!`,
-        `+${xpEarned} XP y +35 monedas sumadas a tu cuaderno.`,
-        4600
       );
     },
     [showToast]
@@ -1819,6 +1794,8 @@ export default function App() {
     storybookOpen,
   ]);
 
+  const dismissCelebration = useCallback(() => setCelebration(null), []);
+
   const handleUpdatePreferences = useCallback((patch: Partial<UserPreferences>) => {
     setGameState((prev) => ({
       ...prev,
@@ -1868,6 +1845,7 @@ export default function App() {
           gameState.narrative.scene === 'exterior' ? activeQuest.targetPosition : null
         }
         nearestTargetId={hud.nearestTarget?.id ?? null}
+        crystals={crystals}
         earnedBadges={gameState.pedagogical.earnedBadges}
         collectedStars={gameState.narrative.collectedStars}
         collectedRelics={gameState.narrative.collectedRelics ?? []}
@@ -1924,7 +1902,8 @@ export default function App() {
         dailyBlitzOpen={dailyBlitzOpen}
         onOpenDailyBlitz={() => setDailyBlitzOpen(true)}
         onCloseDailyBlitz={() => setDailyBlitzOpen(false)}
-        onCompleteDailyBlitz={handleCompleteDailyBlitz}
+        onCompleteDailyBlitz={pedagogical=>setGameState(prev=>({...prev,pedagogical}))}
+        onMap={()=>{savePosition();onMap();}}
         dialogue={dialogue}
         dialogueIndex={dialogueIndex}
         onAdvanceDialogue={() => {
@@ -1943,7 +1922,7 @@ export default function App() {
         }}
         kimuToast={kimuToast}
         celebration={celebration}
-        onDismissCelebration={() => setCelebration(null)}
+        onDismissCelebration={dismissCelebration}
         isTransitioning={isTransitioning}
         onInteract={handleInteract}
         onToggleHoverboard={handleToggleHoverboard}
