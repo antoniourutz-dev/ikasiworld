@@ -8,6 +8,7 @@ import {
   MUSICAL_STONES,
   groundHeightAt,
 } from '../systems/CollisionSystem';
+import { RoundedBox } from '@react-three/drei';
 import { AudioManager } from '../systems/AudioManager';
 import { HOVERBOARD_SKINS } from '../systems/InventorySystem';
 import { WorldRuntimeState } from './RuntimeBridge';
@@ -52,6 +53,13 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
   const rightLegRef = useRef<THREE.Group>(null);
   const leftArmRef = useRef<THREE.Group>(null);
   const rightArmRef = useRef<THREE.Group>(null);
+  const kneeL = useRef<THREE.Group>(null);
+  const kneeR = useRef<THREE.Group>(null);
+  const elbowL = useRef<THREE.Group>(null);
+  const elbowR = useRef<THREE.Group>(null);
+  const scarfEnd = useRef<THREE.Group>(null);
+  const gaze = useRef<THREE.Group>(null);
+  const shoulders = useRef<THREE.Group>(null);
   const shadowRef = useRef<THREE.Mesh>(null);
   const dustRef = useRef<THREE.Group>(null);
   const hoverboardRef = useRef<THREE.Group>(null);
@@ -426,7 +434,31 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
           : 0.03
         : 0.35;
     const legSwing = Math.sin(stridePhase.current) * swingAmp;
-    const armSwing = -legSwing * 0.82;
+    const armSwing = -legSwing * .82;
+    const step = Math.cos(stridePhase.current);
+    const pace = Math.min(1, speedRatio);
+    const air = !rt.isGrounded;
+    const moving = rt.isMoving && !ridingBoard && !air;
+    const kneeFold = (side: number) => ridingBoard ? .45 : air ? (side > 0 ? 1.13 : .55) :
+      .07 + landingSquash.current * .64 + (moving ? Math.max(0, -side * step) * pace * (rt.isRunning ? 1.06 : .72) : 0);
+    if(kneeL.current&&kneeR.current){
+      kneeL.current.rotation.x=THREE.MathUtils.damp(kneeL.current.rotation.x,kneeFold(1),25,dt);
+      kneeR.current.rotation.x=THREE.MathUtils.damp(kneeR.current.rotation.x,kneeFold(-1),25,dt);
+    }
+    const elbow = rt.isRunning ? -1.05 : moving ? -.54 : -.24;
+    if(elbowL.current&&elbowR.current){
+      elbowL.current.rotation.x=THREE.MathUtils.damp(elbowL.current.rotation.x,elbow,16,dt);
+      elbowR.current.rotation.x=THREE.MathUtils.damp(elbowR.current.rotation.x,rt.emoteTimer>0||rt.pose?-.45:elbow,16,dt);
+    }
+    if(shoulders.current){
+      shoulders.current.rotation.y=THREE.MathUtils.damp(shoulders.current.rotation.y,-legSwing*.23,18,dt);
+      shoulders.current.position.y=.008*Math.sin(t*2.7);
+    }
+    if(gaze.current)gaze.current.scale.y=Math.abs(Math.sin(t*.99+.35))<.055?.08:1;
+    if(scarfEnd.current){
+       scarfEnd.current.rotation.x=THREE.MathUtils.damp(scarfEnd.current.rotation.x,.52+pace*.82+.13*Math.sin(t*(rt.isMoving?12:3)),12,dt);
+       scarfEnd.current.rotation.z=-.42+Math.sin(t*4)*.1-turnBank.current*.35;
+    }
 
     if (leftLegRef.current && rightLegRef.current) {
       if (ridingBoard) {
@@ -434,11 +466,11 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
         leftLegRef.current.rotation.x = THREE.MathUtils.damp(leftLegRef.current.rotation.x, -0.22, 12, dt);
         rightLegRef.current.rotation.x = THREE.MathUtils.damp(rightLegRef.current.rotation.x, 0.24, 12, dt);
       } else if (!rt.isGrounded) {
-        leftLegRef.current.rotation.x = THREE.MathUtils.damp(leftLegRef.current.rotation.x, 0.4, 10, dt);
-        rightLegRef.current.rotation.x = THREE.MathUtils.damp(rightLegRef.current.rotation.x, -0.32, 10, dt);
+        leftLegRef.current.rotation.x = THREE.MathUtils.damp(leftLegRef.current.rotation.x, -.92, 10, dt);
+        rightLegRef.current.rotation.x = THREE.MathUtils.damp(rightLegRef.current.rotation.x, .06, 10, dt);
       } else {
-        leftLegRef.current.rotation.x = THREE.MathUtils.damp(leftLegRef.current.rotation.x, legSwing, 16, dt);
-        rightLegRef.current.rotation.x = THREE.MathUtils.damp(rightLegRef.current.rotation.x, -legSwing, 16, dt);
+        leftLegRef.current.rotation.x = THREE.MathUtils.damp(leftLegRef.current.rotation.x, legSwing - kneeFold(1)*.52, 23, dt);
+        rightLegRef.current.rotation.x = THREE.MathUtils.damp(rightLegRef.current.rotation.x, -legSwing - kneeFold(-1)*.52, 23, dt);
       }
     }
 
@@ -455,29 +487,29 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
         rightArmRef.current.rotation.z = THREE.MathUtils.damp(rightArmRef.current.rotation.z, -0.18, 14, dt);
         leftArmRef.current.rotation.x = THREE.MathUtils.damp(leftArmRef.current.rotation.x, -0.35 * reachWave, 14, dt);
         leftArmRef.current.rotation.z = THREE.MathUtils.damp(leftArmRef.current.rotation.z, 0.14, 14, dt);
-      } else if (rt.emoteTimer > 0) {
+      } else if (rt.emoteTimer > 0 || rt.pose) {
         // Joyful wave salute emote!
-        rightArmRef.current.rotation.x = THREE.MathUtils.damp(rightArmRef.current.rotation.x, -2.6, 14, dt);
-        rightArmRef.current.rotation.z = Math.sin(t * 14) * 0.28 - 0.2;
+        rightArmRef.current.rotation.x = THREE.MathUtils.damp(rightArmRef.current.rotation.x, -.4, 14, dt);
+        rightArmRef.current.rotation.z = THREE.MathUtils.damp(rightArmRef.current.rotation.z, 2.52 + Math.sin(t*8)*.25, 16, dt);
         leftArmRef.current.rotation.x = THREE.MathUtils.damp(leftArmRef.current.rotation.x, -0.2, 12, dt);
         leftArmRef.current.rotation.z = THREE.MathUtils.damp(leftArmRef.current.rotation.z, 0.12, 12, dt);
       } else if (ridingBoard) {
         // Balance surfer arms out slightly
         leftArmRef.current.rotation.x = THREE.MathUtils.damp(leftArmRef.current.rotation.x, -0.25, 10, dt);
         rightArmRef.current.rotation.x = THREE.MathUtils.damp(rightArmRef.current.rotation.x, 0.22, 10, dt);
-        leftArmRef.current.rotation.z = THREE.MathUtils.damp(leftArmRef.current.rotation.z, 0.45, 10, dt);
-        rightArmRef.current.rotation.z = THREE.MathUtils.damp(rightArmRef.current.rotation.z, -0.45, 10, dt);
+        leftArmRef.current.rotation.z = THREE.MathUtils.damp(leftArmRef.current.rotation.z, -.78, 10, dt);
+        rightArmRef.current.rotation.z = THREE.MathUtils.damp(rightArmRef.current.rotation.z, .78, 10, dt);
       } else if (!rt.isGrounded) {
         const lift = rt.playerVel.y > 4 ? -1.45 : -0.6;
         leftArmRef.current.rotation.x = THREE.MathUtils.damp(leftArmRef.current.rotation.x, lift, 10, dt);
         rightArmRef.current.rotation.x = THREE.MathUtils.damp(rightArmRef.current.rotation.x, lift, 10, dt);
-        leftArmRef.current.rotation.z = THREE.MathUtils.damp(leftArmRef.current.rotation.z, 0, 12, dt);
-        rightArmRef.current.rotation.z = THREE.MathUtils.damp(rightArmRef.current.rotation.z, 0, 12, dt);
+        leftArmRef.current.rotation.z = THREE.MathUtils.damp(leftArmRef.current.rotation.z, air ? -1.14 : -.11, 12, dt);
+        rightArmRef.current.rotation.z = THREE.MathUtils.damp(rightArmRef.current.rotation.z, air ? 1.14 : .11, 12, dt);
       } else {
         leftArmRef.current.rotation.x = THREE.MathUtils.damp(leftArmRef.current.rotation.x, armSwing, 16, dt);
         rightArmRef.current.rotation.x = THREE.MathUtils.damp(rightArmRef.current.rotation.x, -armSwing, 16, dt);
-        leftArmRef.current.rotation.z = THREE.MathUtils.damp(leftArmRef.current.rotation.z, 0, 12, dt);
-        rightArmRef.current.rotation.z = THREE.MathUtils.damp(rightArmRef.current.rotation.z, 0, 12, dt);
+        leftArmRef.current.rotation.z = THREE.MathUtils.damp(leftArmRef.current.rotation.z, air ? -1.14 : -.11, 12, dt);
+        rightArmRef.current.rotation.z = THREE.MathUtils.damp(rightArmRef.current.rotation.z, air ? 1.14 : .11, 12, dt);
       }
     }
 
@@ -486,7 +518,7 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
       const bob = ridingBoard
         ? 0
         : rt.isGrounded && rt.isMoving
-          ? Math.abs(Math.sin(stridePhase.current)) * (rt.isRunning ? 0.075 : 0.042)
+          ? Math.abs(step) * (rt.isRunning ? .065 : .032) - .036
           : Math.sin(stridePhase.current) * 0.015;
       bodyRef.current.position.y = hoverLift + bob - landingSquash.current * 0.09;
 
@@ -579,6 +611,8 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
     }
 
     if (headRef.current) {
+      headRef.current.rotation.z = THREE.MathUtils.damp(headRef.current.rotation.z,rt.pose ? -.09 : .028*Math.sin(t*1.35)-turnBank.current*.12,9,dt);
+      headRef.current.rotation.x = THREE.MathUtils.damp(headRef.current.rotation.x,rt.isMoving?-.085+.03*Math.abs(step):.027*Math.sin(t*2.3),9,dt);
       headRef.current.rotation.y = THREE.MathUtils.damp(
         headRef.current.rotation.y,
         Math.sin(stridePhase.current * 0.5) * 0.04 + turnBank.current * 0.42,
@@ -606,7 +640,7 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
 
     if (shadowRef.current) {
       const heightAboveGround = Math.max(0, rt.playerPos.y - groundY) + (ridingBoard ? 0.32 : 0);
-      shadowRef.current.position.y = -Math.max(0, rt.playerPos.y - groundY) + (rt.scene==='exterior'?.102:.03);
+      shadowRef.current.position.y = -Math.max(0, rt.playerPos.y - groundY) + (rt.scene==='exterior'?.102:.122);
       const shadowScale = Math.max(0.4, 1 - heightAboveGround * 0.16);
       shadowRef.current.scale.set(shadowScale, shadowScale, 1);
     }
@@ -677,29 +711,23 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
       </group>
 
       <group ref={bodyRef}>
-        <group ref={leftLegRef} position={[-0.14, 0.72, 0]}>
-          <mesh position={[0, -0.3, 0]} material={mats.trousers} castShadow>
-            <capsuleGeometry args={[0.095, 0.36, 6, 10]} />
-          </mesh>
-          <mesh position={[0, -0.63, 0.04]} material={mats.boots} castShadow>
-            <boxGeometry args={[0.19, 0.17, 0.28]} />
-          </mesh>
-        </group>
-
-        <group ref={rightLegRef} position={[0.14, 0.72, 0]}>
-          <mesh position={[0, -0.3, 0]} material={mats.trousers} castShadow>
-            <capsuleGeometry args={[0.095, 0.36, 6, 10]} />
-          </mesh>
-          <mesh position={[0, -0.63, 0.04]} material={mats.boots} castShadow>
-            <boxGeometry args={[0.19, 0.17, 0.28]} />
-          </mesh>
-        </group>
-
+        {[-1,1].map(s=><group key={s} ref={s<0?leftLegRef:rightLegRef} position={[s*.125,.716,0]}>
+          <mesh material={mats.trousers} position={[0,-.147,0]} castShadow><capsuleGeometry args={[.115,.216,6,12]}/></mesh>
+          <group ref={s<0?kneeL:kneeR} position={[0,-.309,0]}>
+            <mesh material={mats.trousers} position={[0,-.115,0]} castShadow><capsuleGeometry args={[.104,.219,6,12]}/></mesh>
+            <mesh material={mats.boots} position={[0,-.256,0]}><cylinderGeometry args={[.115,.118,.15,12]}/></mesh>
+            <mesh material={mats.pack} position={[0,-.18,0]}><cylinderGeometry args={[.123,.12,.064,12]}/></mesh>
+            <mesh material={mats.boots} position={[0,-.31,.048]} scale={[1,.8,1.52]} castShadow><sphereGeometry args={[.122,14,9]}/></mesh>
+            <RoundedBox args={[.239,.061,.348]} radius={.03} smoothness={2} material={mats.pack} position={[0,-.376,.048]}/>
+            <mesh position={[s*.117,-.194,.01]} material={mats.brass}><sphereGeometry args={[.025,8,6]}/></mesh>
+          </group>
+        </group>)}
+        <group ref={shoulders}>
         {/* Gender-tailored Torso & Tunic Silhouette (Chico vs Chica) */}
         {avatar.gender === 'chica' ? (
           <group>
             <mesh position={[0, 1.07, 0]} material={mats.jacket} castShadow>
-              <cylinderGeometry args={[0.19, 0.21, 0.56, 12]} />
+              <cylinderGeometry args={[.241,.258,.58,20]} />
             </mesh>
             {/* Flared adventure tunic / skirt hem */}
             <mesh position={[0, 0.73, 0]} material={mats.jacket} castShadow>
@@ -712,7 +740,7 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
         ) : (
           <group>
             <mesh position={[0, 1.04, 0]} material={mats.jacket} castShadow>
-              <cylinderGeometry args={[0.22, 0.24, 0.62, 12]} />
+              <cylinderGeometry args={[.252,.27,.64,20]} />
             </mesh>
             {/* Explorer shoulder accent pads */}
             <mesh position={[-0.22, 1.29, 0]} material={mats.jacket} castShadow>
@@ -724,35 +752,37 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
           </group>
         )}
 
-        <mesh position={[0, 1.05, 0.16]} material={mats.shirtTrim} castShadow>
-          <boxGeometry args={[0.15, 0.44, 0.12]} />
-        </mesh>
+        <mesh position={[0,1.075,.259]} material={mats.shirtTrim}><boxGeometry args={[.022,.49,.024]}/></mesh>
+        {[-1,1].map(s=><group key={s}>
+          <mesh position={[s*.153,1.108,.194]} rotation={[0,s*.64,.12*s]} material={mats.pack}>
+            <capsuleGeometry args={[.035,.407,5,10]}/>
+          </mesh>
+          <mesh position={[s*.15,1.08,.235]} material={mats.brass}><boxGeometry args={[.069,.048,.026]}/></mesh>
+        </group>)}
         <mesh position={[0, 0.78, 0]} material={mats.pack} castShadow>
-          <cylinderGeometry args={[0.245, 0.245, 0.09, 12]} />
+          <cylinderGeometry args={[.276,.276,.09,18]} />
         </mesh>
-        <mesh position={[0, 0.78, 0.24]} material={mats.brass}>
+        <mesh position={[0, 0.78, 0.277]} material={mats.brass}>
           <boxGeometry args={[0.11, 0.08, 0.04]} />
         </mesh>
 
-        <mesh position={[0, 1.34, 0]} rotation={[0.1, 0, 0]} material={mats.scarf} castShadow>
-          <torusGeometry args={[0.19, 0.062, 8, 16]} />
+        <mesh position={[0,1.365,0]} rotation={[1.48,0,.2]} material={mats.scarf} castShadow>
+          <torusGeometry args={[.221,.084,10,24]}/>
         </mesh>
-        <mesh position={[0.11, 1.24, -0.18]} rotation={[0.35, 0, -0.12]} material={mats.scarf} castShadow>
-          <boxGeometry args={[0.11, 0.24, 0.05]} />
-        </mesh>
-
+        <group ref={scarfEnd} position={[-.208,1.37,-.208]}>
+          <RoundedBox args={[.152,.455,.048]} radius={.021} smoothness={2} material={mats.scarf} position={[0,-.219,0]}/>
+          {[-.33,-.394].map(y=><mesh key={y} material={mats.shirtTrim} position={[0,y,0]}><boxGeometry args={[.151,.025,.051]}/></mesh>)}
+        </group>
         {/* CUSTOMIZABLE 3D BACKPACKS & EQUIPABLE SHOP GEAR */}
         {(avatar.backpack ?? 'classic') === 'classic' && (
-          <group position={[0, 1.08, -0.25]}>
-            <mesh material={mats.pack} castShadow>
-              <boxGeometry args={[0.34, 0.42, 0.18]} />
-            </mesh>
-            <mesh position={[0, 0.16, -0.02]} material={mats.boots} castShadow>
-              <boxGeometry args={[0.36, 0.12, 0.2]} />
-            </mesh>
-            <mesh position={[0, -0.02, -0.1]} rotation={[Math.PI / 2, 0, 0]} material={mats.brass}>
-              <cylinderGeometry args={[0.07, 0.07, 0.03, 12]} />
-            </mesh>
+          <group position={[0,1.012,-.289]}>
+            <RoundedBox castShadow material={mats.pack} args={[.46,.51,.245]} smoothness={2} radius={.085}/>
+            <RoundedBox material={mats.boots} args={[.454,.2,.107]} position={[0,.124,-.103]} radius={.043} smoothness={2}/>
+            <RoundedBox material={mats.pack} args={[.32,.16,.07]} position={[0,-.122,-.126]} radius={.034} smoothness={2}/>
+            <mesh position={[0,.26,0]} rotation={[0,0,Math.PI/2]} material={mats.shirtTrim}><capsuleGeometry args={[.077,.395,6,12]}/></mesh>
+            {[-1,1].map(s=><mesh key={s} position={[s*.135,.26,0]} rotation={[0,0,Math.PI/2]} material={mats.boots}><cylinderGeometry args={[.081,.081,.047,12]}/></mesh>)}
+            <mesh position={[0,.025,-.174]} material={mats.brass}><torusGeometry args={[.076,.016,7,18]}/></mesh>
+            <mesh position={[0,.025,-.176]} rotation={[0,0,.45]} scale={[.52,1,.38]} material={mats.starGold}><octahedronGeometry args={[.061]}/></mesh>
           </group>
         )}
 
@@ -855,38 +885,27 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
           </group>
         )}
 
-        <group ref={leftArmRef} position={[-0.29, 1.28, 0]}>
-          <mesh position={[0, -0.22, 0]} material={mats.jacket} castShadow>
-            <capsuleGeometry args={[0.075, 0.28, 6, 8]} />
-          </mesh>
-          <mesh position={[0, -0.44, 0]} material={mats.skin} castShadow>
-            <sphereGeometry args={[0.072, 10, 10]} />
-          </mesh>
-        </group>
-
-        <group ref={rightArmRef} position={[0.29, 1.28, 0]}>
-          <mesh position={[0, -0.22, 0]} material={mats.jacket} castShadow>
-            <capsuleGeometry args={[0.075, 0.28, 6, 8]} />
-          </mesh>
-          <mesh position={[0, -0.44, 0]} material={mats.skin} castShadow>
-            <sphereGeometry args={[0.072, 10, 10]} />
-          </mesh>
-        </group>
-
-        <group ref={headRef} position={[0, 1.56, 0]}>
-          <mesh material={mats.skin} castShadow>
-            <sphereGeometry args={[0.22, 16, 16]} />
-          </mesh>
-
+        {[-1,1].map(s=><group key={s} ref={s<0?leftArmRef:rightArmRef} position={[s*.285,1.279,0]}>
+          <mesh position={[0,-.113,0]} material={mats.jacket} castShadow><capsuleGeometry args={[.108,.21,6,12]}/></mesh>
+          <group position={[0,-.234,0]} ref={s<0?elbowL:elbowR}>
+            <mesh position={[0,-.085,0]} material={mats.jacket} castShadow><capsuleGeometry args={[.096,.152,6,12]}/></mesh>
+            <mesh material={mats.shirtTrim} position={[0,-.171,0]}><cylinderGeometry args={[.104,.103,.057,12]}/></mesh>
+            <mesh material={mats.skin} position={[0,-.261,0]}><sphereGeometry args={[.094,12,10]}/></mesh>
+            <mesh material={mats.skin} position={[-s*.043,-.232,.071]}><sphereGeometry args={[.042,10,6]}/></mesh>
+          </group>
+        </group>)}
+        <group ref={headRef} position={[0,1.704,0]} scale={1.42}>
+          <mesh material={mats.skin} castShadow><sphereGeometry args={[.22,28,20]}/></mesh>
+          {[-1,1].map(s=><mesh key={s} position={[s*.209,-.018,.012]} material={mats.skin}><sphereGeometry args={[.048,12,9]}/></mesh>)}
           {/* 5 DISTINCT 3D HAIR STYLES */}
           {(avatar.hairStyle ?? 'short') === 'short' && (
             <group>
               <mesh position={[0, 0.06, -0.03]} material={mats.hair} castShadow>
                 <sphereGeometry args={[0.232, 14, 14, 0, Math.PI * 2, 0, Math.PI * 0.62]} />
               </mesh>
-              <mesh position={[0.04, 0.14, 0.16]} rotation={[0.3, 0.2, -0.2]} material={mats.hair} castShadow>
-                <boxGeometry args={[0.22, 0.08, 0.14]} />
-              </mesh>
+              {[-2,-1,0,1,2].map(j=><mesh key={j} position={[j*.078,.025+Math.abs(j)*.007,-.186+j*j*.012]} rotation={[.35,j*.24,-.26]} material={mats.hair} scale={[1,1.35,.75]}><sphereGeometry args={[.076,12,10]}/></mesh>)}
+              {[-1,0,1].map(s=><mesh key={s} position={[s*.105,.139,.149-Math.abs(s)*.043]} rotation={[0,.21*s,-.41]} material={mats.hair} scale={[1.46,.69,1]} castShadow><sphereGeometry args={[.091,16,11]}/></mesh>)}
+              {[-1,1].map(s=><mesh key={s} position={[s*.188,.05,.06]} material={mats.hair} scale={[.77,1.43,1]}><sphereGeometry args={[.073,12,8]}/></mesh>)}
             </group>
           )}
 
@@ -974,30 +993,15 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
             </group>
           )}
 
-          {/* Expressive Eyes & subtle cheek accents */}
-          <mesh position={[-0.075, 0.02, 0.195]} material={mats.eyes}>
-            <sphereGeometry args={[0.025, 8, 8]} />
-          </mesh>
-          <mesh position={[0.075, 0.02, 0.195]} material={mats.eyes}>
-            <sphereGeometry args={[0.025, 8, 8]} />
-          </mesh>
-          {avatar.gender === 'chica' && (
-            <group>
-              <mesh position={[-0.105, 0.038, 0.19]} rotation={[0, 0, 0.35]} material={mats.eyes}>
-                <boxGeometry args={[0.035, 0.01, 0.012]} />
-              </mesh>
-              <mesh position={[0.105, 0.038, 0.19]} rotation={[0, 0, -0.35]} material={mats.eyes}>
-                <boxGeometry args={[0.035, 0.01, 0.012]} />
-              </mesh>
-              <mesh position={[-0.12, -0.03, 0.18]} material={mats.blush}>
-                <sphereGeometry args={[0.026, 8, 8]} />
-              </mesh>
-              <mesh position={[0.12, -0.03, 0.18]} material={mats.blush}>
-                <sphereGeometry args={[0.026, 8, 8]} />
-              </mesh>
-            </group>
-          )}
-
+          <group ref={gaze}>
+            {[-1,1].map(s=><group key={s} position={[s*.085,0,.206]}>
+              <mesh scale={[.83,1.18,.61]} material={mats.eyes}><sphereGeometry args={[.037,16,10]}/></mesh>
+              <mesh position={[-.008,.013,.019]}><sphereGeometry args={[.011,9,6]}/><meshBasicMaterial color="#fff"/></mesh>
+              <mesh rotation={[0,-.25*s,-.14*s]} position={[0,.057,-.009]} scale={[2.8,.66,1]} material={mats.hair}><sphereGeometry args={[.011,9,6]}/></mesh>
+            </group>)}
+          </group>
+          {[-1,1].map(s=><mesh key={s} position={[s*.13,-.048,.173]} scale={[1,.51,.4]} material={mats.blush}><sphereGeometry args={[.032,12,8]}/></mesh>)}
+          <mesh material={mats.eyes} position={[0,-.036,.208]} rotation={[0,0,Math.PI*1.19]}><torusGeometry args={[.042,.006,6,16,Math.PI*.62]}/></mesh>
           {/* CUSTOMIZABLE 3D HATS & ACCESSORIES */}
           {avatar.hat === 'txapela' && (
             <group position={[0.02, 0.21, -0.01]} rotation={[0.08, 0, -0.14]}>
@@ -1096,6 +1100,7 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
           )}
         </group>
       </group>
+  </group>
     </group>
   );
 };

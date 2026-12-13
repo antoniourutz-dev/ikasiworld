@@ -102,6 +102,8 @@ export const PortalArch3D: React.FC<PortalArch3DProps> = ({
   signTexture,
 }) => {
   const palette = PORTAL_PALETTES[theme];
+  const direction=useMemo(()=>new THREE.Vector3(),[]);
+  const portal = useRef<THREE.Group>(null);
   const outerRingRef = useRef<THREE.Mesh>(null);
   const crownRef = useRef<THREE.Group>(null);
   const sparksRef = useRef<THREE.Group>(null);
@@ -187,6 +189,10 @@ export const PortalArch3D: React.FC<PortalArch3DProps> = ({
   }, [vortexMat, mats]);
 
   useFrame((state, rawDelta) => {
+    // The spawn camera starts behind the exit. Never draw the arch across its view.
+    if (portal.current && theme === 'return') {
+      portal.current.visible = state.camera.position.z < position[2] - .65 || state.camera.getWorldDirection(direction).z > 0;
+    }
     const dt = Math.min(rawDelta, 0.05);
     const t = state.clock.elapsedTime;
     vortexMat.uniforms.uTime.value = t;
@@ -204,7 +210,7 @@ export const PortalArch3D: React.FC<PortalArch3DProps> = ({
   });
 
   return (
-    <group position={position} rotation={[0, rotationY, 0]} scale={scale} name={`portal-${theme}`}>
+    <group ref={portal} position={position} rotation={[0, rotationY, 0]} scale={scale} name={`portal-${theme}`}>
       {/* Stepped circular sanctuary dais */}
       <mesh position={[0, 0.16, 0]} material={mats.dais} receiveShadow castShadow>
         <cylinderGeometry args={[4.4, 4.9, 0.32, 24]} />

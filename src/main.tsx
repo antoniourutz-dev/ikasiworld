@@ -6,6 +6,8 @@ import type { AcademyId } from './types/world';
 import { DailyBlitzModal } from './ui/DailyBlitzModal';
 import { ValleyMap } from './valley/Map';
 import { translator } from './valley/puzzles';
+import type { Run } from './systems/Atlas';
+import { AtlasBook } from './ui/AtlasBook';
 import './index.css';
 
 const City = lazy(() => import('./App'));
@@ -23,6 +25,8 @@ class CityBoundary extends Component<{ children: ReactNode; fallback: ReactNode 
 function Game() {
   const [game, setGame] = useState(() => ProgressManager.loadSync());
   const [city, setCity] = useState(false);
+  const [atlasOpen, setAtlasOpen] = useState(false);
+  const [entry, setEntry] = useState<Run | null>(null);
   const [saving, setSaving] = useState(true);
   const [active, setActive] = useState<AcademyId | 'daily' | null>(null);
   const { language, soundEnabled, masterVolume } = game.preferences;
@@ -58,12 +62,40 @@ function Game() {
       {city ? (
         <CityBoundary fallback={status(true)}>
           <Suspense fallback={status(false)}>
-            <City gameState={game} setGameState={setGame} onMap={() => setCity(false)} />
+            <City
+              initialRun={entry}
+              gameState={game}
+              setGameState={setGame}
+              onMap={() => {
+                setEntry(null);
+                setCity(false);
+              }}
+            />
           </Suspense>
         </CityBoundary>
       ) : (
         <>
+          {atlasOpen && (
+            <AtlasBook
+              lang={language}
+              atlas={game.pedagogical.atlas}
+              close={() => setAtlasOpen(false)}
+              equip={(equipped) =>
+                setGame((g) => ({
+                  ...g,
+                  pedagogical: { ...g.pedagogical, atlas: { ...g.pedagogical.atlas, equipped } },
+                }))
+              }
+              launch={(run) => {
+                AudioManager.playDiscovery();
+                setEntry(run);
+                setAtlasOpen(false);
+                setCity(true);
+              }}
+            />
+          )}
           <ValleyMap
+            onAtlas={() => setAtlasOpen(true)}
             state={game}
             onProgress={(pedagogical) => setGame((g) => ({ ...g, pedagogical }))}
             onPlay={(id) => {

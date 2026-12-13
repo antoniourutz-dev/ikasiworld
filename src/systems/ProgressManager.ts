@@ -1,3 +1,4 @@
+import { restoreAtlas } from './Atlas';
 import { restoreSong } from './WaterSong';
 import {
   AcademyId,
@@ -95,6 +96,7 @@ export function createInitialGameState(): SavedGameState {
       dailyBlitzCompletedCount: 0,
       bestBlitzScore: 0,
       waterSong: restoreSong(),
+      atlas: restoreAtlas(),
       journey: restoreJourney(),
       studyStreakDays: 0,
       lastStudyDate: null,
@@ -222,6 +224,7 @@ export class ProgressManager {
           ...fallback.pedagogical,
           ...(parsed.pedagogical ?? {}),
           waterSong: restoreSong(parsed.pedagogical?.waterSong),
+          atlas: restoreAtlas(parsed.pedagogical?.atlas),
           journey: restoreJourney(parsed.pedagogical?.journey),
           coins:
             typeof parsed.pedagogical?.coins === 'number'

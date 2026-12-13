@@ -26,6 +26,7 @@ export interface WorldRuntimeState {
   kimuCelebrateTimer: number;
   closeUp: {x:number; z:number; reveal?:number} | null;
   festivalStart: number | null;
+  expedition?: boolean; pose?:boolean;
   controlsLocked: boolean;
   input: PlayerInputState;
   teleportQueue: { x: number; y: number; z: number; yaw?: number } | null;

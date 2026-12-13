@@ -406,14 +406,14 @@ export function createSignTexture(
   ctx.fillRect(8, 8, 496, 14);
 
   ctx.fillStyle = '#f5f7f8';
-  ctx.font = '700 50px Outfit, sans-serif';
+  ctx.font = '700 47px Fredoka, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(title, 256, 74);
+  ctx.fillText(title, 256, 74, 470);
 
   ctx.fillStyle = '#cbd5e1';
-  ctx.font = '500 24px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(subtitle, 256, 122);
+  ctx.font = '700 24px Nunito, sans-serif';
+  ctx.fillText(subtitle, 256, 122, 470);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;

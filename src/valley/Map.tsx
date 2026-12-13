@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import {
   Castle,
+  Footprints,
   Telescope,
   Leaf,
   Calculator,
@@ -38,6 +39,7 @@ import {
 import { names, translator } from './puzzles';
 import { recallSong, songName } from '../systems/WaterSong';
 import { SongPanel } from '../ui/SongPanel';
+import { Portrait } from '../ui/AtlasBook';
 import './valley.css';
 
 export const landmarks = {
@@ -123,8 +125,10 @@ export function ValleyMap({
   onEnter,
   onPrefs,
   onProgress,
+  onAtlas,
 }: {
   state: SavedGameState;
+  onAtlas: () => void;
   onProgress: (progress: SavedGameState['pedagogical']) => void;
   onPlay: (subject: AcademyId | 'daily') => void;
   onEnter: (story?: boolean) => void;
@@ -229,17 +233,11 @@ export function ValleyMap({
           );
         })}
         <footer>
-          <button className="v-guide" onClick={() => setBook(true)} aria-label={journal}>
-            <Kimu />
+          <button className="v-guide atlas-trigger" onClick={onAtlas}>
+            <Portrait i={p.atlas.equipped ?? Math.min(5, Math.floor(p.atlas.results.length / 2))} />
             <span>
-              <b>Kimu</b>
-              {done === 6
-                ? t('¡Has iluminado todo el valle!', 'Haran osoa argitu duzu!', 'You lit up the valley!')
-                : t(
-                    'Elige un lugar y enciende sus tres estrellas.',
-                    'Aukeratu leku bat eta piztu hiru izarrak.',
-                    'Pick a place and light up its three stars.',
-                  )}
+              <b>{t('Expediciones', 'Espedizioak', 'Expeditions')}</b>
+              {t('Compañeros', 'Lagunak', 'Companions')} · {Math.floor(p.atlas.results.length / 2)}/6
             </span>
           </button>
           <button className="v-play" onClick={() => onEnter()}>
@@ -279,6 +277,22 @@ export function ValleyMap({
                 </span>
               </div>
               <div className="v-list">
+                <button
+                  onClick={() => {
+                    setBook(false);
+                    onAtlas();
+                  }}
+                >
+                  <Footprints color="#158869" />
+                  <span>
+                    {t('Expediciones', 'Espedizioak', 'Expeditions')}
+                    <small>
+                      {t('Atlas de las seis huellas', 'Sei aztarnen atlasa', 'Atlas of six trails')}
+                    </small>
+                  </span>
+                  {Math.floor(p.atlas.results.length / 2)}/6
+                  <ChevronRight />
+                </button>
                 <button onClick={() => onEnter(true)}>
                   <Music2 color="#0c887d" />
                   <span>

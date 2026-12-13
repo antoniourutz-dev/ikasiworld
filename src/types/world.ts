@@ -195,6 +195,7 @@ export interface NarrativeProgress {
 }
 
 export interface PedagogicalProgress {
+  atlas: import('../systems/Atlas').Atlas;
   waterSong: import('../systems/WaterSong').SongProgress;
   journey: import('../valley/learning').Journey;
   activities: Record<AcademyId, ActivityResult>;

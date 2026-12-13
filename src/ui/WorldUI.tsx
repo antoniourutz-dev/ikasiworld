@@ -1,3 +1,4 @@
+import { Footprints } from 'lucide-react';
 import { SongTracker } from './SongPanel';
 import { route } from '../systems/WaterSong';
 import React, { useState } from 'react';
@@ -79,7 +80,7 @@ export interface HudSnapshot {
 }
 
 interface WorldUIProps {
-  onVisitSong:()=>void;
+  onAtlas:()=>void; onVisitSong:()=>void;
   onToggleSong:()=>void;
   gameState: SavedGameState;
   language: AppLanguage;
@@ -170,7 +171,7 @@ function getInteractAccent(type: InteractableTarget['type']) {
 
 export const WorldUI: React.FC<WorldUIProps> = ({
   gameState,
-  onVisitSong,onToggleSong,
+  onAtlas,onVisitSong,onToggleSong,
   language,
   onChangeLanguage,
   onCycleLanguage,
@@ -352,6 +353,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
         </button>
       )}
 
+      {!anyModalOpen&&!isTransitioning&&!hud.arenaRaceActive&&<button className="a-launch" onClick={onAtlas}><Footprints/>Atlas</button>}
       {/* TOP-RIGHT: Dynamic Circular Minimap */}
       <div className="city-radar fixed top-4 right-4 z-20 pointer-events-auto">
         <Minimap
