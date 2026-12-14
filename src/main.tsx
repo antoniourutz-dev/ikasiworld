@@ -4,6 +4,7 @@ import { AudioManager } from './systems/AudioManager';
 import { ProgressManager } from './systems/ProgressManager';
 import type { AcademyId } from './types/world';
 import { DailyBlitzModal } from './ui/DailyBlitzModal';
+import { Adventure } from './valley/Adventure';
 import { ValleyMap } from './valley/Map';
 import { translator } from './valley/puzzles';
 import type { Run } from './systems/Atlas';
@@ -24,6 +25,7 @@ class CityBoundary extends Component<{ children: ReactNode; fallback: ReactNode 
 
 function Game() {
   const [game, setGame] = useState(() => ProgressManager.loadSync());
+  const [destination, setDestination] = useState<AcademyId | null>(null);
   const [city, setCity] = useState(false);
   const [atlasOpen, setAtlasOpen] = useState(false);
   const [entry, setEntry] = useState<Run | null>(null);
@@ -53,7 +55,15 @@ function Game() {
             )
           : t('Preparando la ciudad…', 'Hiria prestatzen…', 'Preparing the city…')}
       </strong>
-      <button onClick={() => setCity(false)}>{t('Volver al mapa', 'Itzuli mapara', 'Return to map')}</button>
+      <button
+        onClick={() => {
+          setCity(false);
+          setEntry(null);
+          setDestination(null);
+        }}
+      >
+        {t('Volver al mapa', 'Itzuli mapara', 'Return to map')}
+      </button>
     </div>
   );
 
@@ -63,11 +73,13 @@ function Game() {
         <CityBoundary fallback={status(true)}>
           <Suspense fallback={status(false)}>
             <City
+              initialWorld={destination}
               initialRun={entry}
               gameState={game}
               setGameState={setGame}
               onMap={() => {
                 setEntry(null);
+                setDestination(null);
                 setCity(false);
               }}
             />
@@ -126,9 +138,23 @@ function Game() {
             }}
             onPrefs={(patch) => setGame((g) => ({ ...g, preferences: { ...g.preferences, ...patch } }))}
           />
-          {active && (
+          {active && active !== 'daily' && (
+            <Adventure
+              id={active}
+              lang={language}
+              progress={game.pedagogical}
+              onUpdate={(pedagogical) => setGame((g) => ({ ...g, pedagogical }))}
+              onClose={() => setActive(null)}
+              onVisit={() => {
+                AudioManager.playDiscovery();
+                setDestination(active);
+                setActive(null);
+                setCity(true);
+              }}
+            />
+          )}
+          {active === 'daily' && (
             <DailyBlitzModal
-              subject={active === 'daily' ? undefined : active}
               progress={game.pedagogical}
               language={language}
               onClose={() => setActive(null)}

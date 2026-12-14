@@ -8,13 +8,14 @@ import {
   Play,
   RotateCcw,
   Star,
+  X,
   Trophy,
   Undo2,
   Zap,
 } from 'lucide-react';
 import type { AcademyId, AppLanguage, PedagogicalProgress } from '../types/world';
 import { AudioManager } from '../systems/AudioManager';
-import { dailyPlan, solve, stopId, studyDay, trail } from '../valley/learning';
+import { dailyPlan, solve, stopId, studyDay } from '../valley/learning';
 import { matches, names, pitches, puzzleFor, tileOrder, translator } from '../valley/puzzles';
 import { landmarks, Sheet } from '../valley/Map';
 
@@ -23,40 +24,29 @@ interface ChallengeProps {
   progress: PedagogicalProgress;
   onClose: () => void;
   onUpdate: (next: PedagogicalProgress) => void;
-  subject?: AcademyId;
 }
 
-export function DailyBlitzModal({ language, progress, onClose, onUpdate, subject }: ChallengeProps) {
+export function DailyBlitzModal({ language, progress, onClose, onUpdate }: ChallengeProps) {
   const t = translator(language);
   const labels = names(language);
   const [day] = useState(studyDay);
   const [plan] = useState(() => dailyPlan(progress.journey, day));
-  const [route] = useState(() => (subject ? trail(subject) : plan.route));
-  const [index, setIndex] = useState(() =>
-    subject
-      ? Math.max(
-          0,
-          route.findIndex((s) => !progress.journey.cleared.includes(stopId(s))),
-        )
-      : plan.results.length,
-  );
-  const [review, setReview] = useState(() =>
-    Boolean(subject && route.every((s) => progress.journey.cleared.includes(stopId(s)))),
-  );
+  const route = plan.route;
+  const [index, setIndex] = useState(plan.results.length);
+  const [review, setReview] = useState(false);
   const [reward, setReward] = useState({ xp: 0, coins: 0, badge: false });
   const stop = route[index];
-  const title = subject ? labels[subject] : t('Reto diario', 'Eguneko erronka', 'Daily challenge');
+  const title = t('Reto diario', 'Eguneko erronka', 'Daily challenge');
   const results = progress.journey.daily?.day === day ? progress.journey.daily.results : [];
   const count = results.filter(Boolean).length;
-  const isDaily = !subject;
   const [replay, setReplay] = useState(review ? 1 : 0);
   const ended = !stop;
-  const { Icon, color } = landmarks[stop?.subject ?? subject ?? 'ku'];
+  const { color } = landmarks[stop?.subject ?? 'ku'];
   return (
     <Sheet title={title} lang={language} onClose={onClose}>
       <div style={{ '--accent': color } as CSSProperties}>
         <div className="v-head">
-          {subject ? <Icon /> : <Zap />}
+          <Zap />
           {title}
           {!ended && (
             <span>
@@ -67,66 +57,37 @@ export function DailyBlitzModal({ language, progress, onClose, onUpdate, subject
         {ended ? (
           <section className="v-finish">
             <Trophy />
-            <h2>
-              {subject
-                ? t('¡Lugar iluminado!', 'Lekua argitu duzu!', 'Landmark lit!')
-                : t('¡Reto completado!', 'Erronka osatu duzu!', 'Challenge complete!')}
-            </h2>
-            {subject ? (
-              <>
-                <div className="v-totals">
-                  {route.map((s) => (
-                    <Star key={s.level} />
-                  ))}
-                </div>
-                <p>
-                  {t(
-                    'Busca la nueva gema en el aro de Kimu en la ciudad 3D.',
-                    'Bilatu harribitxi berria Kimuren uztaian 3D hirian.',
-                    'Find the new gem on Kimu’s ring in the 3D city.',
+            <h2>{t('¡Reto completado!', 'Erronka osatu duzu!', 'Challenge complete!')}</h2>
+            <p>
+              {t(
+                'A la primera y sin pistas',
+                'Lehen saiakeran eta laguntzarik gabe',
+                'First try without hints',
+              )}{' '}
+              · {count}/{route.length}
+            </p>
+            <div className="v-summary">
+              {route.map((s, i) => (
+                <span key={s.subject}>
+                  {results[i] ? <Check /> : <Lightbulb />}
+                  {labels[s.subject]}
+                </span>
+              ))}
+            </div>
+            <p>
+              {count < route.length
+                ? t(
+                    'Volveremos a practicar las pruebas con ayuda.',
+                    'Laguntzarekin egindako probak berriro landuko ditugu.',
+                    'We’ll practise the assisted tasks again.',
+                  )
+                : t(
+                    'Mañana tendrás otro reto.',
+                    'Bihar beste erronka bat izango duzu.',
+                    'A fresh challenge arrives tomorrow.',
                   )}
-                </p>
-              </>
-            ) : (
-              <>
-                <p>
-                  {t(
-                    'A la primera y sin pistas',
-                    'Lehen saiakeran eta laguntzarik gabe',
-                    'First try without hints',
-                  )}{' '}
-                  · {count}/{route.length}
-                </p>
-                <div className="v-summary">
-                  {route.map((s, i) => (
-                    <span key={s.subject}>
-                      {results[i] ? <Check /> : <Lightbulb />}
-                      {labels[s.subject]}
-                    </span>
-                  ))}
-                </div>
-                <p>
-                  {count < route.length
-                    ? t(
-                        'Volveremos a practicar las pruebas con ayuda.',
-                        'Laguntzarekin egindako probak berriro landuko ditugu.',
-                        'We’ll practise the assisted tasks again.',
-                      )
-                    : t(
-                        'Mañana tendrás otro reto.',
-                        'Bihar beste erronka bat izango duzu.',
-                        'A fresh challenge arrives tomorrow.',
-                      )}
-                </p>
-              </>
-            )}
-            {reward.badge && (
-              <b>
-                {subject
-                  ? t('Guardián del valle', 'Haraneko zaindaria', 'Valley keeper')
-                  : t('Mente relámpago', 'Buru argia', 'Lightning mind')}
-              </b>
-            )}
+            </p>
+            {reward.badge && <b>{t('Mente relámpago', 'Buru argia', 'Lightning mind')}</b>}
             {reward.xp > 0 && (
               <div className="v-totals">
                 <span>
@@ -160,11 +121,7 @@ export function DailyBlitzModal({ language, progress, onClose, onUpdate, subject
             key={replay + '-' + index}
             lang={language}
             subject={stop.subject}
-            subtitle={
-              subject
-                ? undefined
-                : (review ? t('Práctica', 'Praktika', 'Practice') + ' · ' : '') + labels[stop.subject]
-            }
+            subtitle={(review ? t('Práctica', 'Praktika', 'Practice') + ' · ' : '') + labels[stop.subject]}
             puzzle={puzzleFor({ ...stop, seed: stop.seed + replay }, language)}
             seed={stop.seed + index + replay}
             last={index === route.length - 1}
@@ -172,7 +129,7 @@ export function DailyBlitzModal({ language, progress, onClose, onUpdate, subject
             onHelp={() => {
               if (review || progress.journey.assisted.includes(stopId(stop))) return;
               const journey = { ...progress.journey, assisted: [...progress.journey.assisted, stopId(stop)] };
-              if (isDaily) journey.daily = dailyPlan(journey, day);
+              journey.daily = dailyPlan(journey, day);
               onUpdate({ ...progress, journey });
             }}
             onSolved={(independent) => {
@@ -181,7 +138,7 @@ export function DailyBlitzModal({ language, progress, onClose, onUpdate, subject
                 stop,
                 day,
                 independent,
-                dailyIndex: isDaily ? index : undefined,
+                dailyIndex: index,
               });
               setReward((r) => ({
                 xp: r.xp + next.totalPoints - progress.totalPoints,
@@ -197,13 +154,14 @@ export function DailyBlitzModal({ language, progress, onClose, onUpdate, subject
   );
 }
 
-function PuzzleBoard({
+export function PuzzleBoard({
   lang,
   subject,
   puzzle,
   seed,
   subtitle,
   last,
+  nextLabel,
   onNext,
   onHelp,
   onSolved,
@@ -214,6 +172,7 @@ function PuzzleBoard({
   seed: number;
   subtitle?: string;
   last: boolean;
+  nextLabel?: string;
   onNext: () => void;
   onHelp: () => void;
   onSolved: (independent: boolean) => void;
@@ -250,11 +209,16 @@ function PuzzleBoard({
       window.setTimeout(() => setPlaying(i === answer.length - 1 ? null : -1), i * 620 + 450),
     ]);
   };
+  const remove = (i: number) => {
+    setWrong(false);
+    setSelected(selected.filter((_, n) => n !== i));
+    AudioManager.playUiClick();
+  };
   const pick = (idx: number) => {
     if (melody) AudioManager.playPianoNote(pitches[idx], 0.48);
     else AudioManager.playUiClick();
     setWrong(false);
-    setSelected(wrong ? [idx] : [...selected, idx]);
+    setSelected(kind === 'word' ? [idx] : [...selected, idx]);
   };
   const submit = () => {
     if (matches(puzzle, selected)) {
@@ -272,6 +236,9 @@ function PuzzleBoard({
     setWrong(false);
     setSelected(selected.slice(0, -1));
   };
+  useEffect(() => {
+    if (wrong || hint) box.current?.querySelector('.v-actions')?.scrollIntoView({ block: 'nearest' });
+  }, [wrong, hint, attempts]);
   const firstError = selected.findIndex((v, i) => v !== answer[i]);
   return (
     <section ref={box} tabIndex={-1} className="v-task">
@@ -290,6 +257,11 @@ function PuzzleBoard({
           <span aria-live="polite">{playing !== null && playing >= 0 ? tiles[playing] : ''}</span>
         </button>
       )}
+      {kind === 'sum' && puzzle.target && (
+        <div className={'v-meter' + (sum > puzzle.target ? ' over' : '')} aria-hidden="true">
+          <div style={{ width: Math.min(100, (sum * 100) / puzzle.target) + '%' }} />
+        </div>
+      )}
       {kind !== 'word' && (
         <div className={'v-slots ' + (wrong ? 'wrong' : solved ? 'right' : '')} aria-live="polite">
           {answer.map((_, i) => (
@@ -303,7 +275,17 @@ function PuzzleBoard({
                     : ''
               }
             >
-              {tiles[selected[i]] ?? i + 1}
+              {selected[i] !== undefined && !solved ? (
+                <button
+                  disabled={playing !== null}
+                  onClick={() => remove(i)}
+                  aria-label={t('Quitar', 'Kendu', 'Remove') + ' ' + tiles[selected[i]] + ' · ' + (i + 1)}
+                >
+                  {tiles[selected[i]]} <X size={14} />
+                </button>
+              ) : (
+                (tiles[selected[i]] ?? i + 1)
+              )}
             </span>
           ))}
           {kind === 'sum' && (
@@ -322,10 +304,11 @@ function PuzzleBoard({
                 onClick={() => pick(i)}
                 lang={kind === 'word' ? 'eu' : lang}
                 className={playing === i ? 'sounding' : ''}
+                aria-pressed={kind === 'word' ? selected.includes(i) : undefined}
                 disabled={
                   playing !== null ||
                   (melody && !heard) ||
-                  (!wrong && (full || (!melody && selected.includes(i))))
+                  (kind !== 'word' && (full || (!melody && selected.includes(i))))
                 }
               >
                 {tiles[i]}
@@ -343,7 +326,12 @@ function PuzzleBoard({
                         ? t('Te has pasado.', 'Gehiegi da.', 'Too much.')
                         : t('Todavía falta.', 'Gutxiegi da.', 'Not enough.')
                       : kind === 'word'
-                        ? t('Revisa la terminación.', 'Begiratu amaierari.', 'Check the ending.')
+                        ? ['Non?', 'Nora?', 'Nondik?', t('¿De qué lugar?', 'Nongoa?', 'Of which place?')][
+                            selected[0]
+                          ] +
+                          ' → ' +
+                          tiles[selected[0]] +
+                          '.'
                         : t(
                             `Revisa el paso ${firstError + 1}.`,
                             `Berrikusi ${firstError + 1}. urratsa.`,
@@ -375,12 +363,12 @@ function PuzzleBoard({
               <button
                 className="primary"
                 onClick={() => {
-                  setSelected([]);
+                  setSelected(kind === 'order' || melody ? selected.slice(0, firstError) : []);
                   setWrong(false);
                   setHint(true);
                 }}
               >
-                {t('Reintentar', 'Saiatu berriro', 'Retry')}
+                {t('Corregir', 'Zuzendu', 'Correct')}
                 <RotateCcw />
               </button>
             ) : (
@@ -400,7 +388,10 @@ function PuzzleBoard({
           </b>
           <p>{puzzle.why}</p>
           <button className="primary" autoFocus onClick={onNext}>
-            {last ? t('Ver resultado', 'Ikusi emaitza', 'See result') : t('Siguiente', 'Hurrengoa', 'Next')}
+            {nextLabel ??
+              (last
+                ? t('Ver resultado', 'Ikusi emaitza', 'See result')
+                : t('Siguiente', 'Hurrengoa', 'Next'))}
             <ArrowRight />
           </button>
         </div>

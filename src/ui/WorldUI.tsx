@@ -1,3 +1,9 @@
+import { AcademyMenu } from './AcademyMenu';
+import { translator } from '../valley/puzzles';
+import { Adventure } from '../valley/Adventure';
+import { Lantern } from '../valley/Lantern';
+import { storyFor } from '../valley/stories';
+import { lights } from '../valley/learning';
 import { Footprints } from 'lucide-react';
 import { SongTracker } from './SongPanel';
 import { route } from '../systems/WaterSong';
@@ -111,10 +117,12 @@ interface WorldUIProps {
   onOpenStorybook: () => void;
   onCloseStorybook: () => void;
   onCompleteStory: (storyId: string) => void;
-  dailyBlitzOpen: boolean;
+  challenge: AcademyId | 'daily' | 'stations' | null;
+  onSelectStation: (target: InteractableTarget)=>void;
+  onAdventure: (id: AcademyId | 'stations')=>void;
   onOpenDailyBlitz: () => void;
-  onCloseDailyBlitz: () => void;
-  onCompleteDailyBlitz: (pedagogical: SavedGameState['pedagogical']) => void;
+  onCloseChallenge: () => void;
+  onUpdateChallenge: (pedagogical: SavedGameState['pedagogical']) => void;
   onMap: () => void;
   dialogue: DialogueSession | null;
   dialogueIndex: number;
@@ -200,10 +208,10 @@ export const WorldUI: React.FC<WorldUIProps> = ({
   onOpenStorybook,
   onCloseStorybook,
   onCompleteStory,
-  dailyBlitzOpen,
+  challenge, onAdventure, onSelectStation,
   onOpenDailyBlitz,
-  onCloseDailyBlitz,
-  onCompleteDailyBlitz,
+  onCloseChallenge,
+  onUpdateChallenge,
   onMap,
   dialogue,
   dialogueIndex,
@@ -229,6 +237,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
   const [dockCollapsed, setDockCollapsed] = useState(true);
   const ui = getUiCopy(language);
 
+  const challengeOpen = challenge !== null;
   const anyModalOpen = Boolean(
     activeMenu ||
       activeActivity ||
@@ -236,7 +245,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
       activeMiniGame ||
       activeArcadeGame ||
       storybookOpen ||
-      dailyBlitzOpen ||
+      challengeOpen ||
       dialogue
   );
   const song=gameState.pedagogical.waterSong;
@@ -323,6 +332,18 @@ export const WorldUI: React.FC<WorldUIProps> = ({
             </div>
           </div>
 
+          {gameState.narrative.scene===contextualAcademy && !anyModalOpen && !isTransitioning && (
+            <>
+            <button className="adv-city" onClick={()=>onAdventure(contextualAcademy)}>
+              <Lantern lit={gameState.pedagogical.lanterns[contextualAcademy] !== undefined}/>
+              {storyFor(contextualAcademy,language).title}
+              <span>{lights(gameState.pedagogical.journey,contextualAcademy)}/3</span>
+            </button>
+            <button className="adv-stations-open" onClick={()=>onAdventure('stations')}>
+              <Gamepad2 size={18}/>{translator(language)('Actividades','Jarduerak','Activities')}
+            </button>
+            </>
+          )}
           {!guide&&(<button
             type="button"
             onClick={() => onOpenMenu('missions')}
@@ -452,7 +473,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
       })()}
 
       {/* DIALOGUE BAR */}
-      {dialogue && !activeActivity && !activeExplainer && !activeMiniGame && !activeArcadeGame && !storybookOpen && !activeMenu && !dailyBlitzOpen && (
+      {dialogue && !activeActivity && !activeExplainer && !activeMiniGame && !activeArcadeGame && !storybookOpen && !activeMenu && !challengeOpen && (
         <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-30 w-[min(640px,92vw)] pointer-events-auto">
           <div
             className="p-5 rounded-2xl border border-white/15 shadow-2xl space-y-3"
@@ -770,13 +791,21 @@ export const WorldUI: React.FC<WorldUIProps> = ({
       )}
 
       {/* DAILY STUDY BLITZ MODAL */}
-      {dailyBlitzOpen && (
+      {challenge==='stations' && (
+        <AcademyMenu id={contextualAcademy} game={gameState} onClose={onCloseChallenge}
+          onSelect={onSelectStation} onBook={()=>{onCloseChallenge();onOpenStorybook()}} />
+      )}
+      {challenge && challenge!=='daily' && challenge!=='stations' && (
+        <Adventure id={challenge} lang={language} progress={gameState.pedagogical}
+          onClose={onCloseChallenge} onUpdate={onUpdateChallenge} />
+      )}
+      {challenge==='daily' && (
         <div className="pointer-events-auto">
           <DailyBlitzModal
             language={language}
-            onClose={onCloseDailyBlitz}
+            onClose={onCloseChallenge}
             progress={gameState.pedagogical}
-            onUpdate={onCompleteDailyBlitz}
+            onUpdate={onUpdateChallenge}
           />
         </div>
       )}
@@ -798,6 +827,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
       {storybookOpen && (
         <div className="pointer-events-auto">
           <StorybookModal
+            subject={gameState.narrative.scene===contextualAcademy?contextualAcademy:undefined}
             language={language}
             readStories={gameState.narrative.readStories ?? []}
             onCompleteStory={onCompleteStory}

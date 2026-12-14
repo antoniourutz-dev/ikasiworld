@@ -121,6 +121,7 @@ export interface InteractableTarget {
     | 'minigame'
     | 'shop'
     | 'chest'
+    | 'lantern'
     | 'story'
     | 'arcade_game';
   label: string;
@@ -195,6 +196,7 @@ export interface NarrativeProgress {
 }
 
 export interface PedagogicalProgress {
+  lanterns: import('../valley/stories').Lanterns;
   atlas: import('../systems/Atlas').Atlas;
   waterSong: import('../systems/WaterSong').SongProgress;
   journey: import('../valley/learning').Journey;

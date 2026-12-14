@@ -185,6 +185,7 @@ export const NaturaGame: React.FC<NaturaGameProps> = ({
   const [idx, setIdx] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [assisted, setAssisted] = useState(false);
+  const [misses,setMisses]=useState<string[]>([]);
   const [correctCount, setCorrectCount] = useState(0);
   const [streak, setStreak] = useState(0);
   const [finished, setFinished] = useState(false);
@@ -192,6 +193,13 @@ export const NaturaGame: React.FC<NaturaGameProps> = ({
   const stage = BIOSPHERE_CHALLENGES[idx];
   const isCorrect = selected === stage.correctId;
 
+  const clue = [
+    pick(language,'Piensa en lo que captan las hojas y absorben las raíces.','Pentsatu hostoek jasotzen dutenaz eta sustraiek xurgatzen dutenaz.','Think of what leaves capture and roots absorb.'),
+    pick(language,'El vapor se enfría. ¿Qué aparece en un cristal frío?','Lurruna hoztu da. Zer agertzen da kristal hotzean?','Vapour cools. What forms on cold glass?'),
+    pick(language,'Empieza por quien capta la energía del sol.','Hasi eguzkiaren energia hartzen duenetik.','Start with the living thing that captures sunlight.'),
+    pick(language,'Al visitar flores llevan algo pegado al cuerpo.','Loreak bisitatzean zerbait daramate gorputzean itsatsita.','Something sticks to their bodies when they visit flowers.'),
+    pick(language,'Debe poder nadar contra la corriente.','Korrontearen kontra igeri egin behar du.','It needs to swim upstream.'),
+  ][idx];
   const handleChoose = (optId: string) => {
     if (selected) return;
     setSelected(optId);
@@ -202,6 +210,7 @@ export const NaturaGame: React.FC<NaturaGameProps> = ({
         setStreak((s) => s + 1);
       }
     } else {
+      setMisses(prev=>[...prev,optId]);
       setAssisted(true);
       AudioManager.playError();
       setStreak(0);
@@ -214,6 +223,7 @@ export const NaturaGame: React.FC<NaturaGameProps> = ({
       setSelected(null);
       return;
     }
+    setMisses([]);
     setAssisted(false);
     if (idx + 1 < BIOSPHERE_CHALLENGES.length) {
       setIdx((i) => i + 1);
@@ -230,6 +240,7 @@ export const NaturaGame: React.FC<NaturaGameProps> = ({
     setIdx(0);
     setSelected(null);
     setCorrectCount(0);
+    setMisses([]);
     setAssisted(false);
     setStreak(0);
     setFinished(false);
@@ -344,7 +355,7 @@ export const NaturaGame: React.FC<NaturaGameProps> = ({
               const isAns = opt.id === stage.correctId;
               let cls = 'bg-[#0e1821] border-white/12 text-slate-100 hover:border-emerald-400/60';
               if (selected) {
-                if (isAns) cls = 'bg-emerald-500/20 border-emerald-400 text-emerald-100';
+                if (isAns && (isCorrect || misses.length>1)) cls = 'bg-emerald-500/20 border-emerald-400 text-emerald-100';
                 else if (chosen) cls = 'bg-rose-500/20 border-rose-400 text-rose-100';
                 else cls = 'bg-[#0e1821] border-white/5 text-slate-500';
               }
@@ -352,7 +363,9 @@ export const NaturaGame: React.FC<NaturaGameProps> = ({
                 <button
                   key={opt.id}
                   type="button"
-                  disabled={Boolean(selected)}
+                  aria-pressed={chosen}
+                  style={misses.includes(opt.id) ? {textDecoration:'line-through',opacity:.65} : undefined}
+                  disabled={Boolean(selected) || misses.includes(opt.id)}
                   onClick={() => handleChoose(opt.id)}
                   className={`w-full text-left px-4 py-3.5 rounded-xl border text-sm font-semibold transition-colors flex items-center justify-between gap-3 ${cls}`}
                 >
@@ -377,7 +390,7 @@ export const NaturaGame: React.FC<NaturaGameProps> = ({
                     ? pick(language, '¡Excelente!', 'Bikain!', 'Spot on!')
                     : pick(language, 'Recuerda:', 'Gogoratu:', 'Remember:')}
                 </strong>
-                {stage.takeaway[language]}
+                {isCorrect || misses.length>1 ? stage.takeaway[language] : clue}
               </div>
               <button
                 type="button"

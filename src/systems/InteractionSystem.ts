@@ -1,3 +1,5 @@
+import { festivalName, storyFor } from '../valley/stories';
+import { subjects } from '../valley/learning';
 import { AcademyId, AppLanguage, InteractableTarget, SceneId } from '../types/world';
 import { TREASURE_CHESTS } from './CollisionSystem';
 import { WORLD_NPCS } from './NPCSystem';
@@ -118,7 +120,18 @@ export const WORLD_RELICS: WorldRelicDefinition[] = [
   },
 ];
 
+export const lanternPosition: [number, number, number] = [-2.4, 0, 8.9];
 const STATIC_INTERACTABLES: InteractableTarget[] = [
+  ...subjects.map((id): InteractableTarget => ({
+    id: 'lantern_' + id,
+    scene: id,
+    type: 'lantern',
+    label: storyFor(id,'es').title,
+    sublabel: festivalName('es'),
+    position: lanternPosition,
+    radius: 3.55,
+    payload: id,
+  })),
   // Exterior 5 Dimensional Portals + Personal Home
   {
     id: 'door_ku',
@@ -891,6 +904,9 @@ export function localizeInteractable(
   lang: AppLanguage
 ): InteractableTarget | null {
   if (!target || lang === 'es') return target;
+  if (target.type === 'lantern') {
+    return {...target,label:storyFor(target.payload as AcademyId,lang).title,sublabel:festivalName(lang)};
+  }
   if (target.type === 'npc') {
     const npcName = target.label.replace(/^Hablar con\s+/, '');
     return {

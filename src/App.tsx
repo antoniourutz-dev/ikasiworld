@@ -136,7 +136,8 @@ function getLocalizedSignDialogue(key: string, lang: AppLanguage): DialogueSessi
   return null;
 }
 
-export default function App({ gameState, setGameState, onMap,initialRun }: {
+export default function App({ gameState, setGameState, onMap,initialRun,initialWorld }: {
+  initialWorld: AcademyId | null;
   initialRun:Run|null;
   gameState: SavedGameState;
   setGameState: React.Dispatch<React.SetStateAction<SavedGameState>>;
@@ -161,7 +162,8 @@ export default function App({ gameState, setGameState, onMap,initialRun }: {
   const [activeMiniGame, setActiveMiniGame] = useState<MiniGameId | null>(null);
   const [activeArcadeGame, setActiveArcadeGame] = useState<AcademyId | null>(null);
   const [storybookOpen, setStorybookOpen] = useState(false);
-  const [dailyBlitzOpen, setDailyBlitzOpen] = useState(false);
+  const [challenge, setChallenge] = useState<AcademyId | 'daily' | 'stations' | null>(null);
+  const challengeOpen = challenge !== null;
   const [dialogue, setDialogue] = useState<DialogueSession | null>(null);
   const [dialogueIndex, setDialogueIndex] = useState(0);
   const [kimuToast, setKimuToast] = useState<{ title: string; message: string } | null>(null);
@@ -241,7 +243,7 @@ export default function App({ gameState, setGameState, onMap,initialRun }: {
         activeMiniGame ||
         activeArcadeGame ||
         storybookOpen ||
-        dailyBlitzOpen ||
+        challengeOpen ||
         dialogue ||
         isTransitioning
     );
@@ -262,7 +264,7 @@ export default function App({ gameState, setGameState, onMap,initialRun }: {
     activeMiniGame,
     activeArcadeGame,
     storybookOpen,
-    dailyBlitzOpen,
+    challengeOpen,
     dialogue,
     isTransitioning,
   ]);
@@ -397,6 +399,12 @@ export default function App({ gameState, setGameState, onMap,initialRun }: {
     },
     []
   );
+
+  useEffect(() => {
+    if(initialWorld) {
+      transitionToScene(initialWorld,[0,0,11.2],Math.PI,initialWorld==='zientzia'?'zientzia_gunea':initialWorld);
+    }
+  },[initialWorld,transitionToScene]);
 
   useEffect(()=>{
     if(!expeditionScene)return;
@@ -1180,6 +1188,11 @@ export default function App({ gameState, setGameState, onMap,initialRun }: {
           transitionToScene('exterior', school.exteriorReturnPosition, exitYaw);
           break;
         }
+        case 'lantern': {
+          setChallenge(target.payload as AcademyId);
+          AudioManager.playKimuChirp();
+          break;
+        }
         case 'activity': {
           AudioManager.playUiClick();
           setActiveActivity(target.payload as AcademyId);
@@ -1279,7 +1292,7 @@ export default function App({ gameState, setGameState, onMap,initialRun }: {
         }
         case 'daily_blitz': {
           AudioManager.playUiClick();
-          setDailyBlitzOpen(true);
+          setChallenge('daily');
           break;
         }
         case 'npc': {
@@ -1375,7 +1388,7 @@ export default function App({ gameState, setGameState, onMap,initialRun }: {
       activeMiniGame ||
       activeArcadeGame ||
       storybookOpen ||
-      dailyBlitzOpen ||
+      challengeOpen ||
       isTransitioning
     )
       return;
@@ -1407,7 +1420,7 @@ export default function App({ gameState, setGameState, onMap,initialRun }: {
     activeExplainer,
     activeMenu,
     activeMiniGame,
-    dailyBlitzOpen,
+    challengeOpen,
     dialogue,
     dialogueIndex,
     songIndex,dedication,
@@ -1425,7 +1438,7 @@ export default function App({ gameState, setGameState, onMap,initialRun }: {
         activeMiniGame ||
         activeArcadeGame ||
         storybookOpen ||
-        dailyBlitzOpen ||
+        challengeOpen ||
         dialogue ||
         isTransitioning
       ) {
@@ -1460,7 +1473,7 @@ export default function App({ gameState, setGameState, onMap,initialRun }: {
       activeExplainer,
       activeMenu,
       activeMiniGame,
-      dailyBlitzOpen,
+      challengeOpen,
       dialogue,
       executeInteractable,
       isTransitioning,
@@ -1815,7 +1828,7 @@ export default function App({ gameState, setGameState, onMap,initialRun }: {
     setActiveMiniGame(null);
     setActiveArcadeGame(null);
     setStorybookOpen(false);
-    setDailyBlitzOpen(false);
+    setChallenge(null);
     setDialogue(null);
     runtimeRef.current.arenaRaceActive = false;
     runtimeRef.current.hoverboardActive = false;
@@ -1834,8 +1847,8 @@ export default function App({ gameState, setGameState, onMap,initialRun }: {
       setStorybookOpen(false);
     } else if (activeMiniGame) {
       setActiveMiniGame(null);
-    } else if (dailyBlitzOpen) {
-      setDailyBlitzOpen(false);
+    } else if (challengeOpen) {
+      setChallenge(null);
     } else if (activeActivity) {
       setActiveActivity(null);
     } else if (dialogue) {
@@ -1851,7 +1864,7 @@ export default function App({ gameState, setGameState, onMap,initialRun }: {
     activeExplainer,
     activeMenu,
     activeMiniGame,
-    dailyBlitzOpen,
+    challengeOpen,
     dialogue,
     storybookOpen,
   ]);
@@ -1909,6 +1922,7 @@ export default function App({ gameState, setGameState, onMap,initialRun }: {
             guide ? [guide.x,0,guide.z] : activeQuest.targetPosition : null
         }
         nearestTargetId={hud.nearestTarget?.id ?? null}
+        lanterns={gameState.pedagogical.lanterns}
         crystals={crystals}
         earnedBadges={gameState.pedagogical.earnedBadges}
         collectedStars={gameState.narrative.collectedStars}
@@ -1983,10 +1997,15 @@ export default function App({ gameState, setGameState, onMap,initialRun }: {
         }}
         onCloseStorybook={() => setStorybookOpen(false)}
         onCompleteStory={handleCompleteStory}
-        dailyBlitzOpen={dailyBlitzOpen}
-        onOpenDailyBlitz={() => setDailyBlitzOpen(true)}
-        onCloseDailyBlitz={() => setDailyBlitzOpen(false)}
-        onCompleteDailyBlitz={pedagogical=>setGameState(prev=>({...prev,pedagogical}))}
+        challenge={challenge}
+        onAdventure={setChallenge}
+        onSelectStation={target => {
+          setChallenge(null);
+          executeInteractable(target);
+        }}
+        onOpenDailyBlitz={() => setChallenge('daily')}
+        onCloseChallenge={() => setChallenge(null)}
+        onUpdateChallenge={pedagogical=>setGameState(prev=>({...prev,pedagogical}))}
         onMap={()=>{savePosition();onMap();}}
         dialogue={dialogue}
         dialogueIndex={dialogueIndex}

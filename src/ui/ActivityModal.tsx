@@ -25,6 +25,7 @@ import {
   KU_BRIDGE_STAGES,
   ZIENTZIA_ENERGY_STAGES,
 } from '../systems/EducationEngine';
+import { translator } from '../valley/puzzles';
 import { AudioManager, InstrumentVoice } from '../systems/AudioManager';
 import { ZientziaMachine } from './explainers/ZientziaMachine';
 import { NaturaGame } from './games/NaturaGame';
@@ -219,6 +220,7 @@ const KuBridgeActivity: React.FC<{
     }
   };
 
+  const remaining = Number((stage.targetSpanMeters-currentSum).toFixed(2));
   const fillPct = Math.min(130, (currentSum / stage.targetSpanMeters) * 100);
   const finalScore = Math.max(60, 100 - mistakes * 10);
 
@@ -385,6 +387,12 @@ const KuBridgeActivity: React.FC<{
             </div>
           </div>
 
+          <p role="status" className="text-sm font-bold text-sky-200">
+            {remaining===0 ? 'Longitud exacta' : remaining>0 ? `Faltan ${remaining} m` : `Sobran ${-remaining} m`}
+            {' · '}{selectedIds.length===stage.requiredPieces
+              ? remaining===0 ? 'Comprueba el puente' : 'Retira una viga para sustituirla'
+              : `Por colocar · ${stage.requiredPieces-selectedIds.length}`}
+          </p>
           {/* Available Pieces */}
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
             {stage.availablePieces.map((piece) => {
@@ -394,7 +402,9 @@ const KuBridgeActivity: React.FC<{
                   key={piece.id}
                   type="button"
                   onClick={() => togglePiece(piece.id)}
-                  className={`px-3.5 py-3 rounded-xl border text-left transition-colors ${
+                  aria-pressed={chosen}
+                  disabled={feedback?.ok || (!chosen && selectedIds.length===stage.requiredPieces)}
+                  className={`px-3.5 py-3 rounded-xl border text-left transition-colors disabled:opacity-60 ${
                     chosen
                       ? 'bg-sky-600/25 border-sky-400 text-white'
                       : 'bg-[#1a2936] border-white/10 text-slate-200 hover:border-white/25'
@@ -427,6 +437,7 @@ const KuBridgeActivity: React.FC<{
           <div className="flex items-center justify-between pt-2">
             <button
               type="button"
+              disabled={feedback?.ok}
               onClick={() => {
                 setSelectedIds([]);
                 setFeedback(null);
@@ -479,6 +490,8 @@ const DoinuPianoActivity: React.FC<{
   const [mistakes, setMistakes] = useState(0);
   const [finished, setFinished] = useState(false);
 
+  const highlightTimer=useRef<number|undefined>(undefined);
+  const [slowDemo, setSlowDemo] = useState(false);
   const timeoutsRef = useRef<number[]>([]);
   const stages = useMemo(
     () => DOINU_SEQUENCE_STAGES.filter((s) => s.difficulty === difficulty),
@@ -487,6 +500,7 @@ const DoinuPianoActivity: React.FC<{
   const stage = stages[stageIdx] ?? stages[0];
 
   const clearTimers = useCallback(() => {
+    window.clearTimeout(highlightTimer.current);
     timeoutsRef.current.forEach((t) => window.clearTimeout(t));
     timeoutsRef.current = [];
   }, []);
@@ -495,6 +509,8 @@ const DoinuPianoActivity: React.FC<{
 
   const switchDifficulty = (next: DifficultyLevel) => {
     clearTimers();
+    setIsPlayingDemo(false);
+    setActiveNoteId(null);
     AudioManager.playUiClick();
     setDifficulty(next);
     setStageIdx(0);
@@ -511,6 +527,7 @@ const DoinuPianoActivity: React.FC<{
     setEnteredNotes([]);
     setFeedback(null);
 
+    const beat = slowDemo ? 850 : 520;
     stage.sequence.forEach((noteId, idx) => {
       const note = DOINU_PIANO_NOTES.find((n) => n.id === noteId);
       const t1 = window.setTimeout(() => {
@@ -518,20 +535,20 @@ const DoinuPianoActivity: React.FC<{
           AudioManager.playPianoNote(note.freq, 0.72, 0.36, voice);
           setActiveNoteId(note.id);
         }
-      }, idx * 520 + 100);
+      }, idx * beat + 100);
 
       const t2 = window.setTimeout(() => {
         setActiveNoteId(null);
-      }, idx * 520 + 460);
+      }, idx * beat + beat - 60);
 
       timeoutsRef.current.push(t1, t2);
     });
 
     const tEnd = window.setTimeout(() => {
       setIsPlayingDemo(false);
-    }, stage.sequence.length * 520 + 250);
+    }, stage.sequence.length * beat + 100);
     timeoutsRef.current.push(tEnd);
-  }, [clearTimers, stage.sequence, voice]);
+  }, [clearTimers, stage.sequence, voice, slowDemo]);
 
   const triggerNote = useCallback(
     (noteId: string) => {
@@ -541,7 +558,8 @@ const DoinuPianoActivity: React.FC<{
 
       AudioManager.playPianoNote(note.freq, 0.85, 0.38, voice);
       setActiveNoteId(noteId);
-      window.setTimeout(() => {
+      window.clearTimeout(highlightTimer.current);
+      highlightTimer.current = window.setTimeout(() => {
         setActiveNoteId((cur) => (cur === noteId ? null : cur));
       }, 220);
 
@@ -551,22 +569,22 @@ const DoinuPianoActivity: React.FC<{
       const expected = stage.sequence[nextPos];
       if (noteId === expected) {
         const nextEntered = [...enteredNotes, noteId];
+        setFeedback(null);
         setEnteredNotes(nextEntered);
         if (nextEntered.length === stage.sequence.length) {
           setFeedback({
             ok: true,
             text: `¡Bravo! Has interpretado "${stage.title}" con gran oído musical.`,
           });
-          window.setTimeout(() => AudioManager.playSuccess(), 260);
+          timeoutsRef.current.push(window.setTimeout(() => AudioManager.playSuccess(), 260));
         }
       } else {
         setMistakes((m) => m + 1);
         const expectedNote = DOINU_PIANO_NOTES.find((n) => n.id === expected);
         setFeedback({
           ok: false,
-          text: `Tocaste ${note.label}. La nota correcta era ${expectedNote?.label ?? expected}. Escucha el motivo de nuevo e inténtalo.`,
+          text: `Tocaste ${note.label}. Prueba con ${expectedNote?.label ?? expected} en el paso ${nextPos+1}. Conservas las notas anteriores.`,
         });
-        setEnteredNotes([]);
       }
     },
     [enteredNotes, feedback?.ok, finished, isPlayingDemo, mode, stage.sequence, stage.title, voice]
@@ -574,6 +592,7 @@ const DoinuPianoActivity: React.FC<{
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
       const k = e.key.toUpperCase();
       const note = DOINU_PIANO_NOTES.find((n) => n.keyHint === k);
       if (note) {
@@ -669,7 +688,13 @@ const DoinuPianoActivity: React.FC<{
           </button>
           <button
             type="button"
-            onClick={() => setMode('free')}
+            onClick={() => {
+              clearTimers();
+              setIsPlayingDemo(false);
+              setActiveNoteId(null);
+              setFinished(false);
+              setMode('free');
+            }}
             className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
               mode === 'free'
                 ? 'bg-amber-500 text-slate-950'
@@ -705,6 +730,11 @@ const DoinuPianoActivity: React.FC<{
           ))}
         </div>
 
+        {mode === 'challenge' && !finished && (
+          <button type="button" disabled={isPlayingDemo} aria-pressed={slowDemo}
+            className="px-3 py-2 text-xs rounded-lg bg-white/10 text-amber-100 aria-pressed:bg-amber-800"
+            onClick={()=>setSlowDemo(v=>!v)}>{slowDemo?'Ritmo lento':'Ritmo normal'}</button>
+        )}
         {mode === 'challenge' && !finished && (
           <button
             type="button"
@@ -787,6 +817,7 @@ const DoinuPianoActivity: React.FC<{
                   <button
                     key={note.id}
                     type="button"
+                    onClick={(e)=>{if(e.detail===0)triggerNote(note.id)}}
                     onPointerDown={() => triggerNote(note.id)}
                     className={`flex-1 h-full border border-slate-300/80 rounded-b-lg flex flex-col justify-end items-center pb-3 transition-colors ${
                       isActive
@@ -810,6 +841,7 @@ const DoinuPianoActivity: React.FC<{
                   <button
                     key={note.id}
                     type="button"
+                    onClick={(e)=>{if(e.detail===0)triggerNote(note.id)}}
                     onPointerDown={(e) => {
                       e.stopPropagation();
                       triggerNote(note.id);
@@ -884,6 +916,7 @@ const BiraLanguageActivity: React.FC<{
   );
   const stage = stages[stageIdx] ?? stages[0];
   const builtWords = placedIndices.map((idx) => stage.scrambled[idx]);
+  const firstMismatch = builtWords.findIndex((word,i)=>word!==stage.correctOrder[i]);
 
   const switchDifficulty = (next: DifficultyLevel) => {
     AudioManager.playUiClick();
@@ -1066,6 +1099,8 @@ const BiraLanguageActivity: React.FC<{
                     key={`${word}-${slot}`}
                     type="button"
                     onClick={() => removeWordAt(slot)}
+                    disabled={feedback?.ok}
+                    style={feedback && slot===firstMismatch ? {outline:'2px solid #ffc254'} : undefined}
                     className="px-3.5 py-2 rounded-lg bg-emerald-600/30 border border-emerald-400/60 text-white font-semibold text-sm hover:bg-emerald-600/45 transition-colors"
                   >
                     {word}
@@ -1112,13 +1147,14 @@ const BiraLanguageActivity: React.FC<{
           <div className="flex items-center justify-between pt-2">
             <button
               type="button"
+              disabled={feedback?.ok}
               onClick={() => {
-                setPlacedIndices([]);
+                setPlacedIndices(feedback && firstMismatch>0 ? placedIndices.slice(0,firstMismatch) : []);
                 setFeedback(null);
               }}
               className="px-4 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
             >
-              Vaciar frase
+              {feedback && firstMismatch>0 ? `Corregir desde la palabra ${firstMismatch+1}` : 'Vaciar frase'}
             </button>
 
             {feedback?.ok ? (
@@ -1133,7 +1169,8 @@ const BiraLanguageActivity: React.FC<{
               <button
                 type="button"
                 onClick={handleCheck}
-                className="px-5 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition-colors"
+                disabled={builtWords.length!==stage.correctOrder.length}
+                className="px-5 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition-colors disabled:opacity-50"
               >
                 Comprobar frase
               </button>
@@ -1323,6 +1360,10 @@ const ZientziaEnergyActivity: React.FC<{
                 Módulos usados: {usedUnits}/{stage.maxBudgetUnits}
               </span>
             </div>
+            <p role="status" className="text-sm font-bold text-cyan-100">
+              {totalKw===stage.targetKw ? 'Producción exacta' : totalKw>stage.targetKw ? `Sobran ${totalKw-stage.targetKw} kW` : `Faltan ${stage.targetKw-totalKw} kW`}
+              {usedUnits===stage.maxBudgetUnits && totalKw!==stage.targetKw && ' · Quita un módulo antes de añadir otro'}
+            </p>
             <div className="h-3 w-full rounded-full bg-slate-800 overflow-hidden">
               <div
                 className="h-full transition-all duration-200"
@@ -1381,16 +1422,20 @@ const ZientziaEnergyActivity: React.FC<{
                 <div className="flex items-center justify-between gap-2 pt-1">
                   <button
                     type="button"
+                    aria-label={'Quitar · '+src.label}
+                    disabled={feedback?.ok || !src.count}
                     onClick={() => adjust(src.setter, -1)}
-                    className="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-base"
+                    className="w-11 h-11 disabled:opacity-40 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-base"
                   >
                     −
                   </button>
                   <span className="text-lg font-bold font-mono-num text-white">{src.count}</span>
                   <button
                     type="button"
+                    aria-label={'Añadir · '+src.label}
+                    disabled={feedback?.ok || usedUnits>=stage.maxBudgetUnits}
                     onClick={() => adjust(src.setter, 1)}
-                    className="w-9 h-9 rounded-lg bg-cyan-500/30 hover:bg-cyan-500/45 border border-cyan-400/40 text-white font-bold text-base"
+                    className="w-11 h-11 disabled:opacity-40 rounded-lg bg-cyan-500/30 hover:bg-cyan-500/45 border border-cyan-400/40 text-white font-bold text-base"
                   >
                     +
                   </button>
@@ -1479,6 +1524,8 @@ const HistoriaTimelineActivity: React.FC<{
     setFinished(false);
   };
 
+  const firstSwap=orderedIds.findIndex((id,i)=>stage.correctIds[i]!==id);
+  const t=translator(language);
   const toggleEvent = (id: string) => {
     if (feedback?.ok) return;
     AudioManager.playUiClick();
@@ -1711,6 +1758,7 @@ const HistoriaTimelineActivity: React.FC<{
                     type="button"
                     disabled={!ev || Boolean(feedback?.ok)}
                     onClick={() => ev && toggleEvent(ev.id)}
+                    style={feedback && slotIdx===firstSwap ? {outline:'2px solid #fb7185'} : undefined}
                     className={`min-h-[86px] rounded-xl border p-2.5 text-left transition-colors flex flex-col justify-between ${
                       ev
                         ? feedback?.ok
@@ -1737,6 +1785,14 @@ const HistoriaTimelineActivity: React.FC<{
             </div>
           </div>
 
+          {feedback && !feedback.ok && firstSwap>=0 &&
+            <button type="button" className="rounded-lg bg-amber-300/15 font-bold text-amber-200 py-3 px-4" onClick={()=>{
+              setOrderedIds(orderedIds.slice(0,firstSwap));
+              setFeedback(null);
+              AudioManager.playUiClick();
+            }}>
+              {t('Corregir desde el paso','Zuzendu urrats honetatik','Correct from step')} {firstSwap+1}
+            </button>}
           {/* Event Pool Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {stage.events.map((ev) => {

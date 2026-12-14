@@ -1,9 +1,12 @@
+import { ReadingLab, type Illustration } from './ReadingLab';
+import { translator } from '../valley/puzzles';
 import React, { useState } from 'react';
 import { BookOpen, CheckCircle2, ChevronLeft, ChevronRight, Coins, Sparkles, X } from 'lucide-react';
-import { AppLanguage } from '../types/world';
+import { AcademyId, AppLanguage } from '../types/world';
 import { AudioManager } from '../systems/AudioManager';
 
 interface StorybookModalProps {
+  subject?: AcademyId;
   language: AppLanguage;
   readStories: string[];
   onCompleteStory: (storyId: string) => void;
@@ -19,7 +22,7 @@ interface InteractiveStory {
   question: Record<AppLanguage, string>;
   options: Record<AppLanguage, string[]>;
   correctIdx: number;
-  illustration: 'hedy' | 'rosalind' | 'katherine' | 'oak' | 'txalaparta' | 'astrolabe';
+  illustration: Illustration;
 }
 
 export const INTERACTIVE_STORIES: InteractiveStory[] = [
@@ -35,18 +38,18 @@ export const INTERACTIVE_STORIES: InteractiveStory[] = [
     pages: {
       es: [
         'En los años 40, todo el mundo conocía a Hedy Lamarr por sus películas en Hollywood. Pero al volver a casa, su verdadera pasión era inventar en su taller lleno de planos y herramientas.',
-        'Junto al compositor George Antheil tuvo una idea genial inspirada en las 88 teclas de una pianola: hacer que una señal de radio saltara rápidamente de una frecuencia a otra para que nadie pudiera interferirla.',
-        'Aquel invento llamado «salto de frecuencia» se adelantó décadas a su tiempo. ¡Hoy es la base científica que hace posible el Wi-Fi, el Bluetooth y el GPS que usamos cada día!',
+        'Junto al compositor George Antheil tuvo una idea genial inspirada en las 88 teclas de una pianola: hacer que una señal de radio saltara rápidamente de una frecuencia a otra para que una interferencia en un canal no cortara toda la conversación.',
+        'La clave era que emisor y receptor cambiaran a la vez. A este baile coordinado se le llama «salto de frecuencia».',
       ],
       eu: [
         '1940ko hamarkadan mundu osoak ezagutzen zuen Hedy Lamarr zinemagatik. Baina etxera itzultzean, bere benetako pasioa asmakizunak diseinatzea zen plano eta tresnez betetako mahaian.',
-        'George Antheil musikariarekin batera pianola baten 88 tekletan inspiratutako ideia bikaina izan zuen: irrati-seinale batek maiztasunez azkar salto egitea inork ez oztopatzeko.',
-        '«Maiztasun-jauzia» izeneko asmakizun hura bere garaia baino hamarkada batzuk aurreratuagoa zen. Gaur egun Wi-Fi, Bluetooth eta GPS teknologiaren oinarria da!',
+        'George Antheil musikariarekin batera pianola baten 88 tekletan inspiratutako ideia bikaina izan zuen: irrati-seinale batek maiztasunez azkar salto egitea interferentziak murrizteko.',
+        'Igorleak eta hartzaileak aldi berean aldatu behar zuten maiztasuna. Dantza koordinatu horri «maiztasun-jauzia» deritzo.',
       ],
       en: [
         'In the 1940s, the whole world knew Hedy Lamarr as a movie star. Yet back home, her greatest joy was drafting bold inventions at her workbench late into the night.',
-        'Working with composer George Antheil, she drew inspiration from the 88 keys of a player piano: making a radio signal rapidly hop across frequencies so it could never be jammed.',
-        'That invention—frequency-hopping spread spectrum—was decades ahead of its time. Today it powers the Wi-Fi, Bluetooth, and GPS networks connecting our world!',
+        'Working with composer George Antheil, she drew inspiration from the 88 keys of a player piano: making a radio signal rapidly hop across frequencies to reduce interference.',
+        'The trick was to make the sender and receiver change together. That coordinated dance is called frequency hopping.',
       ],
     },
     question: {
@@ -74,18 +77,18 @@ export const INTERACTIVE_STORIES: InteractiveStory[] = [
     pages: {
       es: [
         'Todas las células vivas —desde un roble vasco hasta una abeja o tú mismo— guardan un libro de instrucciones microscópico llamado ADN. Pero en 1952 nadie sabía qué forma tenía.',
-        'La química Rosalind Franklin perfeccionó una cámara de rayos X tan precisa que logró fotografiar la sombra cristalina del ADN. Aquella imagen histórica se llamó «Foto 51».',
-        'En el centro de la Foto 51 brillaba una equis perfecta: la prueba matemática de que el ADN tiene forma de escalera en espiral —una doble hélice— que guarda el secreto de toda la vida.',
+        'Rosalind Franklin y su equipo dirigieron rayos X hacia fibras de ADN. En la película apareció un patrón de manchas. Lo conocemos como «Foto 51».',
+        'En el centro de la Foto 51 brillaba una equis perfecta: una pista esencial para descubrir la forma del ADN. Imagina una escalera que se retuerce sobre sí misma. Es la doble hélice.',
       ],
       eu: [
         'Zelula bizi guztiek —haritz batek, erle batek edo zuk zeuk— DNA izeneko jarraibide-liburu mikroskopikoa gordetzen dute. Baina 1952an inork ez zekien zer forma zuen.',
         'Rosalind Franklin kimikariak X izpien kamera oso zehatza hobetu zuen eta DNAren itzal kristalinoa argazkitan harrapatzea lortu zuen: «51. Argazkia» historikoa.',
-        'Argazkiaren erdian X perfektu bat agertu zen: DNAk helize bikoitzeko kiribil-eskailera forma duela frogatu zuen aurkikuntza matematikoa!',
+        'Argazkiaren erdian X perfektu bat agertu zen: DNAren egitura ulertzeko aztarna garrantzitsua. Imajinatu eskailera kiribil bat, helize bikoitza.',
       ],
       en: [
         'Every living cell—from a Basque oak tree to a honeybee to you—carries a microscopic instruction book called DNA. Yet in 1952, nobody knew its three-dimensional shape.',
-        'Chemist Rosalind Franklin mastered X-ray diffraction photography so precisely that she captured the crystalline shadow of DNA in an iconic image called "Photo 51".',
-        'At the center of Photo 51 shone a crisp X pattern—the key geometric proof that DNA twists into a spiral staircase known as the double helix!',
+        'Rosalind Franklin and her team directed X-rays at DNA fibres. A pattern of spots appeared on the film. We know it as Photo 51.',
+        'At the center of Photo 51 shone a crisp X pattern—a clue to the structure of DNA. Picture a twisting ladder, the double helix.',
       ],
     },
     question: {
@@ -114,17 +117,17 @@ export const INTERACTIVE_STORIES: InteractiveStory[] = [
       es: [
         'Desde niña, Katherine Johnson contaba todo lo que veía: los escalones de su calle, los platos de la cocina y las estrellas del cielo nocturno.',
         'Cuando llegó a la NASA, las primeras computadoras electrónicas todavía cometían errores. El astronauta John Glenn dijo antes de despegar: «Si Katherine revisa los números y dice que están bien, despego».',
-        'Gracias a su precisión en geometría y cálculo orbital, Katherine calculó las trayectorias exactas que llevaron al Apolo 11 hasta la Luna y trajeron sanos y salvos a sus astronautas.',
+        'Katherine también ayudó a calcular trayectorias para el programa Apolo. El reto era llegar a la Luna y encontrar el camino de vuelta a casa.',
       ],
       eu: [
         'Txikitatik, Katherine Johnsonek ikusten zuen guztia zenbatzen zuen: kaleko eskailerak, sukaldeko platerak eta gaueko zeruko izarrak.',
         'NASAra iritsi zenean, lehen ordenagailu elektronikoek akatsak egiten zituzten oraindik. John Glenn astronautak esan zuen: «Katherinek zenbakiak egiaztatzen baditu, aireratzeko prest nago».',
-        'Geometrian eta kalkulu orbitalean zuen zehaztasunari esker, Apolo 11 Ilargira eraman eta astronautak seguru itzularazi zituen ibilbideak kalkulatu zituen.',
+        'Katherinek Apollo programako ibilbideak kalkulatzen ere lagundu zuen. Erronka Ilargira iritsi eta etxerako bidea aurkitzea zen.',
       ],
       en: [
         'Even as a child, Katherine Johnson loved counting everything—steps down the road, dishes in the kitchen, and stars shimmering overhead.',
         'When she joined NASA, early electronic computers still made glitches. Astronaut John Glenn famously asked: "If Katherine says the numbers are good, then I’m ready to go."',
-        'With extraordinary mastery of orbital geometry, Katherine calculated the exact flight paths that guided Apollo 11 to the Moon and safely home again.',
+        'Katherine also helped calculate flight paths for the Apollo programme. The challenge was to reach the Moon and find the way home again.',
       ],
     },
     question: {
@@ -245,9 +248,9 @@ export const INTERACTIVE_STORIES: InteractiveStory[] = [
       ],
     },
     question: {
-      es: '¿Qué instrumento perfeccionó Hipatia para observar la posición de las estrellas?',
-      eu: 'Zein tresna hobetu zuen Hipatiak izarren kokapena neurtzeko?',
-      en: 'Which sky-measuring instrument did Hypatia help refine to chart the stars?',
+      es: '¿Qué instrumento usaba Hipatia para estudiar la posición de las estrellas?',
+      eu: 'Zein tresna erabiltzen zuen Hipatiak izarren kokapena neurtzeko?',
+      en: 'Which sky-measuring instrument did Hypatia use to chart the stars?',
     },
     options: {
       es: ['El astrolabio de latón', 'El microondas moderno', 'La locomotora de vapor'],
@@ -397,13 +400,27 @@ const StoryIllustration: React.FC<{ kind: InteractiveStory['illustration']; acce
   );
 };
 
+const academyBook: Record<AcademyId, Illustration> = {
+  historia:'astrolabe', ku:'katherine', natura:'rosalind', doinu:'txalaparta', zientzia:'hedy', bira:'oak',
+};
+
 export const StorybookModal: React.FC<StorybookModalProps> = ({
   language,
   readStories,
+  subject,
   onCompleteStory,
   onClose,
 }) => {
-  const [selectedIdx, setSelectedIdx] = useState(0);
+  const t=translator(language);
+  const body=React.useRef<HTMLDivElement>(null);
+  const [rewarded,setRewarded]=useState(false);
+  const [selectedIdx, setSelectedIdx] = useState(()=> subject
+    ? Math.max(0,INTERACTIVE_STORIES.findIndex(s=>s.illustration===academyBook[subject]))
+    : 0);
+  const currentTab=React.useRef<HTMLButtonElement>(null);
+  React.useEffect(()=>{
+    currentTab.current?.scrollIntoView({block:'nearest',inline:'nearest'});
+  },[selectedIdx]);
   const [pageIdx, setPageIdx] = useState(0);
   const [pickedOpt, setPickedOpt] = useState<number | null>(null);
   const [wrongMsg, setWrongMsg] = useState(false);
@@ -413,8 +430,12 @@ export const StorybookModal: React.FC<StorybookModalProps> = ({
   const isQuizPage = pageIdx === pages.length;
   const alreadyRead = readStories.includes(story.id);
 
+  React.useEffect(()=>{
+    body.current?.scrollTo(0,0);
+  },[selectedIdx,pageIdx]);
   const switchStory = (idx: number) => {
     AudioManager.playUiClick();
+    setRewarded(false);
     setSelectedIdx(idx);
     setPageIdx(0);
     setPickedOpt(null);
@@ -426,7 +447,10 @@ export const StorybookModal: React.FC<StorybookModalProps> = ({
     if (optIdx === story.correctIdx) {
       setWrongMsg(false);
       AudioManager.playSuccess();
-      onCompleteStory(story.id);
+      if (!alreadyRead) {
+        setRewarded(true);
+        onCompleteStory(story.id);
+      }
     } else {
       setWrongMsg(true);
       AudioManager.playPianoNote(196, 0.22, 0.75, 'txalaparta');
@@ -459,6 +483,7 @@ export const StorybookModal: React.FC<StorybookModalProps> = ({
           <button
             type="button"
             onClick={onClose}
+            aria-label={t('Cerrar','Itxi','Close')}
             className="p-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white transition-colors"
           >
             <X className="w-5 h-5" />
@@ -474,6 +499,8 @@ export const StorybookModal: React.FC<StorybookModalProps> = ({
               <button
                 key={s.id}
                 type="button"
+                ref={active?currentTab:undefined}
+                aria-pressed={active}
                 onClick={() => switchStory(idx)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap border transition-colors flex items-center gap-1.5 ${
                   active
@@ -489,7 +516,7 @@ export const StorybookModal: React.FC<StorybookModalProps> = ({
         </div>
 
         {/* Story Body */}
-        <div className="p-5 space-y-4 overflow-y-auto">
+        <div ref={body} className="p-4 sm:p-5 space-y-4 overflow-y-auto">
           <div className="flex items-center justify-between">
             <span
               className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md text-slate-950"
@@ -513,9 +540,12 @@ export const StorybookModal: React.FC<StorybookModalProps> = ({
           <StoryIllustration kind={story.illustration} accent={story.accent} />
 
           {!isQuizPage ? (
+            <>
             <p className="text-sm sm:text-base leading-relaxed text-slate-200 bg-white/5 border border-white/10 rounded-xl p-4 min-h-[104px]">
               {pages[pageIdx]}
             </p>
+            {pageIdx===1 && <ReadingLab key={story.id} kind={story.illustration} lang={language}/>}
+            </>
           ) : (
             <div className="space-y-3 bg-white/5 border border-white/10 rounded-xl p-4">
               <div className="text-sm font-semibold text-white">{story.question[language]}</div>
@@ -527,6 +557,7 @@ export const StorybookModal: React.FC<StorybookModalProps> = ({
                     <button
                       key={idx}
                       type="button"
+                      disabled={pickedOpt===story.correctIdx}
                       onClick={() => handleAnswer(idx)}
                       className={`text-left px-3.5 py-2.5 rounded-lg border text-sm font-medium transition-colors ${
                         chosen && isCorrect
@@ -541,28 +572,16 @@ export const StorybookModal: React.FC<StorybookModalProps> = ({
                   );
                 })}
               </div>
-              {wrongMsg && (
-                <p className="text-xs text-rose-300">
-                  {language === 'eu'
-                    ? 'Saiatu berriro! Erantzuna istorioan dago.'
-                    : language === 'en'
-                      ? 'Try again! The clue is right inside the story.'
-                      : '¡Inténtalo de nuevo! La pista está en las páginas anteriores.'}
-                </p>
-              )}
-              {(alreadyRead || pickedOpt === story.correctIdx) && (
-                <div className="flex items-center gap-2 text-xs font-semibold text-emerald-300 pt-1">
-                  <Sparkles className="w-4 h-4" />
-                  <span>
-                    {language === 'eu'
-                      ? 'Istorioa osatuta! (+40 XP · +35 txanpon)'
-                      : language === 'en'
-                        ? 'Story mastered! (+40 XP · +35 coins)'
-                        : '¡Historia completada! (+40 XP · +35 monedas)'}
-                  </span>
-                  <Coins className="w-3.5 h-3.5 text-amber-300" />
-                </div>
-              )}
+              {wrongMsg && <div role="status" className="text-sm text-rose-200">
+                <button className="underline min-h-11" onClick={()=>{setPageIdx(({hedy:1,rosalind:2,katherine:2,oak:language==='eu'?1:0,txalaparta:1,astrolabe:0})[story.illustration]);setWrongMsg(false);setPickedOpt(null)}}>
+                  {t('Busca la pista en el cuento','Bilatu pista ipuinean','Find the clue in the story')}
+                </button>
+              </div>}
+              {pickedOpt===story.correctIdx && <div role="status" className="flex items-center gap-2 text-sm text-emerald-300 pt-1">
+                <Sparkles size={18}/>
+                {t('¡Historia completada!','Istorioa osatuta!','Story complete!')}
+                {rewarded && <span className="inline-flex items-center gap-1">+40 XP · +35 <Coins size={16}/></span>}
+              </div>}
             </div>
           )}
 

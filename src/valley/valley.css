@@ -911,3 +911,274 @@
     display: none;
   }
 }
+
+/* The night map keeps the same landmark positions and interaction targets. */
+.v-land {
+  transition: filter 0.7s ease;
+}
+.evening .v-land {
+  filter: brightness(0.67) saturate(0.95);
+}
+.v-sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.evening .v-sky {
+  background: linear-gradient(180deg, #14155fc7, #19205d57 55%, #16174c7d);
+}
+.v-sky i {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 100%;
+  background: #fffeda;
+  box-shadow: 0 0 6px 2px #ffd36b;
+  animation: v-drift 5s infinite ease-in-out;
+  opacity: 0.5;
+}
+@keyframes v-drift {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 12px) scale(0.3);
+  }
+  50% {
+    opacity: 0.85;
+    transform: translate(7px, -12px);
+  }
+  90% {
+    opacity: 0.05;
+    transform: translate(-5px, -32px) scale(0.6);
+  }
+}
+.valley .v-festival {
+  background: linear-gradient(#433d74, #252545);
+  border: 2px solid #ffebac;
+  box-shadow:
+    0 3px #142941,
+    0 6px 12px #112c4055,
+    inset 0 2px #ffffff38;
+  border-radius: 28px;
+  padding: 3px 14px 3px 10px;
+  min-height: 46px;
+  color: #fff4d9;
+  font: 700 17px Fredoka;
+  position: absolute;
+  left: 45%;
+  transform: translateX(-50%);
+  transform-origin: 0 50%;
+}
+.v-festival b {
+  color: #ffd47c;
+  font: 1000 15px Nunito;
+}
+.v-festival .lantern {
+  height: 33px;
+  width: 25px;
+  animation: bob 4.5s ease-in-out infinite;
+}
+.valley .v-tools button:first-child {
+  padding: 0;
+  width: 46px;
+  color: #ffe08c;
+}
+.v-stories .v-intro {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+}
+.v-stories .kimu {
+  width: 75px;
+}
+.v-stories .a-face {
+  width: 44px;
+}
+.v-stories .v-list button {
+  padding: 6px 10px;
+}
+.v-pin > .lantern {
+  position: absolute;
+  right: -12px;
+  top: -18px;
+  height: 2.55em;
+  width: 2em;
+  transform-origin: 50% 0;
+  animation: v-swing 5s ease-in-out infinite;
+  z-index: 1;
+}
+.v-pin.has-lantern:after {
+  display: none;
+}
+.v-pin.has-lantern:before {
+  background: radial-gradient(closest-side, #ffd45b99, transparent);
+  inset: -12vh -2vw -2vh;
+  z-index: -1;
+  pointer-events: none;
+}
+@keyframes v-swing {
+  0%,
+  100% {
+    rotate: -10deg;
+  }
+  50% {
+    rotate: 9deg;
+  }
+}
+.v-pin .v-peek {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 0.92em;
+  line-height: 1;
+  background: #fff8df;
+  border: 2px solid var(--ink);
+  border-radius: 24px;
+  padding: 4px 13px 4px 6px;
+  color: var(--ink);
+  opacity: 0;
+  translate: 0 6px;
+  transition:
+    opacity 0.2s,
+    translate 0.2s;
+  pointer-events: none;
+}
+.v-peek .a-face {
+  width: 2.05em;
+}
+@media (hover: hover) {
+  .v-pin:hover .v-peek {
+    opacity: 1;
+    translate: 0;
+  }
+}
+.v-pin:focus-visible .v-peek {
+  opacity: 1;
+  translate: 0;
+}
+@media (max-width: 1060px) {
+  .valley .v-festival {
+    left: 41%;
+    font-size: 15px;
+  }
+}
+@media (max-width: 930px) and (min-aspect-ratio: 1/1), (max-height: 620px) {
+  .valley .v-festival {
+    left: 33%;
+  }
+  .v-festival span,
+  .v-pin .v-peek {
+    display: none;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .valley .v-festival {
+    top: clamp(54px, 7.5vh, 90px);
+    left: 50%;
+    font-size: 15px;
+    min-height: 38px;
+  }
+  .v-festival span {
+    display: inline;
+  }
+  .v-pin .v-peek {
+    display: none;
+  }
+}
+@media (max-width: 700px), (max-height: 540px) {
+  .valley .v-tools button:first-child {
+    width: 40px;
+  }
+  .v-stories .v-intro p {
+    font-size: 14px;
+  }
+}
+@media (max-width: 400px) {
+  .valley h1 {
+    font-size: 23px;
+  }
+  .v-tools button:nth-child(3) svg {
+    display: none;
+  }
+  .v-tools {
+    gap: 4px;
+  }
+}
+@media (max-width: 590px) and (min-aspect-ratio: 1/1) {
+  .valley h1 {
+    font-size: 21px;
+  }
+  .valley .v-festival {
+    left: 35%;
+    padding: 0 6px;
+    gap: 3px;
+  }
+  .v-festival span {
+    display: none;
+  }
+  .valley .v-tools button:nth-child(3) svg {
+    display: none;
+  }
+}
+@media (max-aspect-ratio: 1/1) and (max-height: 580px) {
+  .valley .v-festival {
+    top: 44px;
+  }
+}
+.valley .v-festival {
+  white-space: nowrap;
+  width: max-content;
+}
+@media (min-aspect-ratio: 1/1) and (max-width: 530px) {
+  .valley .v-festival {
+    left: 34%;
+    font-size: 13px;
+  }
+  .valley .v-tools button:first-child {
+    display: none;
+  }
+  .valley h1 {
+    font-size: 18px;
+  }
+}
+@media (min-width: 701px) and (max-width: 850px) and (min-height: 541px) {
+  .city-radar {
+    transform: scale(0.75);
+    transform-origin: top right;
+  }
+  .city-map {
+    top: 140px;
+    right: 10px;
+  }
+  .a-launch {
+    top: 192px;
+  }
+}
+@media (min-width: 540px) and (max-aspect-ratio: 1/1) {
+  .valley .v-pin {
+    font-size: clamp(15px, 2.4vh, 22px);
+  }
+  .valley footer {
+    gap: 1vh 10px;
+  }
+  .valley .v-play {
+    font-size: clamp(17px, 3vh, 25px);
+  }
+  .valley .v-daily {
+    font-size: clamp(15px, 2.4vh, 20px);
+  }
+}
+@media (max-aspect-ratio: 1/1) and (max-height: 730px) and (min-height: 681px) {
+  .valley .v-pin {
+    font-size: clamp(13px, 2.2vh, 16px);
+  }
+  .valley footer {
+    bottom: 2.6vh;
+    gap: 1vh 8px;
+  }
+}

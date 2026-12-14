@@ -1,3 +1,4 @@
+import { restoreLanterns } from '../valley/finales';
 import { restoreAtlas } from './Atlas';
 import { restoreSong } from './WaterSong';
 import {
@@ -80,6 +81,7 @@ export function createInitialGameState(): SavedGameState {
       homeTheme: 'bosque',
     },
     pedagogical: {
+      lanterns: {},
       activities: {
         ku: createEmptyActivity('ku'),
         doinu: createEmptyActivity('doinu'),
@@ -168,6 +170,7 @@ export class ProgressManager {
       const parsed = JSON.parse(raw) as Partial<SavedGameState>;
       if (!parsed || typeof parsed !== 'object') return fallback;
 
+      const journey = restoreJourney(parsed.pedagogical?.journey);
       return {
         version: CURRENT_VERSION,
         updatedAt: parsed.updatedAt ?? fallback.updatedAt,
@@ -225,7 +228,8 @@ export class ProgressManager {
           ...(parsed.pedagogical ?? {}),
           waterSong: restoreSong(parsed.pedagogical?.waterSong),
           atlas: restoreAtlas(parsed.pedagogical?.atlas),
-          journey: restoreJourney(parsed.pedagogical?.journey),
+          journey,
+          lanterns: restoreLanterns(parsed.pedagogical?.lanterns, journey.cleared),
           coins:
             typeof parsed.pedagogical?.coins === 'number'
               ? parsed.pedagogical.coins

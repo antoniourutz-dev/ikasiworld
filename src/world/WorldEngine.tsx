@@ -1,3 +1,5 @@
+import { LanternScene } from './LanternScene';
+import type { Lanterns } from '../valley/stories';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -37,6 +39,7 @@ interface WorldEngineProps {
   atlas:Atlas; run:Run|null; waterStage: number;
   questTargetPos: [number, number, number] | null;
   nearestTargetId: string | null;
+  lanterns: Lanterns;
   crystals: string[];
   earnedBadges: string[];
   collectedStars: string[];
@@ -150,6 +153,7 @@ const SceneContents: React.FC<{
   atlas:Atlas; run:Run|null; waterStage: number;
   questTargetPos: [number, number, number] | null;
   nearestTargetId: string | null;
+  lanterns: Lanterns;
   crystals: string[];
   earnedBadges: string[];
   collectedStars: string[];
@@ -172,6 +176,7 @@ const SceneContents: React.FC<{
   atlas,run,waterStage,
   questTargetPos,
   nearestTargetId,
+  lanterns,
   crystals,
   earnedBadges,
   collectedStars,
@@ -213,6 +218,7 @@ const SceneContents: React.FC<{
       <KimuCompanion runtimeRef={runtimeRef} crystals={crystals} />
       <LivingWorld key={sceneId} scene={sceneId} low={isSoftwareGl||graphicsQuality==='low'} shadow={textures.contactShadow} count={Math.floor(atlas.results.length/2)}/>
       <TrailScene atlas={atlas} run={run} rt={runtimeRef} scene={sceneId} />
+      {!run && <LanternScene scene={sceneId} lanterns={lanterns}/>}
       {!run&&<InteractableMarkers3D
         sceneId={sceneId}
         runtimeRef={runtimeRef}
@@ -277,6 +283,7 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
   atlas,run,waterStage,
   questTargetPos,
   nearestTargetId,
+  lanterns,
   crystals,
   earnedBadges,
   collectedStars,
@@ -329,6 +336,8 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
+      // Native dialogs own Escape, activation and focus while the world is paused.
+      if (e.target instanceof Element && e.target.closest('dialog[open]')) return;
       if (
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLTextAreaElement ||
@@ -527,6 +536,7 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
           waterStage={waterStage} atlas={atlas} run={run}
           questTargetPos={questTargetPos}
           nearestTargetId={nearestTargetId}
+          lanterns={lanterns}
           crystals={crystals}
           earnedBadges={earnedBadges}
           collectedStars={collectedStars}

@@ -1,6 +1,9 @@
+import { Concert } from './Concert';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import {
   Castle,
+  Moon,
+  Sun,
   Footprints,
   Telescope,
   Leaf,
@@ -39,6 +42,9 @@ import {
 import { names, translator } from './puzzles';
 import { recallSong, songName } from '../systems/WaterSong';
 import { SongPanel } from '../ui/SongPanel';
+import { worlds } from '../systems/Atlas';
+import { Lantern } from './Lantern';
+import { festivalName, storyFor } from './stories';
 import { Portrait } from '../ui/AtlasBook';
 import './valley.css';
 
@@ -85,11 +91,13 @@ export function Kimu() {
 }
 
 export function Sheet({
+  className = '',
   title,
   onClose,
   children,
   lang,
 }: {
+  className?: string;
   title: string;
   onClose: () => void;
   children: ReactNode;
@@ -103,7 +111,7 @@ export function Sheet({
   }, []);
   return (
     <dialog
-      className="v-sheet"
+      className={'v-sheet ' + className}
       aria-label={title}
       ref={ref}
       onCancel={(e) => {
@@ -135,6 +143,8 @@ export function ValleyMap({
   onPrefs: (prefs: Partial<UserPreferences>) => void;
 }) {
   const [recall, setRecall] = useState<{ n: number; variant: number } | null>(null);
+  const [guide, setGuide] = useState(false);
+  const [night, setNight] = useState<boolean | null>(null);
   const [book, setBook] = useState(false);
   const [day, setDay] = useState(studyDay);
   useEffect(() => {
@@ -151,6 +161,9 @@ export function ValleyMap({
   const labels = names(lang);
   const p = state.pedagogical;
   const journey = p.journey;
+  const lit = Object.keys(p.lanterns).length;
+  const festival = festivalName(lang);
+  const evening = night ?? lit > 0;
   const done = subjects.filter((id) => lights(journey, id) === levels).length;
   const daily = dailyPlan(journey, day);
   const journal = t('Mi cuaderno', 'Nire koadernoa', 'My journal');
@@ -158,13 +171,45 @@ export function ValleyMap({
   const streak = currentStreak(p, day);
   return (
     <>
-      <main className="valley">
+      <main className={'valley' + (evening ? ' evening' : '')}>
         <div className="v-land" aria-hidden="true" />
+        <div className="v-sky" aria-hidden="true">
+          {Array.from({ length: evening ? 48 : 16 }, (_, i) => (
+            <i
+              key={i}
+              style={{
+                top: (evening ? (37 * i) % 86 : 39 + ((37 * i) % 49)) + '%',
+                left: ((47 * i) % 99) + '%',
+                animationDelay: -0.7 * i + 's',
+                animationDuration: 4 + (i % 5) + 's',
+              }}
+            />
+          ))}
+        </div>
         <header>
           <h1>
             IkasiGune <span>World</span>
           </h1>
+          <button
+            className="v-festival"
+            aria-label={festival + ' · ' + lit + '/6'}
+            onClick={() => {
+              AudioManager.playKimuChirp();
+              setGuide(true);
+            }}
+          >
+            <Lantern lit />
+            <span>{festival}</span>
+            <b>{lit}/6</b>
+          </button>
           <div className="v-tools">
+            <button
+              aria-pressed={evening}
+              aria-label={t('Mapa nocturno', 'Gaueko mapa', 'Night map')}
+              onClick={() => setNight(!evening)}
+            >
+              {evening ? <Sun /> : <Moon />}
+            </button>
             <button
               className="v-book"
               aria-label={journal}
@@ -202,10 +247,12 @@ export function ValleyMap({
         {subjects.map((id) => {
           const { x, y, mx, my, Icon, color } = landmarks[id];
           const count = lights(journey, id);
+          const isLit = p.lanterns[id] !== undefined;
+          const story = storyFor(id, lang);
           return (
             <button
               key={id}
-              className={'v-pin' + (count === levels ? ' is-lit' : '')}
+              className={'v-pin' + (count === levels ? ' is-lit' : '') + (isLit ? ' has-lantern' : '')}
               style={
                 {
                   '--accent': color,
@@ -215,9 +262,14 @@ export function ValleyMap({
                   '--my': my + '%',
                 } as CSSProperties
               }
-              aria-label={labels[id] + ' · ' + count + '/3'}
+              aria-label={labels[id] + ' · ' + count + '/3 · ' + story.title}
               onClick={() => onPlay(id)}
             >
+              <span className="v-peek">
+                <Portrait i={worlds.indexOf(id)} />
+                {story.title}
+              </span>
+              {isLit && <Lantern lit />}
               <span className="v-medal">
                 <Icon />
               </span>
@@ -255,6 +307,64 @@ export function ValleyMap({
             <ChevronRight />
           </button>
         </footer>
+        {guide && (
+          <Sheet title={festival} lang={lang} onClose={() => setGuide(false)} className="v-stories">
+            <div className="v-head">
+              <Lantern lit />
+              {festival}
+            </div>
+            <section>
+              <div className="v-intro">
+                <Kimu />
+                <p>
+                  {lit === 6
+                    ? t(
+                        '¡Ya brillan los seis faroles! En la plaza 3D bailan sobre la fuente. Vuelve a un cuento para descubrir su otro final.',
+                        'Sei farolak piztu dira! 3D plazako iturri gainean dabiltza dantzan. Itzuli ipuin batera beste amaiera ezagutzeko.',
+                        'All six lanterns are dancing over the fountain in the 3D plaza! Revisit a story to discover its other ending.',
+                      )
+                    : t(
+                        'Esta noche hay fiesta, pero la plaza está a oscuras. Elige un cuento, reúne sus tres estrellas y decide cómo encender el farol.',
+                        'Gaur gauean jaia dago, baina plaza ilun dago. Aukeratu ipuin bat, bildu hiru izarrak eta erabaki nola piztu farola.',
+                        'Tonight is the festival, but the square is dark. Pick a story, collect three stars and choose how to light its lantern.',
+                      )}
+                </p>
+              </div>
+              {lit > 0 && <Concert lang={lang} lanterns={p.lanterns} />}
+              <div className="v-list">
+                {subjects.map((id) => {
+                  const story = storyFor(id, lang);
+                  const path = p.lanterns[id];
+                  const count = lights(journey, id);
+                  return (
+                    <button
+                      key={id}
+                      onClick={() => {
+                        setGuide(false);
+                        onPlay(id);
+                      }}
+                    >
+                      <Portrait i={worlds.indexOf(id)} />
+                      <span>
+                        {story.title}
+                        <small>
+                          {labels[id]} ·{' '}
+                          {path !== undefined
+                            ? story.choices[path]
+                            : count === levels
+                              ? t('Elegir ruta', 'Aukeratu bidea', 'Choose a path')
+                              : count + '/3'}
+                        </small>
+                      </span>
+                      <Lantern lit={path !== undefined} />
+                      <ChevronRight />
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          </Sheet>
+        )}
         {book && (
           <Sheet title={journal} lang={lang} onClose={() => setBook(false)}>
             <div className="v-head">
