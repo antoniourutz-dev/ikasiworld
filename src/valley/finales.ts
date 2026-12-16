@@ -1,4 +1,5 @@
-import type { AcademyId, PedagogicalProgress } from '../types/world';
+import { blank, exhibition } from './mosaic';
+import type { WorldId, PedagogicalProgress } from '../types/world';
 import { currentStreak, dateKey, levels, lights, subjects } from './learning';
 import type { Lanterns, Path } from './stories';
 
@@ -27,8 +28,10 @@ export const directions: Record<number, string> = {
   '1': 'eskuinera',
 };
 
-export function initialBoard(id: AcademyId): number[] {
+export function initialBoard(id: WorldId): number[] {
   switch (id) {
+    case 'arte':
+      return blank();
     case 'historia':
       return [1, 9, 6, 9];
     case 'zientzia':
@@ -76,8 +79,10 @@ export function weight(path: Path, board: number[]) {
   return { left, right };
 }
 
-export function solvedFinale(id: AcademyId, path: Path, board: number[]) {
-  if (!board.every(Number.isSafeInteger)) return false;
+export function solvedFinale(id: WorldId, path: Path, board: number[]) {
+  if ((path !== 0 && path !== 1) || !board.every(Number.isSafeInteger)) return false;
+  if (id === 'arte') return exhibition(board, path);
+  if (id === 'zientzia' && !board.every((v) => v === 0 || v === 1)) return false;
   const unique = new Set(board).size === board.length;
   switch (id) {
     case 'historia':
@@ -120,18 +125,13 @@ export function restoreLanterns(raw: Lanterns | undefined, cleared: string[]): L
 }
 
 export const bonus = { xp: 30, coins: 10 };
-export function lightLantern(
-  p: PedagogicalProgress,
-  id: AcademyId,
-  path: Path,
-  board: number[],
-  day: number,
-) {
+export function lightLantern(p: PedagogicalProgress, id: WorldId, path: Path, board: number[], day: number) {
   if ((path !== 0 && path !== 1) || lights(p.journey, id) !== levels || !solvedFinale(id, path, board))
     return p;
   const first = p.lanterns[id] === undefined;
   return {
     ...p,
+    gallery: id === 'arte' ? { ...p.gallery, [path]: [...board] } : p.gallery,
     lanterns: { ...p.lanterns, [id]: path },
     totalPoints: p.totalPoints + (first ? bonus.xp : 0),
     coins: p.coins + (first ? bonus.coins : 0),

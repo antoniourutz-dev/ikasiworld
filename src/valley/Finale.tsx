@@ -17,7 +17,7 @@ import {
   Undo2,
   Wheat,
 } from 'lucide-react';
-import type { AcademyId, AppLanguage } from '../types/world';
+import type { WorldId, AppLanguage } from '../types/world';
 import { AudioManager } from '../systems/AudioManager';
 import {
   beam,
@@ -32,19 +32,22 @@ import {
   voyages,
   weight,
 } from './finales';
+import { Mosaic } from './GlassEditor';
+import { mismatch, size } from './mosaic';
 import { translator } from './puzzles';
 import type { Path } from './stories';
 
 interface Props {
   lang: AppLanguage;
-  id: AcademyId;
+  id: WorldId;
   path: Path;
+  previous?: number[];
   onWin: (board: number[]) => void;
 }
 
-export function Finale({ lang, id, path, onWin }: Props) {
+export function Finale({ lang, id, path, previous, onWin }: Props) {
   const t = translator(lang);
-  const [board, setBoard] = useState(() => initialBoard(id));
+  const [board, setBoard] = useState(() => previous ?? initialBoard(id));
   const [hint, setHint] = useState(false);
   const [error, setError] = useState(false);
   const [attempts, setAttempts] = useState(0);
@@ -89,6 +92,45 @@ export function Finale({ lang, id, path, onWin }: Props) {
   let task: string, tip: string, solution: string, content: React.ReactNode;
   let correction = t('Prueba otra vez.', 'Saiatu berriro.', 'Try again.');
   switch (id) {
+    case 'arte': {
+      task = path
+        ? t(
+            'Crea un reflejo de arriba abajo. Usa 8 piezas o más y al menos dos colores.',
+            'Sortu isla goitik behera. Erabili gutxienez 8 pieza eta bi kolore.',
+            'Reflect top to bottom. Use at least 8 tiles and two colours.',
+          )
+        : t(
+            'Crea dos alas en espejo. Usa 8 piezas o más y al menos dos colores.',
+            'Sortu bi hego simetriko. Erabili gutxienez 8 pieza eta bi kolore.',
+            'Make mirror wings. Use at least 8 tiles and two colours.',
+          );
+      tip = t(
+        'Cada pieza debe tener una pareja del mismo color a igual distancia del eje.',
+        'Pieza bakoitzak kolore bereko bikotea behar du ardatzetik distantzia berera.',
+        'Each tile needs a matching colour at the same distance across the axis.',
+      );
+      const errorAt = mismatch(board, path);
+      correction =
+        errorAt < 0
+          ? t(
+              'Comprueba la cantidad de piezas y colores.',
+              'Begiratu pieza eta kolore kopurua.',
+              'Check the number of tiles and colours.',
+            )
+          : t(
+              'Revisa la pareja de la casilla',
+              'Begiratu gelaxka honen bikotea',
+              'Check the partner of cell',
+            ) +
+            ' (' +
+            (Math.floor(errorAt / size) + 1) +
+            ', ' +
+            ((errorAt % size) + 1) +
+            ').';
+      solution = path ? '1 ↔ 6 · 2 ↔ 5 · 3 ↔ 4 ↕' : '1 ↔ 6 · 2 ↔ 5 · 3 ↔ 4 ↔';
+      content = <Mosaic lang={lang} axis={path} cells={board} change={change} />;
+      break;
+    }
     case 'historia': {
       const years = 1969 - voyages[path];
       task = t(
@@ -456,7 +498,7 @@ export function Finale({ lang, id, path, onWin }: Props) {
           <RotateCcw />
         </button>
         <button className="primary" disabled={busy} onClick={check}>
-          {t('Comprobar', 'Egiaztatu', 'Check')}
+          {id === 'arte' ? t('Exponer', 'Erakutsi', 'Exhibit') : t('Comprobar', 'Egiaztatu', 'Check')}
           <Check />
         </button>
       </div>

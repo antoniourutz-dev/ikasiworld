@@ -122,7 +122,7 @@ test('load version 4 without losing prior stars, validate corrupt song data', ()
   });
   try {
     const saved = ProgressManager.loadSync();
-    assert.equal(saved.version, 5);
+    assert.equal(saved.version, 6);
     assert.equal(saved.pedagogical.totalPoints, 175);
     assert.deepEqual(saved.pedagogical.journey.cleared, ['ku-0']);
     assert.deepEqual(saved.pedagogical.waterSong, restoreSong());

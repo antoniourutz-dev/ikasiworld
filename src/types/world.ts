@@ -8,6 +8,7 @@ export type SceneId =
   | 'zientzia'
   | 'natura'
   | 'historia'
+  | 'arte'
   | 'arcade'
   | 'etxea';
 
@@ -19,12 +20,16 @@ export type DistrictId =
   | 'zientzia_gunea'
   | 'natura'
   | 'historia'
+  | 'arte'
   | 'arcade'
   | 'ikasigune_arena'
   | 'nire_etxea'
   | 'jolas_parkea';
 
 export type AcademyId = 'ku' | 'doinu' | 'bira' | 'zientzia' | 'natura' | 'historia';
+
+// The six original academies also have arcade cabinets and Atlas expeditions.
+export type WorldId = AcademyId | 'arte';
 
 export type MiniGameId = AcademyId | 'zientzia_astronomy' | 'zientzia_energy_grid';
 
@@ -175,7 +180,7 @@ export interface NarrativeProgress {
   discoveredPlaces: DistrictId[];
   collectedStars: string[];
   exploredExplainers: AcademyId[];
-  visitedWorlds: AcademyId[];
+  visitedWorlds: WorldId[];
   completedMiniGames: AcademyId[];
   metPioneers: string[];
   completedLabs: AcademyId[];
@@ -196,6 +201,7 @@ export interface NarrativeProgress {
 }
 
 export interface PedagogicalProgress {
+  gallery: import('../valley/mosaic').Gallery;
   lanterns: import('../valley/stories').Lanterns;
   atlas: import('../systems/Atlas').Atlas;
   waterSong: import('../systems/WaterSong').SongProgress;

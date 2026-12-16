@@ -1,6 +1,6 @@
 import { festivalName, storyFor } from '../valley/stories';
 import { subjects } from '../valley/learning';
-import { AcademyId, AppLanguage, InteractableTarget, SceneId } from '../types/world';
+import { WorldId, AcademyId, AppLanguage, InteractableTarget, SceneId } from '../types/world';
 import { TREASURE_CHESTS } from './CollisionSystem';
 import { WORLD_NPCS } from './NPCSystem';
 import { SCHOOL_REGISTRY } from './SchoolRegistry';
@@ -126,13 +126,32 @@ const STATIC_INTERACTABLES: InteractableTarget[] = [
     id: 'lantern_' + id,
     scene: id,
     type: 'lantern',
-    label: storyFor(id,'es').title,
+    label: storyFor(id, 'es').title,
     sublabel: festivalName('es'),
     position: lanternPosition,
     radius: 3.55,
     payload: id,
   })),
-  // Exterior 5 Dimensional Portals + Personal Home
+  {
+    id: 'door_arte',
+    scene: 'exterior',
+    type: 'door_enter',
+    label: 'Galería del Puente',
+    sublabel: 'Arte · Taller de Margo',
+    position: SCHOOL_REGISTRY.arte.doorPosition!,
+    radius: 3.6,
+    payload: 'arte',
+  },
+  {
+    id: 'exit_arte',
+    scene: 'arte',
+    type: 'door_exit',
+    label: 'Volver al valle',
+    position: [0, 0, 15.8],
+    radius: 3.4,
+    payload: 'arte',
+  },
+  // Exterior portals and personal home
   {
     id: 'door_ku',
     scene: 'exterior',
@@ -717,6 +736,8 @@ const LOCALIZED_TARGETS: Record<
     eu: { label: 'Zeharkatu Historia Ataria', sublabel: 'Bidaiatu Denboraren Ziudadelara (Historia)' },
     en: { label: 'Enter History Portal', sublabel: 'Travel to the Citadel of Time (History)' },
   },
+  door_arte:{eu:{label:'Zubiko galeria',sublabel:'Artea · Margoren tailerra'},en:{label:'Bridge gallery',sublabel:'Art · Margo’s studio'}},
+  exit_arte:{eu:{label:'Itzuli haranera'},en:{label:'Return to the valley'}},
   door_etxea: {
     eu: { label: 'Sartu Nire Etxean', sublabel: 'Zure etxe pertsonala eta garaikurrak' },
     en: { label: 'Enter Nire Etxea', sublabel: 'Your personal home & trophy display' },
@@ -905,7 +926,11 @@ export function localizeInteractable(
 ): InteractableTarget | null {
   if (!target || lang === 'es') return target;
   if (target.type === 'lantern') {
-    return {...target,label:storyFor(target.payload as AcademyId,lang).title,sublabel:festivalName(lang)};
+    return {
+      ...target,
+      label: storyFor(target.payload as WorldId, lang).title,
+      sublabel: festivalName(lang),
+    };
   }
   if (target.type === 'npc') {
     const npcName = target.label.replace(/^Hablar con\s+/, '');

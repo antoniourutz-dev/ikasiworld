@@ -354,6 +354,19 @@ const INTERIOR_COLLIDERS: Record<Exclude<SceneId, 'exterior'>, BoxCollider[]> = 
   ],
   natura: THEMED_WORLD_BOXES,
   historia: THEMED_WORLD_BOXES,
+  arte: [
+    { id: 'art_centre', minX: -4.3, maxX: 4.3, minZ: -8.5, maxZ: -7.7, minY: 0, maxY: 9, blocksCamera: true },
+    ...[-10, 10].map((x) => ({
+      id: 'art_frame_' + x,
+      minX: x - 3.1,
+      maxX: x + 3.1,
+      minZ: -4.2,
+      maxZ: -3.4,
+      minY: 0,
+      maxY: 7,
+      blocksCamera: true,
+    })),
+  ],
   arcade: [
     // 6 giant playable 3D Arcade Cabinets arranged symmetrically in a bright semicircle
     { id: 'cab_ku', minX: -12.7, maxX: -10.1, minY: 0, maxY: 3.6, minZ: -3.3, maxZ: -0.7 },

@@ -1,14 +1,15 @@
+import { Prints } from './GlassEditor';
 import { Concert } from './Concert';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowRight, Box, ChevronRight, Coins, Gem, LockKeyhole, RotateCcw, Star } from 'lucide-react';
-import type { AcademyId, AppLanguage, PedagogicalProgress } from '../types/world';
+import type { WorldId, AppLanguage, PedagogicalProgress } from '../types/world';
 import { friends, worlds } from '../systems/Atlas';
 import { AudioManager } from '../systems/AudioManager';
 import { Portrait } from '../ui/AtlasBook';
-import { PuzzleBoard } from '../ui/DailyBlitzModal';
+import { Workshop } from '../workshop/Workshop';
 import { Sheet, landmarks } from './Map';
-import { solve, stopId, studyDay, trail } from './learning';
-import { names, puzzleFor, translator } from './puzzles';
+import { subjects, solve, stopId, studyDay, trail } from './learning';
+import { names, translator } from './puzzles';
 import { festivalName, storyFor, type Path } from './stories';
 import { lightLantern } from './finales';
 import { Finale } from './Finale';
@@ -17,15 +18,17 @@ import './adventure.css';
 
 interface Props {
   lang: AppLanguage;
-  id: AcademyId;
+  id: WorldId;
   progress: PedagogicalProgress;
   onClose: () => void;
   onUpdate: (next: PedagogicalProgress) => void;
   onVisit?: () => void;
+  reviewLevel?: number;
 }
 
 type Stage = number | 'fork' | 'ending' | 'game';
-const framing: Record<AcademyId, string> = {
+const framing: Record<WorldId, string> = {
+  arte: '51% 42%',
   historia: '10% 12%',
   zientzia: '51% 0%',
   natura: '94% 19%',
@@ -34,20 +37,26 @@ const framing: Record<AcademyId, string> = {
   doinu: '98% 62%',
 };
 
-export function Adventure({ lang, id, progress: p, onClose, onUpdate, onVisit }: Props) {
+export function Adventure({ lang, id, progress: p, onClose, onUpdate, onVisit, reviewLevel }: Props) {
   const t = translator(lang);
   const title = names(lang)[id];
   const story = storyFor(id, lang);
-  const friend = worlds.indexOf(id);
+  const friend = id === 'arte' ? 'arte' : worlds.indexOf(id);
   const { color, Icon } = landmarks[id];
   const cleared = trail(id).map((stop) => p.journey.cleared.includes(stopId(stop)));
   const next = cleared.indexOf(false);
   const saved = p.lanterns[id];
   const [stage, setStage] = useState<Stage>(() =>
-    next >= 0 ? next : saved === undefined ? 'fork' : 'ending',
+    reviewLevel !== undefined && cleared[reviewLevel]
+      ? reviewLevel
+      : next >= 0
+        ? next
+        : saved === undefined
+          ? 'fork'
+          : 'ending',
   );
   const [path, setPath] = useState<Path>(saved ?? 0);
-  const [replay, setReplay] = useState(0);
+  const [replay, setReplay] = useState(reviewLevel !== undefined ? studyDay() : 0);
   const [earned, setEarned] = useState({ xp: 0, coins: 0, badge: false });
   const focus = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -81,8 +90,7 @@ export function Adventure({ lang, id, progress: p, onClose, onUpdate, onVisit }:
       : stage === 'game'
         ? story.choices[path]
         : finalName;
-  // Keep the caterpillar and its food web in Iratxo’s story, even on a replay.
-  const seed = id === 'natura' ? replay * 2 : id === 'bira' && stop ? stop.level + replay : replay;
+  const seed = replay + (stop?.level ?? 0);
   return (
     <Sheet title={story.title} lang={lang} onClose={onClose} className="adv">
       <div
@@ -100,7 +108,7 @@ export function Adventure({ lang, id, progress: p, onClose, onUpdate, onVisit }:
           <div className="adv-line">
             <div className="adv-name">
               <Portrait i={friend} />
-              <b>{friends[friend].name}</b>
+              <b>{friend === 'arte' ? 'Margo' : friends[friend].name}</b>
             </div>
             <p key={line}>{line}</p>
           </div>
@@ -154,24 +162,32 @@ export function Adventure({ lang, id, progress: p, onClose, onUpdate, onVisit }:
             </div>
           )}
           {stop && (
-            <PuzzleBoard
+            <Workshop
               key={stop.level + '-' + replay}
               lang={lang}
-              subject={id}
-              puzzle={puzzleFor({ ...stop, seed }, lang)}
-              seed={seed + stop.level}
+              stop={{ ...stop, seed }}
               last={stop.level === 2}
-              nextLabel={stop.level === 2 ? t('Elegir ruta', 'Aukeratu bidea', 'Choose a path') : undefined}
-              onNext={() => changeStage(stop.level < 2 ? stop.level + 1 : next >= 0 ? next : 'fork')}
+              nextLabel={
+                reviewLevel !== undefined
+                  ? t('Volver al mapa', 'Itzuli mapara', 'Return to map')
+                  : stop.level === 2
+                    ? t('Elegir ruta', 'Aukeratu bidea', 'Choose a path')
+                    : undefined
+              }
+              onNext={() =>
+                reviewLevel !== undefined
+                  ? onClose()
+                  : changeStage(stop.level < 2 ? stop.level + 1 : next >= 0 ? next : 'fork')
+              }
               onHelp={() => {
-                if (cleared[stop.level] || p.journey.assisted.includes(stopId(stop))) return;
+                if (p.journey.assisted.includes(stopId(stop))) return;
                 onUpdate({
                   ...p,
                   journey: { ...p.journey, assisted: [...p.journey.assisted, stopId(stop)] },
                 });
               }}
               onSolved={(independent) => {
-                if (!cleared[stop.level]) record(solve(p, { stop, day: studyDay(), independent }));
+                record(solve(p, { stop, day: studyDay(), independent }));
               }}
             />
           )}
@@ -213,6 +229,7 @@ export function Adventure({ lang, id, progress: p, onClose, onUpdate, onVisit }:
               lang={lang}
               id={id}
               path={path}
+              previous={id === 'arte' ? p.gallery[path] : undefined}
               onWin={(board) => {
                 const updated = lightLantern(p, id, path, board, studyDay());
                 if (updated === p) return;
@@ -226,22 +243,23 @@ export function Adventure({ lang, id, progress: p, onClose, onUpdate, onVisit }:
             <section className="adv-ending">
               <Lantern lit />
               <h2>
-                {restored === 6
+                {restored === subjects.length
                   ? festivalName(lang)
                   : t('¡Farol encendido!', 'Farola piztu da!', 'Lantern lit!')}
               </h2>
-              {restored < 6 && (
+              {restored < subjects.length && (
                 <b>
-                  {festivalName(lang)} · {restored}/6
+                  {festivalName(lang)} · {restored}/{subjects.length}
                 </b>
               )}
+              {id === 'arte' && <Prints gallery={p.gallery} lang={lang} />}
               <Concert lang={lang} lanterns={p.lanterns} />
               <p>
-                {restored === 6
+                {restored === subjects.length
                   ? t(
-                      'Seis luces se reflejan en el río. Bajo el puente, Kimu cuenta siete. La última es la de tu ventana.',
-                      'Sei argi islatzen dira ibaian. Zubi azpian Kimuk zazpi zenbatu ditu. Azkena zure leihokoa da.',
-                      'Six lights shine in the river. Beneath the bridge Kimu counts seven. The last one is your window.',
+                      'Siete luces se reflejan en el río. Bajo el puente, Kimu cuenta ocho. La última es la de tu ventana.',
+                      'Zazpi argi islatzen dira ibaian. Zubi azpian Kimuk zortzi zenbatu ditu. Azkena zure leihokoa da.',
+                      'Seven lights shine in the river. Beneath the bridge Kimu counts eight. The last one is your window.',
                     )
                   : t(
                       'Tu farol brilla en el valle y en este mundo 3D. Busca los demás en el mapa.',
@@ -252,6 +270,15 @@ export function Adventure({ lang, id, progress: p, onClose, onUpdate, onVisit }:
               <button className="primary" onClick={onClose}>
                 {t('Volver', 'Itzuli', 'Return')}
                 <ArrowRight />
+              </button>
+              <button
+                onClick={() => {
+                  setReplay((n) => n + 1);
+                  changeStage(0);
+                }}
+              >
+                <Star size={17} />
+                {t('Volver al taller', 'Itzuli tailerrera', 'Replay workshop')}
               </button>
               <button onClick={() => changeStage('fork')}>
                 <RotateCcw size={17} />

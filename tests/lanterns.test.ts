@@ -1,7 +1,8 @@
 /// <reference types="node" />
+import { exampleWindow } from '../src/valley/mosaic';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import type { AcademyId } from '../src/types/world';
+import type { WorldId } from '../src/types/world';
 import { createInitialGameState, ProgressManager } from '../src/systems/ProgressManager';
 import { InteractionSystem, localizeInteractable } from '../src/systems/InteractionSystem';
 import { solve, subjects, trail } from '../src/valley/learning';
@@ -16,7 +17,8 @@ import {
 } from '../src/valley/finales';
 import { festivalName, storyFor } from '../src/valley/stories';
 
-const answers: Record<AcademyId, [number[], number[]]> = {
+const answers: Record<WorldId, [number[], number[]]> = {
+  arte: [exampleWindow(0), exampleWindow(1)],
   historia: [
     [1, 5, 2, 2],
     [1, 9, 0, 3],
@@ -44,10 +46,10 @@ const answers: Record<AcademyId, [number[], number[]]> = {
 };
 const day = 20800;
 const fresh = () => createInitialGameState().pedagogical;
-const threeStars = (id: AcademyId) =>
+const threeStars = (id: WorldId) =>
   trail(id).reduce((p, stop) => solve(p, { stop, day, independent: true }), fresh());
 
-test('each of the twelve paths starts unsolved and has a distinct, reachable solution', () => {
+test('each of the fourteen paths starts unsolved and has a distinct, reachable solution', () => {
   for (const id of subjects) {
     for (const path of [0, 1] as const) {
       const board = answers[id][path];

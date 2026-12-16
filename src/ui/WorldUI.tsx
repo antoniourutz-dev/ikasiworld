@@ -38,6 +38,7 @@ import {
 } from 'lucide-react';
 import {
   AcademyId,
+  WorldId,
   AppLanguage,
   AvatarCustomization,
   CelebrationEvent,
@@ -86,8 +87,9 @@ export interface HudSnapshot {
 }
 
 interface WorldUIProps {
-  onAtlas:()=>void; onVisitSong:()=>void;
-  onToggleSong:()=>void;
+  onAtlas: () => void;
+  onVisitSong: () => void;
+  onToggleSong: () => void;
   gameState: SavedGameState;
   language: AppLanguage;
   onChangeLanguage: (lang: AppLanguage) => void;
@@ -117,9 +119,9 @@ interface WorldUIProps {
   onOpenStorybook: () => void;
   onCloseStorybook: () => void;
   onCompleteStory: (storyId: string) => void;
-  challenge: AcademyId | 'daily' | 'stations' | null;
-  onSelectStation: (target: InteractableTarget)=>void;
-  onAdventure: (id: AcademyId | 'stations')=>void;
+  challenge: WorldId | 'daily' | 'stations' | null;
+  onSelectStation: (target: InteractableTarget) => void;
+  onAdventure: (id: WorldId | 'stations') => void;
   onOpenDailyBlitz: () => void;
   onCloseChallenge: () => void;
   onUpdateChallenge: (pedagogical: SavedGameState['pedagogical']) => void;
@@ -276,6 +278,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
       ? gameState.narrative.scene
       : 'natura';
 
+  const world = gameState.narrative.scene === 'arte' ? 'arte' : contextualAcademy;
   const cycleSkyPreset = () => {
     const idx = SKY_CYCLE.indexOf(gameState.preferences.skyPreset);
     const next = SKY_CYCLE[(idx + 1) % SKY_CYCLE.length];
@@ -332,16 +335,16 @@ export const WorldUI: React.FC<WorldUIProps> = ({
             </div>
           </div>
 
-          {gameState.narrative.scene===contextualAcademy && !anyModalOpen && !isTransitioning && (
+          {gameState.narrative.scene===world && !anyModalOpen && !isTransitioning && (
             <>
-            <button className="adv-city" onClick={()=>onAdventure(contextualAcademy)}>
-              <Lantern lit={gameState.pedagogical.lanterns[contextualAcademy] !== undefined}/>
-              {storyFor(contextualAcademy,language).title}
-              <span>{lights(gameState.pedagogical.journey,contextualAcademy)}/3</span>
+            <button className="adv-city" onClick={()=>onAdventure(world)}>
+              <Lantern lit={gameState.pedagogical.lanterns[world] !== undefined}/>
+              {storyFor(world,language).title}
+              <span>{lights(gameState.pedagogical.journey,world)}/3</span>
             </button>
-            <button className="adv-stations-open" onClick={()=>onAdventure('stations')}>
+            {world!=='arte' && <button className="adv-stations-open" onClick={()=>onAdventure('stations')}>
               <Gamepad2 size={18}/>{translator(language)('Actividades','Jarduerak','Activities')}
-            </button>
+            </button>}
             </>
           )}
           {!guide&&(<button
@@ -578,7 +581,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
 
               <button
                 type="button"
-                onClick={() => onOpenExplainer(contextualAcademy)}
+                onClick={() => world==='arte'?onAdventure(world):onOpenExplainer(contextualAcademy)}
                 title={ui.explainerSubtitle}
                 className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-sky-200 hover:bg-white/10 whitespace-nowrap shrink-0 transition-colors"
               >

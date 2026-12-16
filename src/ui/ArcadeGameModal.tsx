@@ -1,6 +1,8 @@
+import { Apply } from '../workshop/Apply';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Coins, Gamepad2, Heart, RotateCcw, Sparkles, Trophy, X, Zap } from 'lucide-react';
 import { AcademyId, AppLanguage } from '../types/world';
+import { translator } from '../valley/puzzles';
 import { AudioManager } from '../systems/AudioManager';
 
 interface ArcadeGameModalProps {
@@ -82,9 +84,9 @@ const ARCADE_META: Record<
       en: 'Atom & Cosmos Catcher',
     },
     subtitle: {
-      es: 'Mueve el dron para atrapar los elementos de la misión científica y esquiva los rojos.',
-      eu: 'Mugitu drona misio zientifikoko elementuak harrapatzeko eta gorriak saihesteko.',
-      en: 'Steer the lab drone to catch valid science orbs and dodge red decoys.',
+      es: 'Mueve el dron para atrapar los elementos de la misión científica y descarta los que no corresponden.',
+      eu: 'Mugitu drona misio zientifikoko elementuak harrapatzeko eta okerrekoak saihesteko.',
+      en: 'Steer the lab drone to catch valid science orbs and avoid items that don’t belong.',
     },
     controls: {
       es: 'Teclas A/D, Flechas o mueve el ratón dentro de la pantalla',
@@ -196,6 +198,7 @@ const MathMeteorGame: React.FC<{
   language: AppLanguage;
   onFinish: (score: number) => void;
 }> = ({ language, onFinish }) => {
+  const [correction, setCorrection] = useState('');
   const [wave, setWave] = useState<MathWave>(() => createMathWave(1, 1));
   const [score, setScore] = useState(0);
   const [combo, setCombo] = useState(0);
@@ -206,7 +209,7 @@ const MathMeteorGame: React.FC<{
   const scoreRef = useRef(0);
   const livesRef = useRef(3);
   const finishedRef = useRef(false);
-  const waveIdRef = useRef(1);
+  const currentWave = useRef(wave);
 
   const triggerFinish = useCallback(() => {
     if (finishedRef.current) return;
@@ -214,48 +217,47 @@ const MathMeteorGame: React.FC<{
     onFinish(scoreRef.current);
   }, [onFinish]);
 
+  const advanceWave = useCallback(() => {
+    const next = createMathWave(currentWave.current.id + 1, Math.floor(scoreRef.current / 120) + 1);
+    currentWave.current = next;
+    setWave(next);
+  }, []);
+
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          triggerFinish();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
+    const timer = window.setInterval(() => setTimeLeft((t) => Math.max(0, t - 1)), 1000);
     return () => window.clearInterval(timer);
-  }, [triggerFinish]);
+  }, []);
+
+  useEffect(() => {
+    if (!timeLeft) triggerFinish();
+  }, [timeLeft, triggerFinish]);
 
   useEffect(() => {
     let last = performance.now();
     let raf = 0;
     const step = (now: number) => {
+      if (finishedRef.current) return;
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
-      if (!finishedRef.current) {
-        setWave((prev) => {
-          const nextY = prev.yPct + prev.speed * dt;
-          if (nextY >= 86) {
-            AudioManager.playPianoNote(160, 0.25, 0.8, 'txalaparta');
-            livesRef.current -= 1;
-            setLives(livesRef.current);
-            setCombo(0);
-            if (livesRef.current <= 0) {
-              triggerFinish();
-              return prev;
-            }
-            waveIdRef.current += 1;
-            return createMathWave(waveIdRef.current, Math.floor(scoreRef.current / 120) + 1);
-          }
-          return { ...prev, yPct: nextY };
-        });
+      const prev = currentWave.current;
+      const nextY = prev.yPct + prev.speed * dt;
+      if (nextY >= 86) {
+        setCorrection(prev.expr + ' = ' + prev.answer);
+        AudioManager.playPianoNote(160, 0.25, 0.8, 'txalaparta');
+        livesRef.current -= 1;
+        setLives(livesRef.current);
+        setCombo(0);
+        if (livesRef.current <= 0) return triggerFinish();
+        advanceWave();
+      } else {
+        currentWave.current = { ...prev, yPct: nextY };
+        setWave(currentWave.current);
       }
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [triggerFinish]);
+  }, [advanceWave, triggerFinish]);
 
   const handleAnswer = useCallback(
     (choice: number) => {
@@ -268,25 +270,25 @@ const MathMeteorGame: React.FC<{
         setCombo(nextCombo);
         setLaserFlash('#38bdf8');
         AudioManager.playPianoNote(523.25 + Math.min(300, nextCombo * 30), 0.18, 0.85, 'crystal');
-        waveIdRef.current += 1;
-        setWave(createMathWave(waveIdRef.current, Math.floor(scoreRef.current / 120) + 1));
+        advanceWave();
       } else {
+        setCorrection(wave.expr + ' = ' + wave.answer);
         setCombo(0);
         setLaserFlash('#ef4444');
         AudioManager.playPianoNote(185, 0.22, 0.75, 'txalaparta');
         livesRef.current -= 1;
         setLives(livesRef.current);
-        if (livesRef.current <= 0) {
-          triggerFinish();
-        }
+        if (livesRef.current <= 0) triggerFinish();
+        else advanceWave();
       }
       window.setTimeout(() => setLaserFlash(null), 180);
     },
-    [combo, triggerFinish, wave.answer]
+    [advanceWave, combo, triggerFinish, wave.answer, wave.expr]
   );
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.repeat) return;
       const idx = ['1', '2', '3', '4'].indexOf(e.key);
       if (idx >= 0 && wave.options[idx] !== undefined) {
         e.preventDefault();
@@ -349,6 +351,11 @@ const MathMeteorGame: React.FC<{
         </div>
       </div>
 
+      {correction && (
+        <div role="status" className="text-sm text-sky-200">
+          {translator(language)('Para repasar', 'Berrikusteko', 'Review')} · {correction}
+        </div>
+      )}
       <div className="grid grid-cols-4 gap-2.5">
         {wave.options.map((opt, idx) => (
           <button
@@ -436,11 +443,11 @@ const RhythmStarGame: React.FC<{
             return true;
           });
         if (spawnAccumRef.current >= 0.72) {
-          spawnAccumRef.current = 0;
+          spawnAccumRef.current -= 0.72;
           nextIdRef.current += 1;
           nextList.push({
             id: nextIdRef.current,
-            lane: Math.floor(Math.random() * 4),
+            lane: [0, 1, 2, 1, 0, 1, 3, 2][(nextIdRef.current - 2) % 8],
             yPct: 0,
           });
         }
@@ -500,7 +507,15 @@ const RhythmStarGame: React.FC<{
         );
       } else {
         setCombo(0);
-        setFeedback(language === 'eu' ? 'Huts...' : language === 'en' ? 'Miss' : 'Casi...');
+        const near = notesRef.current.filter((n) => n.lane === laneIdx).sort((a, b) => b.yPct - a.yPct)[0];
+        const t = translator(language);
+        setFeedback(
+          !near
+            ? t('Espera la nota', 'Itxaron notari', 'Wait for the note')
+            : near.yPct < 82
+              ? t('Un poco antes de tiempo', 'Goizegi', 'Too early')
+              : t('Un poco tarde', 'Beranduegi', 'Too late')
+        );
       }
     },
     [language]
@@ -508,6 +523,7 @@ const RhythmStarGame: React.FC<{
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.repeat) return;
       const k = e.key.toLowerCase();
       const idx = RHYTHM_LANES.findIndex((l) => l.key === k || l.alt === k);
       if (idx >= 0) {
@@ -620,6 +636,7 @@ const EuskaraWordDashGame: React.FC<{
     return { target, options, dropPct: 12 };
   }, []);
 
+  const [translation, setTranslation] = useState('');
   const [round, setRound] = useState(() => pickRound());
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
@@ -671,6 +688,11 @@ const EuskaraWordDashGame: React.FC<{
   const selectWord = useCallback(
     (word: BasqueWordItem) => {
       if (finishedRef.current) return;
+      setTranslation(
+        round.target.eu +
+          ' · ' +
+          (language === 'eu' ? round.target.euClue : language === 'en' ? round.target.en : round.target.es)
+      );
       if (word.eu === round.target.eu) {
         const nextStreak = streak + 1;
         scoreRef.current += 50 + Math.min(40, nextStreak * 10);
@@ -683,11 +705,12 @@ const EuskaraWordDashGame: React.FC<{
       }
       setRound(pickRound());
     },
-    [pickRound, round.target.eu, streak]
+    [pickRound, round.target, streak, language]
   );
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.repeat) return;
       const idx = ['1', '2', '3', '4'].indexOf(e.key);
       if (idx >= 0 && round.options[idx]) {
         e.preventDefault();
@@ -717,19 +740,26 @@ const EuskaraWordDashGame: React.FC<{
 
       <div className="rounded-xl bg-[#0c2920] border border-emerald-400/35 px-4 py-3 text-center">
         <div className="text-[11px] uppercase tracking-wider text-emerald-300/80">
-          {language === 'eu' ? 'Aurkitu euskarazko hitza' : language === 'en' ? 'Catch the Basque word for' : 'Atrapa la palabra en euskera para'}
+          {language === 'eu'
+            ? 'Aurkitu euskarazko hitza'
+            : language === 'en'
+              ? 'Catch the Basque word for'
+              : 'Atrapa la palabra en euskera para'}
         </div>
         <div className="text-xl font-bold text-white mt-0.5">{clueText}</div>
+        <div role="status" className="text-sm text-emerald-100 min-h-5">
+          {translation}
+        </div>
       </div>
 
       <div className="relative h-56 rounded-xl overflow-hidden border border-emerald-400/25 bg-[#081b15]">
-        <div className="grid grid-cols-4 h-full px-3">
+        <div className="grid grid-cols-4 h-full px-1">
           {round.options.map((opt, idx) => (
             <div key={opt.eu} className="relative flex justify-center">
               <button
                 type="button"
                 onClick={() => selectWord(opt)}
-                className="absolute -translate-y-1/2 px-3 py-2.5 rounded-2xl bg-[#134e3a] hover:bg-[#1a694e] border-2 border-emerald-300/70 text-white font-bold text-sm shadow-lg transition-transform active:scale-95"
+                className="absolute -translate-y-1/2 px-1 py-2.5 max-w-full break-all rounded-2xl bg-[#134e3a] hover:bg-[#1a694e] border-2 border-emerald-300/70 text-white font-bold text-sm shadow-lg transition-transform active:scale-95"
                 style={{ top: `${Math.min(82, round.dropPct + (idx % 2) * 8)}%` }}
               >
                 <span className="block text-[10px] text-emerald-200 font-normal">[{idx + 1}]</span>
@@ -800,6 +830,7 @@ const AtomCatcherGame: React.FC<{
     () => SCIENCE_MISSIONS[Math.floor(Math.random() * SCIENCE_MISSIONS.length)],
     []
   );
+  const [classification, setClassification] = useState('');
   const [droneX, setDroneX] = useState(50);
   const [orbs, setOrbs] = useState<ScienceOrb[]>([]);
   const [score, setScore] = useState(0);
@@ -865,6 +896,7 @@ const AtomCatcherGame: React.FC<{
         for (const o of orbsRef.current) {
           const ny = o.yPct + o.speed * dt;
           if (ny >= 78 && ny <= 92 && Math.abs(o.xPct - droneXRef.current) < 13) {
+            setClassification((o.isValid ? '✓ ' : '✗ ') + o.label + ' · ' + (o.isValid ? '+45' : '−25'));
             if (o.isValid) {
               scoreRef.current += 45;
               setScore(scoreRef.current);
@@ -913,7 +945,7 @@ const AtomCatcherGame: React.FC<{
       </div>
 
       <div
-        className="relative h-64 rounded-xl overflow-hidden border border-cyan-400/35 bg-[#071829] cursor-ew-resize select-none"
+        className="relative h-64 rounded-xl overflow-hidden border border-cyan-400/35 bg-[#071829] cursor-ew-resize touch-none select-none"
         onPointerMove={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
           const pct = Math.max(10, Math.min(90, ((e.clientX - rect.left) / rect.width) * 100));
@@ -923,17 +955,19 @@ const AtomCatcherGame: React.FC<{
         {orbs.map((o) => (
           <div
             key={o.id}
-            className={`absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-1 rounded-full text-xs font-bold border shadow-md whitespace-nowrap ${
-              o.isValid
-                ? 'bg-cyan-500/25 border-cyan-300 text-cyan-100'
-                : 'bg-rose-500/25 border-rose-400 text-rose-200'
-            }`}
+            className={`absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-1 rounded-full text-xs font-bold border shadow-md whitespace-nowrap bg-cyan-500/25 border-cyan-300 text-cyan-100`}
             style={{ left: `${o.xPct}%`, top: `${o.yPct}%` }}
           >
             {o.label}
           </div>
         ))}
 
+        <div
+          role="status"
+          className="absolute top-1 left-1 text-xs bg-slate-950/85 text-white rounded-lg px-2"
+        >
+          {classification}
+        </div>
         {/* Magnetic Lab Drone */}
         <div
           className="absolute bottom-3 -translate-x-1/2 w-20 h-7 rounded-xl bg-cyan-400 border-2 border-white flex items-center justify-center text-[11px] font-black text-slate-950 shadow-lg shadow-cyan-400/40"
@@ -1072,14 +1106,18 @@ const PollinatorFlightGame: React.FC<{
         <div className="flex items-center gap-3">
           <span className="text-emerald-300">SCORE: {score}</span>
           <span className="text-amber-200">
-            {language === 'eu' ? `Loreak: ${pollinated}` : language === 'en' ? `Flowers: ${pollinated}` : `Flores: ${pollinated}`}
+            {language === 'eu'
+              ? `Loreak: ${pollinated}`
+              : language === 'en'
+                ? `Flowers: ${pollinated}`
+                : `Flores: ${pollinated}`}
           </span>
         </div>
         <span className="font-mono text-slate-300">{timeLeft}s</span>
       </div>
 
       <div
-        className="relative h-64 rounded-xl overflow-hidden border border-emerald-400/35 bg-gradient-to-b from-[#0b2e26] to-[#113d27] cursor-ns-resize select-none"
+        className="relative h-64 rounded-xl overflow-hidden border border-emerald-400/35 bg-gradient-to-b from-[#0b2e26] to-[#113d27] cursor-ns-resize touch-none select-none"
         onPointerMove={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
           const pct = Math.max(12, Math.min(88, ((e.clientY - rect.top) / rect.height) * 100));
@@ -1118,10 +1156,10 @@ const PollinatorFlightGame: React.FC<{
 
       <div className="text-[11px] text-emerald-200/90 bg-emerald-950/60 border border-emerald-400/20 rounded-lg px-3 py-2">
         {language === 'eu'
-          ? 'Datu ekologikoa: Erleek elikagaien % 75 baino gehiago sortzen laguntzen dute polinizazioaren bidez.'
+          ? 'Erleak lore batetik bestera joatean polena garraia dezake. Horrek haziak sortzen laguntzen du.'
           : language === 'en'
-            ? 'Eco Fact: Pollinators like honeybees help reproduce over 75% of the world’s flowering crops!'
-            : 'Dato ecológico: Las abejas polinizan más del 75% de las plantas con flores que nos dan frutas y semillas.'}
+            ? 'Visiting different flowers lets a bee carry pollen from one to another. This helps plants form seeds.'
+            : 'Una abeja puede transportar polen de una flor a otra. Así ayuda a que se formen semillas.'}
       </div>
     </div>
   );
@@ -1168,9 +1206,9 @@ const TIME_WAVES: {
       en: 'ACTIVE ERA: EARLY MODERN (1522 · Renaissance)',
     },
     authenticPool: {
-      es: ['Imprenta', 'Brújula', 'Nao Victoria', 'Telescopio'],
-      eu: ['Inprenta', 'Iparrorratza', 'Victoria Naoa', 'Teleskopioa'],
-      en: ['Press', 'Compass', 'Caravel', 'Telescope'],
+      es: ['Imprenta', 'Brújula', 'Nao Victoria', 'Mapa náutico'],
+      eu: ['Inprenta', 'Iparrorratza', 'Victoria Naoa', 'Itsas mapa'],
+      en: ['Press', 'Compass', 'Nao Victoria', 'Sea chart'],
     },
     anachronismPool: {
       es: ['Dron', 'Microondas', 'Laptop'],
@@ -1201,6 +1239,7 @@ const TimeRunnerGame: React.FC<{
   language: AppLanguage;
   onFinish: (score: number) => void;
 }> = ({ language, onFinish }) => {
+  const [finding, setFinding] = useState('');
   const [shipX, setShipX] = useState(50);
   const [drops, setDrops] = useState<TimeDropItem[]>([]);
   const [score, setScore] = useState(0);
@@ -1257,6 +1296,8 @@ const TimeRunnerGame: React.FC<{
         setTimeLeft(remaining);
         const nextWave = Math.min(TIME_WAVES.length - 1, Math.floor((28 - remaining) / 10));
         if (nextWave !== waveIdxRef.current) {
+          listRef.current = [];
+          setFinding('');
           waveIdxRef.current = nextWave;
           setWaveIdx(nextWave);
         }
@@ -1271,6 +1312,7 @@ const TimeRunnerGame: React.FC<{
         const ny = item.yPct + item.speed * dt;
         const caught = ny >= 76 && ny <= 90 && Math.abs(item.xPct - shipXRef.current) < 12;
         if (caught) {
+          setFinding((item.authentic ? '✓ ' : '✗ ') + item.label + ' · ' + (item.authentic ? '+45' : '−20'));
           if (item.authentic) {
             scoreRef.current += 45;
             setScore(scoreRef.current);
@@ -1320,7 +1362,11 @@ const TimeRunnerGame: React.FC<{
         <div className="flex items-center gap-3">
           <span className="text-amber-300">SCORE: {score}</span>
           <span className="text-emerald-300">
-            {language === 'eu' ? `Erlikiak: ${collected}` : language === 'en' ? `Relics: ${collected}` : `Reliquias: ${collected}`}
+            {language === 'eu'
+              ? `Erlikiak: ${collected}`
+              : language === 'en'
+                ? `Relics: ${collected}`
+                : `Reliquias: ${collected}`}
           </span>
         </div>
         <span className="font-mono text-slate-300">{timeLeft}s</span>
@@ -1331,7 +1377,7 @@ const TimeRunnerGame: React.FC<{
       </div>
 
       <div
-        className="relative h-64 rounded-xl overflow-hidden border border-amber-400/35 bg-gradient-to-b from-[#1a130b] to-[#2c1c0f] cursor-ew-resize select-none"
+        className="relative h-64 rounded-xl overflow-hidden border border-amber-400/35 bg-gradient-to-b from-[#1a130b] to-[#2c1c0f] cursor-ew-resize touch-none select-none"
         onPointerMove={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
           const pct = Math.max(8, Math.min(92, ((e.clientX - rect.left) / rect.width) * 100));
@@ -1341,17 +1387,19 @@ const TimeRunnerGame: React.FC<{
         {drops.map((d) => (
           <div
             key={d.id}
-            className={`absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg border text-[11px] font-bold shadow-md ${
-              d.authentic
-                ? 'bg-amber-400/90 border-amber-100 text-slate-950'
-                : 'bg-rose-600/90 border-rose-300 text-white'
-            }`}
+            className={`absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg border text-[11px] font-bold shadow-md bg-amber-400/90 border-amber-100 text-slate-950`}
             style={{ left: `${d.xPct}%`, top: `${d.yPct}%` }}
           >
             {d.label}
           </div>
         ))}
 
+        <div
+          role="status"
+          className="absolute top-1 left-1 text-xs bg-slate-950/85 text-white rounded-lg px-2"
+        >
+          {finding}
+        </div>
         {/* Golden Chrono-Astrolabe Vessel */}
         <div
           className="absolute top-[82%] -translate-x-1/2 -translate-y-1/2 w-16 h-6 rounded-full bg-amber-400 border-2 border-amber-100 flex items-center justify-center shadow-lg"
@@ -1391,14 +1439,16 @@ export const ArcadeGameModal: React.FC<ArcadeGameModalProps> = ({
 
   const handleFinish = useCallback(
     (score: number) => {
-      const xp = Math.max(25, Math.min(140, Math.round(score * 0.22) + 25));
-      const coins = Math.max(20, Math.min(120, Math.round(score * 0.18) + 20));
+      const xp = score <= 0 ? 0 : Math.max(25, Math.min(140, Math.round(score * 0.22) + 25));
+      const coins = score <= 0 ? 0 : Math.max(20, Math.min(120, Math.round(score * 0.18) + 20));
       setFinalScore(score);
       setEarnedXp(xp);
       setEarnedCoins(coins);
       setPhase('done');
-      AudioManager.playSuccess();
-      onComplete(academyId, score, xp, coins);
+      if (score > 0) {
+        AudioManager.playSuccess();
+        onComplete(academyId, score, xp, coins);
+      }
     },
     [academyId, onComplete]
   );
@@ -1411,7 +1461,7 @@ export const ArcadeGameModal: React.FC<ArcadeGameModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75">
-      <div className="w-full max-w-2xl rounded-2xl border-2 border-fuchsia-400/40 bg-[#120d24] text-slate-100 shadow-2xl overflow-hidden">
+      <div className="w-full max-w-2xl max-h-[94dvh] rounded-2xl border-2 border-fuchsia-400/40 bg-[#120d24] text-slate-100 shadow-2xl overflow-y-auto">
         {/* Neon Arcade Marquee Header */}
         <div
           className="px-5 py-4 border-b border-white/10 flex items-center justify-between"
@@ -1427,9 +1477,7 @@ export const ArcadeGameModal: React.FC<ArcadeGameModalProps> = ({
               <Gamepad2 className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg font-bold tracking-tight text-white">
-                {meta.title[language]}
-              </h2>
+              <h2 className="text-lg font-bold tracking-tight text-white">{meta.title[language]}</h2>
               <p className="text-xs text-slate-300">{meta.subtitle[language]}</p>
             </div>
           </div>
@@ -1476,24 +1524,15 @@ export const ArcadeGameModal: React.FC<ArcadeGameModalProps> = ({
             </div>
           )}
 
+          {phase !== 'playing' && <Apply id={academyId} lang={language} />}
           {phase === 'playing' && (
             <div key={runKey}>
               {academyId === 'ku' && <MathMeteorGame language={language} onFinish={handleFinish} />}
-              {academyId === 'doinu' && (
-                <RhythmStarGame language={language} onFinish={handleFinish} />
-              )}
-              {academyId === 'bira' && (
-                <EuskaraWordDashGame language={language} onFinish={handleFinish} />
-              )}
-              {academyId === 'zientzia' && (
-                <AtomCatcherGame language={language} onFinish={handleFinish} />
-              )}
-              {academyId === 'natura' && (
-                <PollinatorFlightGame language={language} onFinish={handleFinish} />
-              )}
-              {academyId === 'historia' && (
-                <TimeRunnerGame language={language} onFinish={handleFinish} />
-              )}
+              {academyId === 'doinu' && <RhythmStarGame language={language} onFinish={handleFinish} />}
+              {academyId === 'bira' && <EuskaraWordDashGame language={language} onFinish={handleFinish} />}
+              {academyId === 'zientzia' && <AtomCatcherGame language={language} onFinish={handleFinish} />}
+              {academyId === 'natura' && <PollinatorFlightGame language={language} onFinish={handleFinish} />}
+              {academyId === 'historia' && <TimeRunnerGame language={language} onFinish={handleFinish} />}
             </div>
           )}
 
@@ -1524,18 +1563,18 @@ export const ArcadeGameModal: React.FC<ArcadeGameModalProps> = ({
                   style={{ backgroundColor: meta.accent }}
                 >
                   <RotateCcw className="w-4 h-4" />
-                  {language === 'eu'
-                    ? 'Jokatu Berriro'
-                    : language === 'en'
-                      ? 'Play Again'
-                      : 'Jugar Otra Vez'}
+                  {language === 'eu' ? 'Jokatu Berriro' : language === 'en' ? 'Play Again' : 'Jugar Otra Vez'}
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
                   className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-sm font-semibold transition-colors"
                 >
-                  {language === 'eu' ? 'Itzuli Aretora' : language === 'en' ? 'Back to Hall' : 'Volver al Salón'}
+                  {language === 'eu'
+                    ? 'Itzuli Aretora'
+                    : language === 'en'
+                      ? 'Back to Hall'
+                      : 'Volver al Salón'}
                 </button>
               </div>
             </div>

@@ -1,12 +1,13 @@
-import type { AcademyId, AppLanguage } from '../types/world';
+import type { WorldId, AppLanguage } from '../types/world';
 import type { Stop } from './learning';
 
 export const translator = (lang: AppLanguage) => (es: string, eu: string, en: string) =>
   lang === 'eu' ? eu : lang === 'en' ? en : es;
 
-export function names(lang: AppLanguage): Record<AcademyId, string> {
+export function names(lang: AppLanguage): Record<WorldId, string> {
   const t = translator(lang);
   return {
+    arte: t('Arte', 'Artea', 'Art'),
     historia: t('Historia', 'Historia', 'History'),
     zientzia: t('Ciencias', 'Zientziak', 'Science'),
     natura: t('Naturaleza', 'Natura', 'Nature'),
@@ -64,6 +65,77 @@ export function puzzleFor({ subject, level, seed }: Stop, lang: AppLanguage): Pu
     answer: tiles.map((_, i) => i),
   });
 
+  if (subject === 'arte') {
+    const light = t('Gris claro', 'Gris argia', 'Light grey'),
+      dark = t('Gris oscuro', 'Gris iluna', 'Dark grey');
+    if (level === 0) {
+      const pairs = [
+        [t('roja y verde', 'gorria eta berdea', 'red and green'), t('Amarillo', 'Horia', 'Yellow')],
+        [t('azul y verde', 'urdina eta berdea', 'blue and green'), t('Cian', 'Ziana', 'Cyan')],
+        [t('roja y azul', 'gorria eta urdina', 'red and blue'), t('Magenta', 'Magenta', 'Magenta')],
+      ];
+      const pair = seed % 3;
+      return {
+        kind: 'word',
+        prompt: t(
+          '¿Qué color dan dos luces de igual intensidad?',
+          'Zer kolore sortzen dute intentsitate bereko bi argik?',
+          'What colour do two equally strong lights make?',
+        ),
+        clue: pairs[pair][0],
+        tiles: pairs.map((p) => p[1]),
+        answer: [pair],
+        hint: t(
+          'Imagina los píxeles de una pantalla RGB.',
+          'Pentsatu RGB pantaila bateko pixeletan.',
+          'Imagine the pixels of an RGB screen.',
+        ),
+        why: t(
+          'La luz se suma. Los tres canales al máximo producen blanco.',
+          'Argiak batu egiten dira. Hiru kanalak topera jarrita zuria lortzen da.',
+          'Light adds up. All three channels at full power give white.',
+        ),
+      };
+    }
+    if (level === 1)
+      return order(
+        t(
+          'Ordena los pigmentos de menor a mayor luminosidad.',
+          'Ordenatu pigmentuak ilunenetik argienera.',
+          'Order the pigments from darkest to lightest.',
+        ),
+        [t('Negro', 'Beltza', 'Black'), dark, light, t('Blanco', 'Zuria', 'White')],
+        t('Empieza sin luz.', 'Hasi argirik gabe.', 'Start without light.'),
+        t(
+          'El valor indica lo claro u oscuro que es un tono.',
+          'Balioak tonuaren argitasuna adierazten du.',
+          'Value tells us how light or dark a tone is.',
+        ),
+      );
+    return order(
+      t(
+        'Pinta un paisaje por capas, desde el fondo hasta el primer plano.',
+        'Margotu paisaia geruzaka, hondotik lehen planora.',
+        'Paint the layers from background to foreground.',
+      ),
+      [
+        t('Cielo', 'Zerua', 'Sky'),
+        t('Montes lejanos', 'Urruneko mendiak', 'Distant mountains'),
+        t('Bosque al pie del monte', 'Baso bat mendi oinean', 'Forest at the foot of the mountains'),
+        t('Flores a tus pies', 'Loreak zure oinetan', 'Flowers at your feet'),
+      ],
+      t(
+        'Lo más cercano tapa parte del fondo.',
+        'Hurbilen dagoenak hondoa estaltzen du.',
+        'Nearer objects cover the background.',
+      ),
+      t(
+        'La superposición da sensación de profundidad.',
+        'Gainjartzeak sakontasuna adierazten du.',
+        'Overlap creates depth.',
+      ),
+    );
+  }
   if (subject === 'ku') {
     const a = 3 + (seed % 5),
       b = a + 3,

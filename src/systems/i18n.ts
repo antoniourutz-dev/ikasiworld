@@ -740,6 +740,7 @@ export function getUiCopy(lang: AppLanguage): UiCopy {
 
 export function getSceneTitle(scene: SceneId, lang: AppLanguage): string {
   const map: Record<SceneId, Record<AppLanguage, string>> = {
+    arte: { es: 'Galería del Puente', eu: 'Zubiko galeria', en: 'Bridge gallery' },
     exterior: {
       es: 'Valle de IkasiGune · Kimu Plaza',
       eu: 'IkasiGune Harana · Kimu Plaza',
@@ -793,7 +794,27 @@ export function getDistrictCopy(
   id: DistrictId,
   lang: AppLanguage
 ): { name: string; subtitle: string; description: string } {
-  const data: Record<DistrictId, Record<AppLanguage, { name: string; subtitle: string; description: string }>> = {
+  const data: Record<
+    DistrictId,
+    Record<AppLanguage, { name: string; subtitle: string; description: string }>
+  > = {
+    arte: {
+      es: {
+        name: 'Galería del Puente',
+        subtitle: 'Arte',
+        description: 'Experimenta con la luz, la profundidad y la simetría. Expón tus vidrieras.',
+      },
+      eu: {
+        name: 'Zubiko galeria',
+        subtitle: 'Artea',
+        description: 'Landu argia, sakontasuna eta simetria. Erakutsi zure beirateak.',
+      },
+      en: {
+        name: 'Bridge gallery',
+        subtitle: 'Art',
+        description: 'Explore light, depth and symmetry. Exhibit your stained glass.',
+      },
+    },
     kimu_plaza: {
       es: {
         name: 'Kimu Plaza',
@@ -893,41 +914,48 @@ export function getDistrictCopy(
       en: {
         name: 'Natura Portal — Nature',
         subtitle: 'Biosphere Valley',
-        description: 'Explore photosynthesis, the water cycle, ecosystems, and wildlife in a living sanctuary.',
+        description:
+          'Explore photosynthesis, the water cycle, ecosystems, and wildlife in a living sanctuary.',
       },
     },
     historia: {
       es: {
         name: 'Portal Historia — Historia',
         subtitle: 'Ciudadela del Tiempo',
-        description: 'Recorre las 5 edades de la Historia, excava reliquias reales y conoce a Hipatia de Alejandría.',
+        description:
+          'Recorre las 5 edades de la Historia, excava reliquias reales y conoce a Hipatia de Alejandría.',
       },
       eu: {
         name: 'Historia Ataria — Historia',
         subtitle: 'Denboraren Ziudadela',
-        description: 'Ezagutu historiako 5 aroak, induskatu errelikiak eta hitz egin Hipatia Alexandriakoarekin.',
+        description:
+          'Ezagutu historiako 5 aroak, induskatu errelikiak eta hitz egin Hipatia Alexandriakoarekin.',
       },
       en: {
         name: 'History Portal — History',
         subtitle: 'Citadel of Time',
-        description: 'Journey through 5 historical eras, excavate real relics, and meet Hypatia of Alexandria.',
+        description:
+          'Journey through 5 historical eras, excavate real relics, and meet Hypatia of Alexandria.',
       },
     },
     arcade: {
       es: {
         name: 'Portal Arcade — Juegos',
         subtitle: 'Salón Neo-Retro Educativo',
-        description: '6 cabinas arcade en tiempo real de Mates, Música, Euskera, Ciencia, Naturaleza e Historia.',
+        description:
+          '6 cabinas arcade en tiempo real de Mates, Música, Euskera, Ciencia, Naturaleza e Historia.',
       },
       eu: {
         name: 'Arcade Ataria — Jokoak',
         subtitle: 'Neo-Retro Areto Hezitzailea',
-        description: '6 arcade kabina denbora errealean: Matematika, Musika, Euskara, Zientzia, Natura eta Historia.',
+        description:
+          '6 arcade kabina denbora errealean: Matematika, Musika, Euskara, Zientzia, Natura eta Historia.',
       },
       en: {
         name: 'Arcade Portal — Games',
         subtitle: 'Neo-Retro Learning Hall',
-        description: '6 real-time playable arcade cabinets for Math, Music, Basque, Science, Nature & History.',
+        description:
+          '6 real-time playable arcade cabinets for Math, Music, Basque, Science, Nature & History.',
       },
     },
     jolas_parkea: {
@@ -986,13 +1014,18 @@ export function getDistrictCopy(
 }
 
 export function getPortalSignCopy(
-  theme: AcademyId | 'arcade' | 'etxea' | 'arena' | 'misiones' | 'shop' | 'stories',
+  theme: AcademyId | 'arte' | 'arcade' | 'etxea' | 'arena' | 'misiones' | 'shop' | 'stories',
   lang: AppLanguage
 ): { title: string; subtitle: string } {
   const table: Record<
-    AcademyId | 'arcade' | 'etxea' | 'arena' | 'misiones' | 'shop' | 'stories',
+    AcademyId | 'arte' | 'arcade' | 'etxea' | 'arena' | 'misiones' | 'shop' | 'stories',
     Record<AppLanguage, { title: string; subtitle: string }>
   > = {
+    arte: {
+      es: { title: 'ARTE', subtitle: 'Galería del Puente' },
+      eu: { title: 'ARTEA', subtitle: 'Zubiko galeria' },
+      en: { title: 'ART', subtitle: 'Bridge gallery' },
+    },
     ku: {
       es: { title: 'PORTAL KU', subtitle: 'Archipiélago Matemático' },
       eu: { title: 'KU ATARIA', subtitle: 'Artxipelago Matematikoa' },

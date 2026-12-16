@@ -188,9 +188,13 @@ const KuGeoboardLab: React.FC<{
               <span className="text-slate-300">{t(lang, 'Simetría bilateral', 'Simetria', 'Symmetry')}</span>
               <span className="font-mono-num font-bold">
                 {metrics.symmetric && metrics.area > 0 ? (
-                  <span className="text-emerald-400">● {t(lang, 'SIMÉTRICA', 'SIMETRIKOA', 'SYMMETRIC')}</span>
+                  <span className="text-emerald-400">
+                    ● {t(lang, 'SIMÉTRICA', 'SIMETRIKOA', 'SYMMETRIC')}
+                  </span>
                 ) : (
-                  <span className="text-amber-300">▲ {t(lang, 'ASIMÉTRICA', 'ASIMETRIKOA', 'ASYMMETRIC')}</span>
+                  <span className="text-amber-300">
+                    ▲ {t(lang, 'ASIMÉTRICA', 'ASIMETRIKOA', 'ASYMMETRIC')}
+                  </span>
                 )}
               </span>
             </div>
@@ -202,7 +206,7 @@ const KuGeoboardLab: React.FC<{
             </div>
             {t(
               lang,
-              'El mismo área (8 cuadrados) puede tener distinto perímetro: una fila larga mide 18 u de borde, mientras que un bloque compacto 4×2 reduce el contorno a 12 u.',
+              'La misma área (8 cuadrados) puede tener distinto perímetro: una fila larga mide 18 u de borde, mientras que un bloque compacto 4×2 reduce el contorno a 12 u.',
               'Azalera berdinak (8 lauki) perimetro ezberdina izan dezake: lerro luze batek 18 u ditu, baina 4×2 bloke trinko batek 12 u-ra murrizten du ertza.',
               'The same area (8 tiles) can have very different perimeters: a long strip has perimeter 18 u, while a compact 4×2 rectangle minimizes the border to 12 u.'
             )}
@@ -225,8 +229,18 @@ const KuGeoboardLab: React.FC<{
             {completed
               ? t(lang, 'Plano Validado (+70 XP ya ganados)', 'Planoa Balioztatuta', 'Blueprint Verified')
               : metrics.goalMet
-                ? t(lang, 'Certificar Plano Geométrico (+70 XP)', 'Ziurtatu Planoa (+70 XP)', 'Certify Blueprint (+70 XP)')
-                : t(lang, 'Ajusta a Área 8 y Perímetro 12', 'Doitu Azalera 8 eta Perimetroa 12ra', 'Match Area 8 & Perimeter 12')}
+                ? t(
+                    lang,
+                    'Certificar Plano Geométrico (+70 XP)',
+                    'Ziurtatu Planoa (+70 XP)',
+                    'Certify Blueprint (+70 XP)'
+                  )
+                : t(
+                    lang,
+                    'Ajusta a Área 8 y Perímetro 12',
+                    'Doitu Azalera 8 eta Perimetroa 12ra',
+                    'Match Area 8 & Perimeter 12'
+                  )}
           </button>
         </div>
       </div>
@@ -249,12 +263,10 @@ const DoinuSequencerLab: React.FC<{
   completed: boolean;
   onComplete: () => void;
 }> = ({ lang, completed, onComplete }) => {
-  const [grid, setGrid] = useState<boolean[][]>(() => [
-    [false, false, true, false, false, false, true, false],
-    [false, true, false, false, false, true, false, false],
-    [true, false, false, false, true, false, false, false],
-    [true, false, true, false, true, false, true, false],
-  ]);
+  // Compose from a blank score so the sample cannot earn the composition credit.
+  const [grid, setGrid] = useState<boolean[][]>(() =>
+    Array.from({ length: 4 }, () => Array<boolean>(8).fill(false))
+  );
   const [isPlaying, setIsPlaying] = useState(false);
   const [playStep, setPlayStep] = useState<number>(-1);
   const [hasListened, setHasListened] = useState(false);
@@ -281,6 +293,7 @@ const DoinuSequencerLab: React.FC<{
           );
         }
       });
+      if (step === 7) setHasListened(true);
       step = (step + 1) % 8;
     };
     playTick();
@@ -289,17 +302,14 @@ const DoinuSequencerLab: React.FC<{
   }, [isPlaying]);
 
   const toggleCell = (r: number, c: number) => {
+    setIsPlaying(false);
+    setHasListened(false);
     setGrid((prev) => {
       const next = prev.map((row) => [...row]);
       next[r][c] = !next[r][c];
       if (next[r][c]) {
         const track = SEQUENCER_TRACKS[r];
-        AudioManager.playPianoNote(
-          track.freq,
-          r === 3 ? 0.25 : 0.42,
-          0.32,
-          r === 3 ? 'txalaparta' : 'piano'
-        );
+        AudioManager.playPianoNote(track.freq, r === 3 ? 0.25 : 0.42, 0.32, r === 3 ? 'txalaparta' : 'piano');
       }
       return next;
     });
@@ -331,9 +341,9 @@ const DoinuSequencerLab: React.FC<{
           <p className="text-xs text-slate-300 mt-0.5">
             {t(
               lang,
-              'Activa al menos 6 notas en 2 o más pistas y pulsa Reproducir para escuchar tu obra.',
-              'Aktibatu gutxienez 6 nota 2 pista edo gehiagotan eta sakatu Erreproduzitu entzuteko.',
-              'Place at least 6 notes across 2+ tracks and press Play to hear your original composition.'
+              'Activa al menos 6 notas en 2 o más pistas y reproduce los ocho pasos de tu obra.',
+              'Aktibatu gutxienez 6 nota 2 pista edo gehiagotan eta entzun zortzi urratsak.',
+              'Place at least 6 notes across 2+ tracks and play all eight steps.'
             )}
           </p>
         </div>
@@ -342,10 +352,7 @@ const DoinuSequencerLab: React.FC<{
           <button
             type="button"
             onClick={() => {
-              setIsPlaying((prev) => {
-                if (!prev) setHasListened(true);
-                return !prev;
-              });
+              setIsPlaying((prev) => !prev);
             }}
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors ${
               isPlaying
@@ -362,6 +369,7 @@ const DoinuSequencerLab: React.FC<{
             type="button"
             onClick={() => {
               setIsPlaying(false);
+              setHasListened(false);
               setGrid(Array.from({ length: 4 }, () => Array(8).fill(false)));
             }}
             className="px-2.5 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold text-slate-200"
@@ -377,10 +385,7 @@ const DoinuSequencerLab: React.FC<{
           <div className="grid grid-cols-[110px_repeat(8,1fr)] gap-1.5 text-[10px] font-mono-num text-slate-400 text-center">
             <div className="text-left pl-1">{t(lang, 'Pista', 'Pista', 'Track')}</div>
             {[1, 2, 3, 4, 5, 6, 7, 8].map((b) => (
-              <div
-                key={b}
-                className={playStep === b - 1 ? 'text-amber-300 font-bold' : 'text-slate-500'}
-              >
+              <div key={b} className={playStep === b - 1 ? 'text-amber-300 font-bold' : 'text-slate-500'}>
                 {b}
               </div>
             ))}
@@ -389,7 +394,10 @@ const DoinuSequencerLab: React.FC<{
           {SEQUENCER_TRACKS.map((track, rIdx) => (
             <div key={track.id} className="grid grid-cols-[110px_repeat(8,1fr)] gap-1.5 items-center">
               <div className="text-xs font-semibold text-slate-200 flex items-center gap-1.5 truncate">
-                <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: track.color }} />
+                <span
+                  className="w-2.5 h-2.5 rounded-full shrink-0"
+                  style={{ backgroundColor: track.color }}
+                />
                 {track.label}
               </div>
               {grid[rIdx].map((active, cIdx) => {
@@ -398,6 +406,7 @@ const DoinuSequencerLab: React.FC<{
                   <button
                     key={cIdx}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => toggleCell(rIdx, cIdx)}
                     className={`h-10 rounded-lg border transition-all ${
                       isHead ? 'ring-2 ring-amber-300/80' : ''
@@ -420,10 +429,12 @@ const DoinuSequencerLab: React.FC<{
       <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-[#0e1821] border border-white/10">
         <div className="text-xs text-slate-300 font-mono-num flex flex-wrap gap-3">
           <span>
-            {t(lang, 'Notas', 'Notak', 'Notes')}: <strong className="text-white">{stats.activeNotes}/6</strong>
+            {t(lang, 'Notas', 'Notak', 'Notes')}:{' '}
+            <strong className="text-white">{stats.activeNotes}/6</strong>
           </span>
           <span>
-            {t(lang, 'Pistas', 'Pistak', 'Tracks')}: <strong className="text-white">{stats.activeTracks}/2</strong>
+            {t(lang, 'Pistas', 'Pistak', 'Tracks')}:{' '}
+            <strong className="text-white">{stats.activeTracks}/2</strong>
           </span>
           <span className={hasListened ? 'text-emerald-400' : 'text-amber-300'}>
             <Volume2 className="w-3.5 h-3.5 inline mr-1" />
@@ -450,7 +461,12 @@ const DoinuSequencerLab: React.FC<{
           <CheckCircle2 className="w-4 h-4" />
           {completed
             ? t(lang, 'Obra Guardada', 'Lana Gordeta', 'Composition Saved')
-            : t(lang, 'Guardar Composición (+70 XP)', 'Gorde Konposizioa (+70 XP)', 'Save Composition (+70 XP)')}
+            : t(
+                lang,
+                'Guardar Composición (+70 XP)',
+                'Gorde Konposizioa (+70 XP)',
+                'Save Composition (+70 XP)'
+              )}
         </button>
       </div>
     </div>
@@ -512,7 +528,8 @@ const BiraFableLab: React.FC<{
   const [heroId, setHeroId] = useState<string>('azeria');
   const [settingId, setSettingId] = useState<string>('haritza');
   const [moralId, setMoralId] = useState<string>('elkarlana');
-  const [interactedCount, setInteractedCount] = useState(0);
+  const interactedCount =
+    Number(heroId !== 'azeria') + Number(settingId !== 'haritza') + Number(moralId !== 'elkarlana');
 
   const hero = FABLE_HEROES.find((h) => h.id === heroId) ?? FABLE_HEROES[0];
   const setting = FABLE_SETTINGS.find((s) => s.id === settingId) ?? FABLE_SETTINGS[0];
@@ -627,7 +644,6 @@ const BiraFableLab: React.FC<{
                   onClick={() => {
                     AudioManager.playUiClick();
                     setHeroId(item.id);
-                    setInteractedCount((n) => n + 1);
                   }}
                   className={`p-2 rounded-lg border text-left text-xs transition-colors ${
                     heroId === item.id
@@ -658,7 +674,6 @@ const BiraFableLab: React.FC<{
                   onClick={() => {
                     AudioManager.playUiClick();
                     setSettingId(item.id);
-                    setInteractedCount((n) => n + 1);
                   }}
                   className={`px-3 py-2 rounded-lg border text-left text-xs flex items-center justify-between gap-2 transition-colors ${
                     settingId === item.id
@@ -689,7 +704,6 @@ const BiraFableLab: React.FC<{
                   onClick={() => {
                     AudioManager.playUiClick();
                     setMoralId(item.id);
-                    setInteractedCount((n) => n + 1);
                   }}
                   className={`px-3 py-2 rounded-lg border text-left text-xs transition-colors ${
                     moralId === item.id
@@ -745,9 +759,9 @@ const CURIE_SPECIMENS: SpecimenDef[] = [
     id: 'pitchblende',
     name: { es: 'Mineral Pechblenda', eu: 'Pekblenda Minerala', en: 'Pitchblende Mineral' },
     hiddenFinding: {
-      es: 'Núcleo luminoso de Radio y Polonio (los 2 elementos descubiertos por Marie Curie).',
-      eu: 'Radio eta Polonio nukleo argitsua (Marie Curiek aurkitutako 2 elementuak).',
-      en: 'Glowing Radium & Polonium core — the two elements Marie Curie isolated!',
+      es: 'El mineral presenta zonas de distinta densidad. Una radiografía por sí sola no identifica los elementos.',
+      eu: 'Mineralak dentsitate desberdineko eremuak ditu. Erradiografia batek bakarrik ezin ditu elementuak identifikatu.',
+      en: 'The mineral has areas of different density. An X-ray alone cannot identify its elements.',
     },
     minEnergy: 76,
     maxEnergy: 96,
@@ -760,12 +774,16 @@ const CURIE_SPECIMENS: SpecimenDef[] = [
       eu: 'Historiaurreko arrainaren eskeletoa agerian harria hautsi gabe X izpiei esker.',
       en: 'Prehistoric fish skeleton revealed inside solid rock without cracking it open.',
     },
-    minEnergy: 64,
+    minEnergy: 65,
     maxEnergy: 84,
   },
   {
     id: 'bone',
-    name: { es: 'Estudio Médico (Petite Curie)', eu: 'Medikuntza Eskanerra', en: 'Medical Scan (Petite Curie)' },
+    name: {
+      es: 'Estudio Médico (Petite Curie)',
+      eu: 'Medikuntza Eskanerra',
+      en: 'Medical Scan (Petite Curie)',
+    },
     hiddenFinding: {
       es: 'Radiografía clara del hueso: las ambulancias móviles de Curie ayudaron a curar a miles de personas.',
       eu: 'Hezurraren erradiografia argia: Curieren anbulantziek milaka pertsona sendatu zituzten.',
@@ -795,7 +813,7 @@ const ZientziaCurieLab: React.FC<{
         ? t(lang, 'Luz Visible (arcoíris)', 'Argi Ikusgaia', 'Visible Light (rainbow)')
         : energy < 65
           ? t(lang, 'Ultravioleta (UV)', 'Ultramorea (UV)', 'Ultraviolet (UV)')
-          : t(lang, 'Rayos X Seguros (alta penetración)', 'X Izpi Seguruak', 'Safe X-Rays (high penetration)');
+          : t(lang, 'Rayos X (simulación)', 'X izpiak (simulazioa)', 'X-rays (simulation)');
 
   const wavePath = useMemo(() => {
     const cycles = 2 + (energy / 100) * 14;
@@ -810,13 +828,10 @@ const ZientziaCurieLab: React.FC<{
   const handleScan = () => {
     if (!inBand) return;
     AudioManager.playSuccess();
-    setScannedIds((prev) => {
-      const next = prev.includes(specimen.id) ? prev : [...prev, specimen.id];
-      if (next.length >= 3) {
-        onComplete();
-      }
-      return next;
-    });
+    if (scannedIds.includes(specimen.id)) return;
+    const next = [...scannedIds, specimen.id];
+    setScannedIds(next);
+    if (next.length === 3) onComplete();
   };
 
   return (

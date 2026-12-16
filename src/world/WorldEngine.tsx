@@ -1,3 +1,5 @@
+import { GalleryScene } from './GalleryScene';
+import type { Gallery } from '../valley/mosaic';
 import { LanternScene } from './LanternScene';
 import type { Lanterns } from '../valley/stories';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -24,9 +26,9 @@ import { InteriorScene } from './InteriorScene';
 import { ThemedWorldsScene } from './ThemedWorldsScene';
 import { ArcadeWorldScene } from './ArcadeWorldScene';
 import { InteractableMarkers3D } from './InteractableMarkers3D';
-import type {Atlas, Run} from '../systems/Atlas';
-import {LivingWorld} from './LivingWorld';
-import {TrailScene} from './TrailScene';
+import type { Atlas, Run } from '../systems/Atlas';
+import { LivingWorld } from './LivingWorld';
+import { TrailScene } from './TrailScene';
 import { WorldRuntimeState } from './RuntimeBridge';
 
 interface WorldEngineProps {
@@ -36,9 +38,12 @@ interface WorldEngineProps {
   language: AppLanguage;
   cameraSensitivity: number;
   runtimeRef: React.MutableRefObject<WorldRuntimeState>;
-  atlas:Atlas; run:Run|null; waterStage: number;
+  atlas: Atlas;
+  run: Run | null;
+  waterStage: number;
   questTargetPos: [number, number, number] | null;
   nearestTargetId: string | null;
+  gallery: Gallery;
   lanterns: Lanterns;
   crystals: string[];
   earnedBadges: string[];
@@ -95,8 +100,9 @@ const EnvironmentAndLightingRig: React.FC<{
   }, [gl, scene]);
 
   useEffect(() => {
-    scene.environmentIntensity = sceneId === 'exterior' ? (skyPreset === 'night' ? .09 : .32) : sceneId==='etxea'?.82:.27;
-  }, [scene,sceneId,skyPreset]);
+    scene.environmentIntensity =
+      sceneId === 'exterior' ? (skyPreset === 'night' ? 0.09 : 0.32) : sceneId === 'etxea' ? 0.82 : 0.27;
+  }, [scene, sceneId, skyPreset]);
 
   // Indoor background & fog only when inside Nire Etxea (themed worlds own their sky & fog)
   useEffect(() => {
@@ -109,11 +115,7 @@ const EnvironmentAndLightingRig: React.FC<{
 
   if (sceneId === 'exterior') {
     return (
-      <SkyAndAtmosphere
-        skyPreset={skyPreset}
-        graphicsQuality={graphicsQuality}
-        isSoftwareGl={isSoftwareGl}
-      />
+      <SkyAndAtmosphere skyPreset={skyPreset} graphicsQuality={graphicsQuality} isSoftwareGl={isSoftwareGl} />
     );
   }
 
@@ -150,9 +152,12 @@ const SceneContents: React.FC<{
   cameraSensitivity: number;
   isSoftwareGl: boolean;
   runtimeRef: React.MutableRefObject<WorldRuntimeState>;
-  atlas:Atlas; run:Run|null; waterStage: number;
+  atlas: Atlas;
+  run: Run | null;
+  waterStage: number;
   questTargetPos: [number, number, number] | null;
   nearestTargetId: string | null;
+  gallery: Gallery;
   lanterns: Lanterns;
   crystals: string[];
   earnedBadges: string[];
@@ -173,9 +178,12 @@ const SceneContents: React.FC<{
   cameraSensitivity,
   isSoftwareGl,
   runtimeRef,
-  atlas,run,waterStage,
+  atlas,
+  run,
+  waterStage,
   questTargetPos,
   nearestTargetId,
+  gallery,
   lanterns,
   crystals,
   earnedBadges,
@@ -216,16 +224,26 @@ const SceneContents: React.FC<{
       />
       <CameraController runtimeRef={runtimeRef} sensitivity={cameraSensitivity} />
       <KimuCompanion runtimeRef={runtimeRef} crystals={crystals} />
-      <LivingWorld key={sceneId} scene={sceneId} low={isSoftwareGl||graphicsQuality==='low'} shadow={textures.contactShadow} count={Math.floor(atlas.results.length/2)}/>
+      {sceneId !== 'arte' && (
+        <LivingWorld
+          key={sceneId}
+          scene={sceneId}
+          low={isSoftwareGl || graphicsQuality === 'low'}
+          shadow={textures.contactShadow}
+          count={Math.floor(atlas.results.length / 2)}
+        />
+      )}
       <TrailScene atlas={atlas} run={run} rt={runtimeRef} scene={sceneId} />
-      {!run && <LanternScene scene={sceneId} lanterns={lanterns}/>}
-      {!run&&<InteractableMarkers3D
-        sceneId={sceneId}
-        runtimeRef={runtimeRef}
-        nearestTargetId={nearestTargetId}
-        collectedChests={collectedChests}
-        onClickInteractable={onClickInteractable}
-      />}
+      {!run && <LanternScene scene={sceneId} lanterns={lanterns} />}
+      {!run && (
+        <InteractableMarkers3D
+          sceneId={sceneId}
+          runtimeRef={runtimeRef}
+          nearestTargetId={nearestTargetId}
+          collectedChests={collectedChests}
+          onClickInteractable={onClickInteractable}
+        />
+      )}
 
       {sceneId === 'exterior' ? (
         <BasqueCityScene
@@ -250,6 +268,8 @@ const SceneContents: React.FC<{
           earnedBadges={earnedBadges}
           homeTheme={homeTheme}
         />
+      ) : sceneId === 'arte' ? (
+        <GalleryScene gallery={gallery} current={lanterns.arte} lang={language} />
       ) : sceneId === 'arcade' ? (
         <ArcadeWorldScene
           textures={textures}
@@ -280,9 +300,12 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
   language,
   cameraSensitivity,
   runtimeRef,
-  atlas,run,waterStage,
+  atlas,
+  run,
+  waterStage,
   questTargetPos,
   nearestTargetId,
+  gallery,
   lanterns,
   crystals,
   earnedBadges,
@@ -463,15 +486,14 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
 
   // Keep UI text at native resolution while limiting the software renderer's pixel load.
   const dpr: number | [number, number] = isSoftwareGl
-    ? Math.max(.55, Math.min(1, Math.sqrt(420000 / (window.innerWidth * window.innerHeight))))
+    ? Math.max(0.55, Math.min(1, Math.sqrt(420000 / (window.innerWidth * window.innerHeight))))
     : graphicsQuality === 'low'
       ? [0.75, 1]
       : graphicsQuality === 'medium'
         ? [1, 1.5]
         : [1, 2];
 
-  const farPlane =
-    graphicsQuality === 'low' ? 230 : graphicsQuality === 'medium' ? 290 : 360;
+  const farPlane = graphicsQuality === 'low' ? 230 : graphicsQuality === 'medium' ? 290 : 360;
 
   if (contextLost) {
     const ui = getUiCopy(language);
@@ -533,9 +555,12 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
           cameraSensitivity={cameraSensitivity}
           isSoftwareGl={isSoftwareGl}
           runtimeRef={runtimeRef}
-          waterStage={waterStage} atlas={atlas} run={run}
+          waterStage={waterStage}
+          atlas={atlas}
+          run={run}
           questTargetPos={questTargetPos}
           nearestTargetId={nearestTargetId}
+          gallery={gallery}
           lanterns={lanterns}
           crystals={crystals}
           earnedBadges={earnedBadges}

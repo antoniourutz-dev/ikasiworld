@@ -408,6 +408,8 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
     const zientziaCopy = getPortalSignCopy('zientzia', language);
     const naturaCopy = getPortalSignCopy('natura', language);
     const historiaCopy = getPortalSignCopy('historia', language);
+    const artCopy = getPortalSignCopy('arte', language);
+    const arte = createSignTexture(artCopy.title, artCopy.subtitle, '#ff579e');
     const arcadeCopy = getPortalSignCopy('arcade', language);
     const etxeaCopy = getPortalSignCopy('etxea', language);
     const arenaCopy = getPortalSignCopy('arena', language);
@@ -427,7 +429,21 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
     const misiones = createSignTexture(misionesCopy.title, misionesCopy.subtitle, '#2ea873');
     const shop = createSignTexture(shopCopy.title, shopCopy.subtitle, '#f59e0b');
     const stories = createSignTexture(storiesCopy.title, storiesCopy.subtitle, '#fb7185');
-    return { ku, doinu, bira, zientzia, natura, historia, arcade, etxea, arena, misiones, shop, stories };
+    return {
+      ku,
+      doinu,
+      bira,
+      zientzia,
+      natura,
+      historia,
+      arte,
+      arcade,
+      etxea,
+      arena,
+      misiones,
+      shop,
+      stories,
+    };
   }, [language]);
 
   useEffect(() => {
@@ -779,17 +795,12 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
 
   return (
     <group name="basque-city-exterior">
-      <Village quality={graphicsQuality} sky={skyPreset} stage={waterStage} shadow={textures.contactShadow}/>
-      <PlazaPaving/>
-      <FountainSong runtimeRef={runtimeRef} stage={waterStage}/>
+      <Village quality={graphicsQuality} sky={skyPreset} stage={waterStage} shadow={textures.contactShadow} />
+      <PlazaPaving />
+      <FountainSong runtimeRef={runtimeRef} stage={waterStage} />
       {/* TERRAIN & BASQUE GREEN MOUNTAINS */}
       <mesh geometry={terrainGeo} receiveShadow>
-        <meshStandardMaterial
-          vertexColors
-          map={textures.grass}
-          roughness={0.92}
-          metalness={0.02}
-        />
+        <meshStandardMaterial vertexColors map={textures.grass} roughness={0.92} metalness={0.02} />
       </mesh>
 
       {/* MEANDERING RIVER */}
@@ -810,19 +821,39 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
 
         {/* Stone pathways connecting Kimu Plaza to all districts */}
         {/* Path NW to Ku */}
-        <mesh position={[-16, 0.025, -12]} rotation={[0, Math.atan2(30, 24), 0]} receiveShadow material={mats.pathStone}>
+        <mesh
+          position={[-16, 0.025, -12]}
+          rotation={[0, Math.atan2(30, 24), 0]}
+          receiveShadow
+          material={mats.pathStone}
+        >
           <boxGeometry args={[3.4, 0.04, 34]} />
         </mesh>
         {/* Path NE to Doinu */}
-        <mesh position={[15, 0.025, -12]} rotation={[0, -Math.atan2(28, 24), 0]} receiveShadow material={mats.pathStone}>
+        <mesh
+          position={[15, 0.025, -12]}
+          rotation={[0, -Math.atan2(28, 24), 0]}
+          receiveShadow
+          material={mats.pathStone}
+        >
           <boxGeometry args={[3.4, 0.04, 33]} />
         </mesh>
         {/* Path SW to Bira */}
-        <mesh position={[-15, 0.025, 13]} rotation={[0, -Math.atan2(28, 26), 0]} receiveShadow material={mats.pathStone}>
+        <mesh
+          position={[-15, 0.025, 13]}
+          rotation={[0, -Math.atan2(28, 26), 0]}
+          receiveShadow
+          material={mats.pathStone}
+        >
           <boxGeometry args={[3.4, 0.04, 34]} />
         </mesh>
         {/* Path SE to Nire Etxea */}
-        <mesh position={[13, 0.025, 13]} rotation={[0, Math.atan2(24, 26), 0]} receiveShadow material={mats.pathStone}>
+        <mesh
+          position={[13, 0.025, 13]}
+          rotation={[0, Math.atan2(24, 26), 0]}
+          receiveShadow
+          material={mats.pathStone}
+        >
           <boxGeometry args={[3.0, 0.04, 30]} />
         </mesh>
         {/* Path North to IkasiGune Arena */}
@@ -866,11 +897,11 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
             <sphereGeometry args={[0.24, 14, 14]} />
           </mesh>
           {/* Animated water jet */}
-          <mesh visible={waterStage>=3} ref={fountainJetRef} position={[0, 2.72, 0]} material={mats.water}>
+          <mesh visible={waterStage >= 3} ref={fountainJetRef} position={[0, 2.72, 0]} material={mats.water}>
             <coneGeometry args={[0.38, 0.95, 14]} />
           </mesh>
           {/* Shimmering fountain parabolic spray droplets */}
-          <group visible={waterStage>=3} ref={fountainDropletsRef}>
+          <group visible={waterStage >= 3} ref={fountainDropletsRef}>
             {Array.from({ length: 8 }, (_, idx) => (
               <mesh key={idx} material={mats.waterFoam}>
                 <sphereGeometry args={[0.1, 8, 8]} />
@@ -978,12 +1009,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
             {bridgePlanks
               .filter((_, idx) => idx % 2 === 0)
               .map((p, idx) => (
-                <mesh
-                  key={idx}
-                  position={[p.x, p.y + 0.48, rz]}
-                  material={mats.limestone}
-                  castShadow
-                >
+                <mesh key={idx} position={[p.x, p.y + 0.48, rz]} material={mats.limestone} castShadow>
                   <boxGeometry args={[0.42, 1.05, 0.36]} />
                 </mesh>
               ))}
@@ -1015,9 +1041,9 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
           <mesh rotation={[0, Math.PI / 2, 0]} material={mats.timber}>
             <torusGeometry args={[1.85, 0.12, 8, 22]} />
           </mesh>
-          {[0,1,2,3].map(i=>(
-            <mesh key={i} rotation={[i*Math.PI/4,0,0]} material={mats.darkTimber} castShadow>
-              <boxGeometry args={[.21,3.7,.15]}/>
+          {[0, 1, 2, 3].map((i) => (
+            <mesh key={i} rotation={[(i * Math.PI) / 4, 0, 0]} material={mats.darkTimber} castShadow>
+              <boxGeometry args={[0.21, 3.7, 0.15]} />
             </mesh>
           ))}
           {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
@@ -1036,7 +1062,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
           })}
         </group>
         {/* Dynamic waterwheel splash droplets */}
-        <group ref={wheelSplashRef} visible={waterStage>=3}>
+        <group ref={wheelSplashRef} visible={waterStage >= 3}>
           {Array.from({ length: 6 }, (_, idx) => (
             <mesh key={idx} material={mats.waterFoam}>
               <sphereGeometry args={[0.14, 7, 7]} />
@@ -1046,7 +1072,12 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
       </group>
 
       {/* Traditional Basque wooden river boat (Txalupa) moored south of bridge */}
-      <group ref={txalupaRef} name="basque-river-txalupa" position={[46.8, -0.22, -13.5]} rotation={[0, 0.18, 0]}>
+      <group
+        ref={txalupaRef}
+        name="basque-river-txalupa"
+        position={[46.8, -0.22, -13.5]}
+        rotation={[0, 0.18, 0]}
+      >
         <mesh position={[0, 0.18, 0]} material={mats.darkTimber} castShadow>
           <boxGeometry args={[1.55, 0.45, 4.4]} />
         </mesh>
@@ -1069,12 +1100,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
           4 MONUMENTAL DIMENSIONAL PORTALS AROUND KIMU PLAZA
          ================================================================ */}
       {/* 1. PORTAL DE KU — ARCHIPIÉLAGO GEOMÉTRICO (MATEMÁTICAS) */}
-      <PortalArch3D
-        theme="ku"
-        position={[-28, 0, -22]}
-        rotationY={Math.PI * 0.25}
-        signTexture={signs.ku}
-      />
+      <PortalArch3D theme="ku" position={[-28, 0, -22]} rotationY={Math.PI * 0.25} signTexture={signs.ku} />
 
       {/* 2. PORTAL DE DOINU — ISLAS SINFÓNICAS (MÚSICA) */}
       <PortalArch3D
@@ -1111,6 +1137,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
       />
 
       {/* 7. PORTAL ARCADE — SALÓN NEO-RETRO (Oeste de Plaza Sonora) */}
+      <PortalArch3D theme="arte" position={[20, 0, 0]} rotationY={-Math.PI / 2} signTexture={signs.arte} />
       <PortalArch3D
         theme="arcade"
         position={[-36, 0, 0]}
@@ -1173,17 +1200,9 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
         ))}
         {/* Festive striped awning (terracotta & emerald) */}
         {[-1.35, -0.81, -0.27, 0.27, 0.81, 1.35].map((sx, idx) => (
-          <mesh
-            key={idx}
-            position={[sx, 3.04, 0.1]}
-            rotation={[0.24, 0, 0]}
-            castShadow
-          >
+          <mesh key={idx} position={[sx, 3.04, 0.1]} rotation={[0.24, 0, 0]} castShadow>
             <boxGeometry args={[0.56, 0.16, 2.65]} />
-            <meshStandardMaterial
-              color={idx % 2 === 0 ? '#c9564a' : '#2ea873'}
-              roughness={0.68}
-            />
+            <meshStandardMaterial color={idx % 2 === 0 ? '#c9564a' : '#2ea873'} roughness={0.68} />
           </mesh>
         ))}
         {/* Floating golden crown showcase on counter */}
@@ -1232,11 +1251,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
           </mesh>
           <mesh position={[0, 0.28, 0]}>
             <octahedronGeometry args={[0.16, 0]} />
-            <meshStandardMaterial
-              color="#fda4af"
-              emissive="#fb7185"
-              emissiveIntensity={1.6}
-            />
+            <meshStandardMaterial color="#fda4af" emissive="#fb7185" emissiveIntensity={1.6} />
           </mesh>
         </group>
         {/* Story sign */}
@@ -1400,7 +1415,13 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
         )}
 
         {/* Top ring canopy over Arena */}
-        <mesh position={[0, 7.1, -52]} rotation={[Math.PI / 2, 0, 0]} scale={[1.12, 0.98, 1]} material={mats.timber} castShadow>
+        <mesh
+          position={[0, 7.1, -52]}
+          rotation={[Math.PI / 2, 0, 0]}
+          scale={[1.12, 0.98, 1]}
+          material={mats.timber}
+          castShadow
+        >
           <torusGeometry args={[14.8, 0.62, 10, 42]} />
         </mesh>
 
@@ -1449,11 +1470,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
       >
         <dodecahedronGeometry args={[1.0, 0]} />
       </instancedMesh>
-      <instancedMesh
-        ref={flowerInstRef}
-        args={[undefined, undefined, flowerCount]}
-        material={mats.foliage}
-      >
+      <instancedMesh ref={flowerInstRef} args={[undefined, undefined, flowerCount]} material={mats.foliage}>
         <dodecahedronGeometry args={[0.9, 0]} />
       </instancedMesh>
 
@@ -1619,11 +1636,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
               const sag = (1 - Math.pow(px / 2.6, 2)) * 0.42;
               const pennantColors = ['#2ea873', '#f59e0b', '#38bdf8', '#ef4444', '#a855f7', '#fbbf24'];
               return (
-                <mesh
-                  key={pIdx}
-                  position={[px, 4.05 - sag, 0]}
-                  rotation={[0, 0, Math.PI]}
-                >
+                <mesh key={pIdx} position={[px, 4.05 - sag, 0]} rotation={[0, 0, Math.PI]}>
                   <coneGeometry args={[0.26, 0.56, 3]} />
                   <meshStandardMaterial
                     color={pennantColors[(pIdx + aIdx) % pennantColors.length]}
@@ -1644,12 +1657,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
           EXTERIOR NPCs
          ================================================================ */}
       {exteriorNPCs.map((npc) => (
-        <NPCMesh
-          key={npc.id}
-          npc={npc}
-          runtimeRef={runtimeRef}
-          contactShadowTex={textures.contactShadow}
-        />
+        <NPCMesh key={npc.id} npc={npc} runtimeRef={runtimeRef} contactShadowTex={textures.contactShadow} />
       ))}
 
       {/* ================================================================
@@ -1691,11 +1699,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
             </mesh>
             <mesh rotation={[Math.PI / 2, 0, 0]}>
               <torusGeometry args={[0.68, 0.055, 8, 24]} />
-              <meshStandardMaterial
-                color="#fde047"
-                emissive="#f59e0b"
-                emissiveIntensity={1.2}
-              />
+              <meshStandardMaterial color="#fde047" emissive="#f59e0b" emissiveIntensity={1.2} />
             </mesh>
           </group>
         </group>

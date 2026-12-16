@@ -1,33 +1,75 @@
-import type { AcademyId, AppLanguage } from '../types/world';
+import type { WorldId, AppLanguage } from '../types/world';
 import { translator } from './puzzles';
 
 export type Path = 0 | 1;
-export type Lanterns = Partial<Record<AcademyId, Path>>;
+export type Lanterns = Partial<Record<WorldId, Path>>;
 
 export const festivalName = (lang: AppLanguage) =>
   translator(lang)('La noche de los faroles', 'Farolen gaua', 'Lantern night');
 
-export function storyFor(id: AcademyId, lang: AppLanguage) {
+export function storyFor(id: WorldId, lang: AppLanguage) {
   const t = translator(lang);
   switch (id) {
+    case 'arte':
+      return {
+        title: t('El puente de los colores', 'Koloreen zubia', 'The bridge of colours'),
+        scenes: [
+          t(
+            'La tormenta borró la luz del puente. En el taller quedan tres focos. ¿Podemos recuperar el color del cielo?',
+            'Ekaitzak zubiko argia ezabatu du. Hiru foku geratzen dira tailerrean. Zeruaren kolorea berreskuratuko dugu?',
+            'The storm washed the light off the bridge. Three spotlights remain. Can we bring back the colour of the sky?',
+          ),
+          t(
+            'El sol ya brilla. Ahora quiero que las montañas parezcan lejanas, aunque el papel sea plano.',
+            'Eguzkia atera da. Mendiak urrun ikustea nahi dut, papera laua izan arren.',
+            'The sun is out! I want the mountains to look far away, even on flat paper.',
+          ),
+          t(
+            'Encontré media vidriera bajo el arco. El agua refleja la otra mitad. ¿Puedes reconstruirla?',
+            'Beiratearen erdia aurkitu dut arkupean. Urak beste erdia islatzen du. Osatuko duzu?',
+            'I found half a stained-glass window under the arch. The river reflects the other half. Can you restore it?',
+          ),
+        ],
+        fork: t(
+          'Ya tenemos luz, profundidad y simetría. Tu propia vidriera será la pieza central de la galería. ¿Qué quieres reflejar?',
+          'Argia, sakontasuna eta simetria ditugu. Zure beiratea galeriaren erdian jarriko dugu. Zer islatu nahi duzu?',
+          'We have light, depth and symmetry. Your own window will hang in the gallery. What will it reflect?',
+        ),
+        choices: [
+          t('Alas de mariposa', 'Tximeleta hegoak', 'Butterfly wings'),
+          t('Reflejo en el río', 'Ibaiaren isla', 'River reflection'),
+        ],
+        endings: [
+          t(
+            'El puente despliega las alas. Margo cuelga tu obra en la galería y el sol pinta el camino.',
+            'Zubiak hegoak zabaldu ditu. Margok zure lana galerian jarri du eta eguzkiak bidea margotu du.',
+            'The bridge spreads its wings. Margo hangs your work in the gallery and sunlight paints the path.',
+          ),
+          t(
+            'El agua devuelve cada color. Margo lleva tu obra a la galería para que el río también pueda visitarla.',
+            'Urak kolore guztiak itzuli ditu. Margok zure lana galeriara eraman du, ibaiak ere ikus dezan.',
+            'The water returns every colour. Margo brings your window to the gallery so the river can visit too.',
+          ),
+        ],
+      };
     case 'historia':
       return {
         title: t('El reloj de Ortz', 'Ortzen erlojua', 'Ortz’s clock'),
         scenes: [
           t(
-            'El reloj del castillo ha dado trece campanadas. ¡Los siglos se han caído al suelo! Ayúdame a colocarlos antes de que suene otra vez.',
-            'Gazteluko erlojuak hamahiru kanpai jo ditu. Mendeak lurrera erori dira! Lagundu ordenatzen berriz jo baino lehen.',
-            'The castle clock struck thirteen. The centuries fell out! Help me put them back before it chimes again.',
+            '¡El reloj ha perdido su fecha! El archivo del castillo guarda cuatro documentos. Investiguemos cuándo apareció.',
+            'Erlojuak data galdu du! Gazteluko artxiboan lau agiri daude. Noiz agertu zen?',
+            'The clock lost its date! Four records in the castle archive may tell us when it appeared.',
           ),
           t(
-            '¡Tic! La aguja corta se mueve. La larga se ha enganchado en cuatro recuerdos. ¿En qué orden ocurrieron?',
-            'Tik! Orratz motza badabil. Luzea lau oroitzapenetan trabatu da. Zein ordenatan gertatu ziren?',
-            'Tick! The short hand moves. The long one is snagged on four memories. Which came first?',
+            'Dicen que una riada detuvo las agujas. ¿Cuántas personas lo vieron de verdad?',
+            'Uholde batek orratzak geldiarazi zituela diote. Zenbatek ikusi zuten?',
+            'They say a flood stopped the hands. How many people actually saw it?',
           ),
           t(
-            '¡Tac! Se abre una caja con cuatro fechas. Dos parecen contar hacia atrás. La más antigua abre la primera cerradura.',
-            'Tak! Kutxa batean lau data daude. Bik atzera egiten dutela dirudi. Zaharrenak lehen sarraila irekiko du.',
-            'Tock! A box opens on four dates. Two seem to run backwards. The oldest unlocks the first latch.',
+            'La placa parece antigua, pero algo no encaja en su historia. Busca en los registros de la torre.',
+            'Plakak zaharra dirudi, baina zerbait ez dator bat. Bilatu dorreko agirietan.',
+            'The plaque looks old, but something about its story does not add up. Check the tower records.',
           ),
         ],
         fork: t(
@@ -54,19 +96,19 @@ export function storyFor(id: AcademyId, lang: AppLanguage) {
         title: t('El cielo de bolsillo', 'Poltsikoko zerua', 'A pocket sky'),
         scenes: [
           t(
-            'Guardé un cielo diminuto en mi bolsillo para la fiesta. Al sacarlo, ¡los planetas salieron rodando por el observatorio!',
-            'Zeru txiki bat poltsikoan gorde dut jairako. Atera dudanean, planetak biraka joan dira behatokian zehar!',
-            'I packed a tiny sky in my pocket for the festival. When I pulled it out, planets rolled all over the observatory!',
+            'Quiero proyectar un cielo diminuto en la cúpula. Empecemos con una lámpara y una figura.',
+            'Zeru txiki bat proiektatu nahi dut kupulan. Has gaitezen lanpara eta irudi batekin.',
+            'I want to project a tiny sky onto the dome. Let’s start with a lamp and a cutout.',
           ),
           t(
-            'Ya giran, pero la Luna tapa el Sol entero. Creo que intercambié las lentes de aumento.',
-            'Biraka dabiltza, baina Ilargiak Eguzkia guztiz estaltzen du. Lupak nahastu ditut!',
-            'They spin again, but the Moon fills my whole sky. I think I mixed up the magnifying lenses.',
+            'La silueta se queda corta. Acerca o aleja la figura sin cambiar su tamaño.',
+            'Silueta txikiegia da. Hurbildu edo urrundu irudia tamaina aldatu gabe.',
+            'The silhouette falls short. Move the cutout without changing its size.',
           ),
           t(
-            '¡Hay vaho en el cristal! Una gota quiere volver al mar. Dibujemos su viaje para despejar el cielo.',
-            'Lurruna dago kristalean! Tanta batek itsasora itzuli nahi du. Marraztu haren bidaia zerua garbitzeko.',
-            'Mist on the glass! A drop wants to go home to the sea. Trace its journey to clear the sky.',
+            'Necesito que parezca tres veces mayor. Para saber qué causa el cambio, conservemos la misma figura.',
+            'Hiru aldiz handiagoa behar dut. Aldaketaren zergatia jakiteko, mantendu irudi bera.',
+            'I need it three times bigger. Keep the same cutout to find out what makes the difference.',
           ),
         ],
         fork: t(
@@ -93,19 +135,19 @@ export function storyFor(id: AcademyId, lang: AppLanguage) {
         title: t('La última abeja', 'Azken erlea', 'The last bee'),
         scenes: [
           t(
-            'Todas las abejas han vuelto a la colmena menos una. Oigo un zumbido en una semilla hueca. ¿Le damos un árbol donde descansar?',
-            'Erle guztiak itzuli dira erlauntzera, bat izan ezik. Burrunba entzun dut hazi huts batean. Zuhaitz bat haziko dugu atseden har dezan?',
-            'Every bee is back in the hive except one. I hear buzzing in a hollow seed. Shall we grow her a shady tree?',
+            'Una abeja no encuentra alimento. ¿Podemos devolverle un rincón del prado?',
+            'Erle batek ez du janaririk aurkitzen. Belardi zati bat itzuliko diogu?',
+            'A bee cannot find food. Can we restore a patch of meadow?',
           ),
           t(
-            'La abeja sale de su escondite. Busca a una amiga que era oruga ayer. ¿En qué se habrá convertido?',
-            'Erlea ezkutalekutik atera da. Atzo beldarra zen lagunaren bila dabil. Zer izango da orain?',
-            'Out she comes! She’s looking for a friend who used to be a caterpillar. What could her friend look like now?',
+            'El herrerillo también necesita refugio y comida para sus crías. Elige bien qué plantar.',
+            'Amilotxak babesa eta kumeentzako jana ere behar ditu. Aukeratu ondo zer landatu.',
+            'The blue tit needs shelter and food for its chicks too. Choose what to plant.',
           ),
           t(
-            'Su amiga dejó un mapa en una hoja mordida. Sigue las flechas de la comida y encontraremos el prado.',
-            'Lagunak mapa bat utzi du hosto koskatuan. Jarraitu janariaren geziei belardia aurkitzeko.',
-            'Her friend left a map on a nibbled leaf. Follow the food arrows to find the meadow.',
+            'El gavilán ha vuelto al valle. ¿Podrá vivir aquí si desaparecen los árboles?',
+            'Gabiraia haranera itzuli da. Hemen biziko da zuhaitzak desagertuz gero?',
+            'The sparrowhawk has returned. Can it live here if the trees disappear?',
           ),
         ],
         fork: t(
@@ -132,19 +174,19 @@ export function storyFor(id: AcademyId, lang: AppLanguage) {
         title: t('El molino de Lau', 'Lauren errota', 'Lau’s mill'),
         scenes: [
           t(
-            'Prometí pan para la fiesta y el molino se ha parado. ¡Por un solo kilo de más se atascan las aspas!',
-            'Jairako ogia agindu dut eta errota gelditu da. Kilo bakar bat sobera eta hegalak trabatu egiten dira!',
-            'I promised bread for the festival and the mill stopped. Just one extra kilo jams the sails!',
+            'El molino necesita trigo para el pan de la fiesta. Marca en el plano dónde vamos a sembrarlo.',
+            'Errotak garia behar du jaietako ogirako. Markatu planoan non erein.',
+            'The mill needs wheat for the festival bread. Mark where we should sow it.',
           ),
           t(
-            '¡Vuelve a girar! Pero han llegado tres familias más. Necesitamos otra tanda de harina.',
-            'Berriro biraka! Beste hiru familia etorri dira ordea. Irin gehiago behar dugu.',
-            'It turns again! But three more families just arrived. We need another batch of flour.',
+            'Hay que cercar los cultivos. Cada lado compartido nos ahorra madera.',
+            'Laboreak hesitu behar ditugu. Alde partekatu bakoitzak egurra aurrezten du.',
+            'We need a fence around the crops. Each shared side saves wood.',
           ),
           t(
-            'Mientras sube la masa, mira esas gallinas. ¡Van directas al trigo! Cerremos el huerto.',
-            'Orea harrotu bitartean, begira oiloei. Garira doaz! Itxi dezagun baratzea.',
-            'While the dough rises, look at those hens. Straight for the wheat! Let’s fence the garden.',
+            'Quiero dejar un hueco para la acequia. ¿Podemos cambiar la forma sin perder superficie de cultivo?',
+            'Ubiderako tartea utzi nahi dut. Forma alda dezakegu azalera galdu gabe?',
+            'Leave a gap for the irrigation channel. Can we change the shape without losing growing area?',
           ),
         ],
         fork: t(
@@ -171,19 +213,19 @@ export function storyFor(id: AcademyId, lang: AppLanguage) {
         title: t('La carta sin sello', 'Zigilurik gabeko gutuna', 'The unstamped letter'),
         scenes: [
           t(
-            'Esta carta es para Kimu. El viento se llevó el sello y parte de la dirección. Preguntemos dónde está.',
-            'Gutun hau Kimurentzat da. Haizeak zigilua eta helbidearen zati bat eraman ditu. Non dago Kimu?',
-            'This letter is for Kimu. The wind took the stamp and half the address. Let’s ask where Kimu is.',
+            'El viento se llevó parte de la dirección. Lee la postal y completa el mensaje.',
+            'Haizeak helbidearen zati bat eraman du. Irakurri postala eta osatu mezua.',
+            'The wind blew part of the address away. Read the postcard and complete the message.',
           ),
           t(
-            'Acaba de pasar por aquí. Alguien le vio doblar la esquina. ¿Cómo preguntamos adónde va?',
-            'Hemendik igaro berri da. Norbaitek izkina hartzen ikusi du. Nola galdetuko dugu nora doan?',
-            'Just missed Kimu! Someone saw a little green blur turn the corner. How do we ask where Kimu is going?',
+            'Una flecha en el sobre marca el camino. Fíjate en el destino de los viajeros.',
+            'Gutun azaleko geziak bidea markatzen du. Begiratu bidaiarien helmuga.',
+            'An arrow marks the route. Look where the travellers are going.',
           ),
           t(
-            'Hay dos juegos de huellas. Para saber cuáles son las de Kimu, averigua de dónde viene.',
-            'Bi arrasto daude. Kimurenak zein diren jakiteko, aurkitu nondik datorren.',
-            'Two sets of tracks! To spot Kimu’s, find out where Kimu came from.',
+            'Encontré otro sobre. Esta vez hay que indicar de dónde sale y adónde llega.',
+            'Beste gutun azal bat aurkitu dut. Adierazi nondik atera eta nora doan.',
+            'I found another envelope. This time give the starting point and the destination.',
           ),
         ],
         fork: t(
@@ -210,19 +252,19 @@ export function storyFor(id: AcademyId, lang: AppLanguage) {
         title: t('El eco tímido', 'Oihartzun lotsatia', 'The shy echo'),
         scenes: [
           t(
-            'Anoche el eco cantaba conmigo. Hoy se esconde en la bocina del quiosco. Prueba a llamarlo con tres notas.',
-            'Bart oihartzunak nirekin abestu zuen. Gaur kioskoko bozinan ezkutatu da. Deitu hiru notarekin.',
-            'Last night the echo sang with me. Today it’s hiding in the bandstand horn. Call it with three notes.',
+            'El eco se esconde en la bocina del quiosco. Prueba a llamarlo con tres notas.',
+            'Oihartzuna kioskoko bozinan ezkutatu da. Deitu hiru notarekin.',
+            'The echo is hiding in the bandstand horn. Call it with three notes.',
           ),
           t(
-            '¡Se asomó un poquito! Dice que le da vértigo subir tan alto. Dale una melodía que vuelva a casa.',
-            'Pixka bat agertu da! Hain gora igotzeak beldurra ematen dio. Jo etxera itzultzen den doinua.',
-            'It peeked out! It’s afraid of heights. Give it a tune that finds its way home.',
+            '¡Ya contesta! Quiere cantar la misma idea un poco más arriba.',
+            'Erantzun du! Ideia bera gorago abestu nahi du.',
+            'It answered! It wants to sing the same idea a little higher.',
           ),
           t(
-            'Ya se atreve a cantar. Antes de saltar coge impulso repitiendo el primer sonido. ¿Lo hacemos juntos?',
-            'Abestera ausartu da. Jauzi aurretik lehen soinua errepikatzen du indarra hartzeko. Elkarrekin?',
-            'It dares to sing! Before the leap it repeats the first sound for courage. Can we join in?',
+            'El eco ha descubierto un espejo musical. Cuando yo subo, él baja. ¿Puedes escribir su respuesta?',
+            'Oihartzunak musika ispilua aurkitu du. Ni gorantz joatean bera beherantz doa. Idatziko duzu erantzuna?',
+            'The echo found a musical mirror. When I go up, it goes down. Can you write its reply?',
           ),
         ],
         fork: t(
