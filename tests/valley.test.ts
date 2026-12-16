@@ -41,14 +41,14 @@ test('accept valid alternative sums, disallow reusing a sack', () => {
   assert.ok(matches(q, [1, 0]));
   assert.equal(matches({ ...q, target: 6 }, [0, 0]), false);
 });
-test('all 18 stars and one completion bonus, no repeat award', () => {
+test('all 21 stars and one completion bonus, no repeat award', () => {
   let p = fresh();
   for (const s of subjects.flatMap((id) => trail(id))) {
     p = solve(p, { day, stop: s, independent: true });
     p = solve(p, { day, stop: s, independent: true });
   }
-  assert.equal(p.totalPoints, 370);
-  assert.equal(p.coins, 170);
+  assert.equal(p.totalPoints, 415);
+  assert.equal(p.coins, 185);
   assert.equal(p.studyStreakDays, 1);
   assert.deepEqual(p.earnedBadges, ['valley_keeper']);
   for (const id of subjects) assert.equal(lights(p.journey, id), 3);

@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Apply } from '../workshop/Apply';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Atom,
   Building2,
@@ -21,6 +22,7 @@ import {
 } from 'lucide-react';
 import { AcademyId, AppLanguage } from '../types/world';
 import { AudioManager, InstrumentVoice } from '../systems/AudioManager';
+import { translator } from '../valley/puzzles';
 import { getUiCopy } from '../systems/i18n';
 
 interface WorldMiniGameModalProps {
@@ -156,7 +158,7 @@ interface MemoryCard {
   uid: string;
   pairId: string;
   text: string;
-  lang: 'eu' | 'es';
+  lang: 'eu' | 'es' | 'en';
   iconKey: 'sun' | 'mountain' | 'river' | 'forest' | 'star' | 'friend';
 }
 
@@ -174,11 +176,25 @@ const BIRA_PAIRS: {
   { id: 'friend', eu: 'Laguna', es: 'Amigo / Amiga', iconKey: 'friend' },
 ];
 
-function buildShuffledDeck(): MemoryCard[] {
+function buildShuffledDeck(language: AppLanguage): MemoryCard[] {
+  const translations: Record<MemoryCard['iconKey'], string> = {
+    sun: 'Sun',
+    mountain: 'Mountain',
+    river: 'River',
+    forest: 'Forest',
+    star: 'Star',
+    friend: 'Friend',
+  };
   const cards: MemoryCard[] = [];
   BIRA_PAIRS.forEach((p) => {
     cards.push({ uid: `${p.id}_eu`, pairId: p.id, text: p.eu, lang: 'eu', iconKey: p.iconKey });
-    cards.push({ uid: `${p.id}_es`, pairId: p.id, text: p.es, lang: 'es', iconKey: p.iconKey });
+    cards.push({
+      uid: `${p.id}_es`,
+      pairId: p.id,
+      text: language === 'en' ? translations[p.iconKey] : p.es,
+      lang: language === 'en' ? 'en' : 'es',
+      iconKey: p.iconKey,
+    });
   });
   for (let i = cards.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -228,11 +244,12 @@ const ZIENTZIA_ROUNDS: ScienceRound[] = [
     prompt: 'Cuando el agua hierve y se convierte en vapor invisible, está en estado...',
     options: ['Sólido', 'Líquido', 'Gaseoso', 'Cristalino'],
     answer: 'Gaseoso',
-    explanation: 'Al calentarse a 100 °C el agua líquida se evapora y pasa a gas.',
+    explanation:
+      'A presión atmosférica normal, el agua pura hierve a unos 100 °C. También puede evaporarse a temperaturas menores.',
   },
   {
     category: 'Energía Renovable',
-    prompt: '¿Cuál de estas fuentes de energía NO se agota y no contamina el aire?',
+    prompt: '¿Qué fuente se renueva de forma natural y produce electricidad sin quemar combustible?',
     options: ['Carbón', 'Energía eólica (viento)', 'Gasolina', 'Petróleo'],
     answer: 'Energía eólica (viento)',
     explanation: 'El viento gira los aerogeneradores y genera electricidad limpia.',
@@ -486,15 +503,15 @@ const HISTORIA_ROUNDS: HistoriaRound[] = [
       en: 'What historic feat did Basque navigator Juan Sebastián Elkano achieve in 1522 aboard Nao Victoria?',
     },
     options: {
-      es: ['Completar la primera vuelta al mundo por mar', 'Construir la primera pirámide', 'Inventar el teléfono móvil', 'Descubrir los rayos X'],
-      eu: ['Munduari itsasoz lehen bira osatzea', 'Lehen piramidea eraikitzea', 'Telefono mugikorra asmatzea', 'X izpiak aurkitzea'],
-      en: ['Complete humanity’s first sea circumnavigation of Earth', 'Build the first pyramid', 'Invent the smartphone', 'Discover X-rays'],
+      es: ['Completar la primera vuelta al mundo por mar', 'Llegar al polo sur por mar', 'Cruzar el Atlántico en solitario', 'Dar la vuelta al mundo sin escalas'],
+      eu: ['Munduari itsasoz lehen bira osatzea', 'Hego polora itsasoz iristea', 'Atlantikoa bakarrik zeharkatzea', 'Munduari bira geldialdirik gabe ematea'],
+      en: ['Complete humanity’s first sea circumnavigation of Earth', 'Reach the South Pole by sea', 'Cross the Atlantic alone', 'Sail around the world without a stop'],
     },
     answerIdx: 0,
     explanation: {
-      es: 'Partieron cinco naves y tras tres años navegando, Elkano demostró en la práctica que la Tierra es redonda.',
-      eu: 'Hiru urteko bidaia gogorraren ostean, Elkanok Lurra biribila dela frogatu zuen praktikoki.',
-      en: 'After a three-year ocean voyage, Elkano proved by sailing around the globe that Earth is round.',
+      es: 'De las cinco naves que salieron en 1519, solo la Victoria completó la vuelta al mundo. Regresó en 1522 al mando de Elkano.',
+      eu: '1519an irten ziren bost ontzietatik Victoriak bakarrik osatu zuen mundu bira. 1522an itzuli zen Elkanoren agindupean.',
+      en: 'Of the five ships that set out in 1519, only the Victoria completed the voyage around the world. It returned in 1522 under Elkano’s command.',
     },
   },
   {
@@ -600,7 +617,19 @@ export const WorldMiniGameModal: React.FC<WorldMiniGameModalProps> = ({
   const ui = getUiCopy(language);
 
   // Shared quiz/arcade state for Ku, Doinu, Zientzia
+  const t = translator(language);
   const [roundIdx, setRoundIdx] = useState(0);
+  const [misses, setMisses] = useState<number[]>([]);
+  const [review, setReview] = useState(false);
+  const audioTimers = useRef<number[]>([]);
+  const flipTimer = useRef<number>(0);
+  useEffect(
+    () => () => {
+      audioTimers.current.forEach(clearTimeout);
+      clearTimeout(flipTimer.current);
+    },
+    []
+  );
   const [correctCount, setCorrectCount] = useState(0);
   const [streak, setStreak] = useState(0);
   const [bestStreak, setBestStreak] = useState(0);
@@ -609,19 +638,26 @@ export const WorldMiniGameModal: React.FC<WorldMiniGameModalProps> = ({
   const [finished, setFinished] = useState(false);
 
   // Memory card state for Bira
-  const [deck, setDeck] = useState<MemoryCard[]>(() => buildShuffledDeck());
+  const [deck, setDeck] = useState<MemoryCard[]>(() => buildShuffledDeck(language));
   const [flippedUids, setFlippedUids] = useState<string[]>([]);
   const [matchedPairs, setMatchedPairs] = useState<string[]>([]);
   const [moves, setMoves] = useState(0);
   const [lockBoard, setLockBoard] = useState(false);
 
   const totalRounds = 6;
+  // Keep the order fixed while the pupil reads, change it on replay and on retrieval.
+  const [offset, setOffset] = useState(() => Math.floor(Math.random() * 12));
+  function options(items: string[]) {
+    const first = (offset + roundIdx + (review ? 1 : 0)) % items.length;
+    return items.slice(first).concat(items.slice(0, first));
+  }
 
   const playCurrentEarRound = useCallback((idx: number) => {
     const r = DOINU_ROUNDS[idx];
     if (!r) return;
-    r.notes.forEach((freq, nIdx) => {
-      window.setTimeout(() => {
+    audioTimers.current.forEach(clearTimeout);
+    audioTimers.current = r.notes.map((freq, nIdx) => {
+      return window.setTimeout(() => {
         AudioManager.playPianoNote(freq, 0.72, 0.36, r.voice);
       }, nIdx * r.spacingMs);
     });
@@ -637,14 +673,17 @@ export const WorldMiniGameModal: React.FC<WorldMiniGameModalProps> = ({
 
   const handleRestart = () => {
     AudioManager.playUiClick();
+    setOffset((n) => n + 1);
     setRoundIdx(0);
+    setMisses([]);
+    setReview(false);
     setCorrectCount(0);
     setStreak(0);
     setBestStreak(0);
     setSelectedOption(null);
     setFeedback(null);
     setFinished(false);
-    setDeck(buildShuffledDeck());
+    setDeck(buildShuffledDeck(language));
     setFlippedUids([]);
     setMatchedPairs([]);
     setMoves(0);
@@ -654,7 +693,8 @@ export const WorldMiniGameModal: React.FC<WorldMiniGameModalProps> = ({
   const finishGame = (scorePct: number) => {
     setFinished(true);
     AudioManager.playSuccess();
-    const xp = Math.max(60, Math.round(scorePct * 1.15));
+    if (!scorePct) return;
+    const xp = Math.round(scorePct * 1.15);
     onComplete(academyId, scorePct, xp);
   };
 
@@ -687,18 +727,18 @@ export const WorldMiniGameModal: React.FC<WorldMiniGameModalProps> = ({
               : ZIENTZIA_ROUNDS[roundIdx].explanation;
 
     const isOk = choice === correctAnswer;
-    let nextCorrect = correctCount;
+
     if (isOk) {
       AudioManager.playStarCollect();
-      nextCorrect = correctCount + 1;
-      setCorrectCount(nextCorrect);
-      const nextStreak = streak + 1;
+      if (!review) setCorrectCount((c) => c + 1);
+      const nextStreak = review ? 0 : streak + 1;
       setStreak(nextStreak);
       setBestStreak((b) => Math.max(b, nextStreak));
       setFeedback({ ok: true, text: `${ui.blitzExact} ${tipText}` });
     } else {
       AudioManager.playError();
       setStreak(0);
+      if (!review) setMisses((old) => [...old, roundIdx]);
       const wrongPrefix =
         language === 'eu'
           ? `Erantzun zuzena: "${correctAnswer}".`
@@ -707,16 +747,24 @@ export const WorldMiniGameModal: React.FC<WorldMiniGameModalProps> = ({
             : `La respuesta era "${correctAnswer}".`;
       setFeedback({ ok: false, text: `${wrongPrefix} ${tipText}` });
     }
+  };
 
-    window.setTimeout(() => {
-      if (roundIdx + 1 >= totalRounds) {
-        finishGame(Math.round((nextCorrect / totalRounds) * 100));
-      } else {
-        setRoundIdx((r) => r + 1);
-        setSelectedOption(null);
-        setFeedback(null);
+  // Let the player read the correction, then retrieve missed answers in a second pass.
+  const advance = () => {
+    if (!feedback || finished) return;
+    if (!review && roundIdx + 1 < totalRounds) setRoundIdx(roundIdx + 1);
+    else {
+      const remaining = !review ? misses : feedback.ok ? misses.slice(1) : [...misses.slice(1), roundIdx];
+      if (!remaining.length) {
+        finishGame(Math.round((correctCount * 100) / totalRounds));
+        return;
       }
-    }, 1450);
+      setReview(true);
+      setMisses(remaining);
+      setRoundIdx(remaining[0]);
+    }
+    setSelectedOption(null);
+    setFeedback(null);
   };
 
   const handleFlipCard = (card: MemoryCard) => {
@@ -744,10 +792,10 @@ export const WorldMiniGameModal: React.FC<WorldMiniGameModalProps> = ({
         if (nextMatched.length === BIRA_PAIRS.length) {
           const totalMoves = moves + 1;
           const scorePct = Math.max(70, Math.min(100, 100 - Math.max(0, totalMoves - 6) * 4));
-          window.setTimeout(() => finishGame(scorePct), 550);
+          finishGame(scorePct);
         }
       } else {
-        window.setTimeout(() => {
+        flipTimer.current = window.setTimeout(() => {
           setFlippedUids([]);
           setLockBoard(false);
         }, 820);
@@ -759,8 +807,8 @@ export const WorldMiniGameModal: React.FC<WorldMiniGameModalProps> = ({
     if (academyId === 'bira') {
       return Math.round((matchedPairs.length / BIRA_PAIRS.length) * 100);
     }
-    return Math.round(((finished ? totalRounds : roundIdx) / totalRounds) * 100);
-  }, [academyId, matchedPairs.length, finished, roundIdx]);
+    return Math.round(((finished || review ? totalRounds : roundIdx) / totalRounds) * 100);
+  }, [academyId, matchedPairs.length, finished, roundIdx, review]);
 
   return (
     <div
@@ -814,7 +862,9 @@ export const WorldMiniGameModal: React.FC<WorldMiniGameModalProps> = ({
             <span className="text-xs font-mono-num text-slate-300 shrink-0">
               {academyId === 'bira'
                 ? `${matchedPairs.length}/${BIRA_PAIRS.length} ${ui.minigamePairs}`
-                : `${ui.roundLabel} ${Math.min(totalRounds, roundIdx + 1)}/${totalRounds}`}
+                : review
+                  ? t('Repaso', 'Berrikuspena', 'Review') + ' · ' + misses.length
+                  : `${ui.roundLabel} ${Math.min(totalRounds, roundIdx + 1)}/${totalRounds}`}
             </span>
           </div>
 
@@ -842,6 +892,20 @@ export const WorldMiniGameModal: React.FC<WorldMiniGameModalProps> = ({
               </div>
               <div>
                 <h3 className="text-2xl font-bold text-white">{ui.minigameCompletedTitle}</h3>
+                {academyId !== 'bira' && (
+                  <p>
+                    {t('A la primera', 'Lehen saiakeran', 'First try')} · {correctCount}/{totalRounds}
+                  </p>
+                )}
+                {academyId !== 'bira' && correctCount === 0 && (
+                  <p>
+                    {t(
+                      'Repaso completado. Vuelve a jugar para ganar XP sin ayuda.',
+                      'Berrikuspena amaituta. Jokatu berriro laguntzarik gabe XP lortzeko.',
+                      'Review complete. Play again to earn XP without help.'
+                    )}
+                  </p>
+                )}
                 <p className="text-sm text-slate-300 mt-1">
                   {academyId === 'bira'
                     ? language === 'eu'
@@ -850,12 +914,13 @@ export const WorldMiniGameModal: React.FC<WorldMiniGameModalProps> = ({
                         ? `You matched all 6 Basque word pairs in ${moves} moves.`
                         : `Has emparejado las 6 palabras mágicas en euskera en ${moves} intentos.`
                     : language === 'eu'
-                      ? `${totalRounds} erronkatik ${correctCount} asmatu dituzu · Boladarik onena: ×${bestStreak}.`
+                      ? `Lehen saiakeran, ${totalRounds} erronkatik ${correctCount} · Boladarik onena ×${bestStreak}.`
                       : language === 'en'
-                        ? `You solved ${correctCount} of ${totalRounds} rounds · Best streak: ×${bestStreak}.`
-                        : `Has acertado ${correctCount} de ${totalRounds} retos · Mejor racha: ×${bestStreak}.`}
+                        ? `First try, ${correctCount} of ${totalRounds} · Best streak ×${bestStreak}.`
+                        : `A la primera, ${correctCount} de ${totalRounds} · Mejor racha de ×${bestStreak}.`}
                 </p>
               </div>
+              <Apply id={academyId} lang={language} />
               <div className="flex items-center justify-center gap-3 pt-2">
                 <button
                   type="button"
@@ -922,20 +987,15 @@ export const WorldMiniGameModal: React.FC<WorldMiniGameModalProps> = ({
 
               <div className="space-y-4">
                 <div className="p-4 rounded-xl bg-[#0d1720] border border-sky-400/25">
-                  <div className="text-xs font-semibold text-sky-300">
-                    Reto de Ingeniería #{roundIdx + 1}
-                  </div>
-                  <h3 className="text-xl font-bold text-white mt-1">
-                    {KU_ROUNDS[roundIdx].prompt}
-                  </h3>
+                  <div className="text-xs font-semibold text-sky-300">Reto de Ingeniería #{roundIdx + 1}</div>
+                  <h3 className="text-xl font-bold text-white mt-1">{KU_ROUNDS[roundIdx].prompt}</h3>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2.5">
-                  {KU_ROUNDS[roundIdx].options.map((opt) => {
+                  {options(KU_ROUNDS[roundIdx].options).map((opt) => {
                     const isPicked = selectedOption === opt;
                     const isAnswer = opt === KU_ROUNDS[roundIdx].answer;
-                    let cls =
-                      'bg-[#0e1821] border-white/12 hover:border-sky-400/70 text-white';
+                    let cls = 'bg-[#0e1821] border-white/12 hover:border-sky-400/70 text-white';
                     if (selectedOption) {
                       if (isAnswer) cls = 'bg-emerald-500/25 border-emerald-400 text-emerald-200';
                       else if (isPicked) cls = 'bg-rose-500/25 border-rose-400 text-rose-200';
@@ -975,10 +1035,23 @@ export const WorldMiniGameModal: React.FC<WorldMiniGameModalProps> = ({
                 <div>
                   <div className="text-xs font-semibold text-amber-300">
                     Desafío Auditivo #{roundIdx + 1}
+                    <details className="mt-1 text-slate-200">
+                      <summary>
+                        {t(
+                          'Ver frecuencias y timbre',
+                          'Ikusi maiztasunak eta tinbrea',
+                          'Show frequencies and tone'
+                        )}
+                      </summary>
+                      {DOINU_ROUNDS[roundIdx].notes.map((n) => Math.round(n)).join(' → ')} Hz ·{' '}
+                      {DOINU_ROUNDS[roundIdx].voice === 'txalaparta'
+                        ? t('Golpe seco y breve', 'Kolpe lehor eta laburra', 'Short, dry attack')
+                        : DOINU_ROUNDS[roundIdx].voice === 'crystal'
+                          ? t('Brillante y sostenido', 'Distiratsua eta luzea', 'Bright and sustained')
+                          : t('Ataque claro y suave caída', 'Hasiera argia eta amaiera leuna', 'Clear onset, soft decay')}
+                    </details>
                   </div>
-                  <h3 className="text-lg font-bold text-white mt-1">
-                    {DOINU_ROUNDS[roundIdx].prompt}
-                  </h3>
+                  <h3 className="text-lg font-bold text-white mt-1">{DOINU_ROUNDS[roundIdx].prompt}</h3>
                 </div>
                 <button
                   type="button"
@@ -991,11 +1064,10 @@ export const WorldMiniGameModal: React.FC<WorldMiniGameModalProps> = ({
               </div>
 
               <div className="grid grid-cols-1 gap-2.5">
-                {DOINU_ROUNDS[roundIdx].options.map((opt) => {
+                {options(DOINU_ROUNDS[roundIdx].options).map((opt) => {
                   const isPicked = selectedOption === opt;
                   const isAnswer = opt === DOINU_ROUNDS[roundIdx].answer;
-                  let cls =
-                    'bg-[#0e1821] border-white/12 hover:border-amber-400/70 text-white';
+                  let cls = 'bg-[#0e1821] border-white/12 hover:border-amber-400/70 text-white';
                   if (selectedOption) {
                     if (isAnswer) cls = 'bg-emerald-500/25 border-emerald-400 text-emerald-200';
                     else if (isPicked) cls = 'bg-rose-500/25 border-rose-400 text-rose-200';
@@ -1031,9 +1103,11 @@ export const WorldMiniGameModal: React.FC<WorldMiniGameModalProps> = ({
             /* ==================== BIRA: MEMORIA MÁGICA EN EUSKERA ==================== */
             <div className="space-y-4">
               <p className="text-xs text-slate-300">
-                Voltea las runas del bosque y encuentra cada pareja de palabra en{' '}
-                <span className="text-emerald-300 font-semibold">Euskera</span> con su significado en{' '}
-                <span className="text-amber-300 font-semibold">Castellano</span>.
+                {t(
+                  'Empareja cada palabra en euskera con su significado en castellano.',
+                  'Lotu euskarazko hitz bakoitza gaztelaniazko esanahiarekin.',
+                  'Match each Basque word to its English meaning.'
+                )}
               </p>
 
               <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
@@ -1055,14 +1129,14 @@ export const WorldMiniGameModal: React.FC<WorldMiniGameModalProps> = ({
                     >
                       {isOpen ? (
                         <>
-                          {renderPairIcon(card.iconKey)}
+                          {isMatched && renderPairIcon(card.iconKey)}
                           <span className="text-sm font-bold leading-tight">{card.text}</span>
                           <span
                             className={`text-[10px] font-semibold uppercase tracking-wider ${
                               card.lang === 'eu' ? 'text-emerald-300' : 'text-amber-300'
                             }`}
                           >
-                            {card.lang === 'eu' ? 'Euskera' : 'Español'}
+                            {card.lang === 'eu' ? 'Euskara' : card.lang === 'en' ? 'English' : 'Español'}
                           </span>
                         </>
                       ) : (
@@ -1089,11 +1163,11 @@ export const WorldMiniGameModal: React.FC<WorldMiniGameModalProps> = ({
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {NATURA_ROUNDS[roundIdx].options[language].map((opt, oIdx) => {
+                {options(NATURA_ROUNDS[roundIdx].options[language]).map((opt) => {
                   const isPicked = selectedOption === opt;
-                  const isAnswer = oIdx === NATURA_ROUNDS[roundIdx].answerIdx;
-                  let cls =
-                    'bg-[#0e1821] border-white/12 hover:border-emerald-400/70 text-white';
+                  const isAnswer =
+                    opt === NATURA_ROUNDS[roundIdx].options[language][NATURA_ROUNDS[roundIdx].answerIdx];
+                  let cls = 'bg-[#0e1821] border-white/12 hover:border-emerald-400/70 text-white';
                   if (selectedOption) {
                     if (isAnswer) cls = 'bg-emerald-500/25 border-emerald-400 text-emerald-200';
                     else if (isPicked) cls = 'bg-rose-500/25 border-rose-400 text-rose-200';
@@ -1138,11 +1212,11 @@ export const WorldMiniGameModal: React.FC<WorldMiniGameModalProps> = ({
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {HISTORIA_ROUNDS[roundIdx].options[language].map((opt, oIdx) => {
+                {options(HISTORIA_ROUNDS[roundIdx].options[language]).map((opt) => {
                   const isPicked = selectedOption === opt;
-                  const isAnswer = oIdx === HISTORIA_ROUNDS[roundIdx].answerIdx;
-                  let cls =
-                    'bg-[#0e1821] border-white/12 hover:border-amber-400/70 text-white';
+                  const isAnswer =
+                    opt === HISTORIA_ROUNDS[roundIdx].options[language][HISTORIA_ROUNDS[roundIdx].answerIdx];
+                  let cls = 'bg-[#0e1821] border-white/12 hover:border-amber-400/70 text-white';
                   if (selectedOption) {
                     if (isAnswer) cls = 'bg-emerald-500/25 border-emerald-400 text-emerald-200';
                     else if (isPicked) cls = 'bg-rose-500/25 border-rose-400 text-rose-200';
@@ -1181,17 +1255,14 @@ export const WorldMiniGameModal: React.FC<WorldMiniGameModalProps> = ({
                 <div className="text-xs font-semibold text-cyan-300">
                   {ZIENTZIA_ROUNDS[roundIdx].category} · #{roundIdx + 1}
                 </div>
-                <h3 className="text-lg font-bold text-white mt-1">
-                  {ZIENTZIA_ROUNDS[roundIdx].prompt}
-                </h3>
+                <h3 className="text-lg font-bold text-white mt-1">{ZIENTZIA_ROUNDS[roundIdx].prompt}</h3>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {ZIENTZIA_ROUNDS[roundIdx].options.map((opt) => {
+                {options(ZIENTZIA_ROUNDS[roundIdx].options).map((opt) => {
                   const isPicked = selectedOption === opt;
                   const isAnswer = opt === ZIENTZIA_ROUNDS[roundIdx].answer;
-                  let cls =
-                    'bg-[#0e1821] border-white/12 hover:border-cyan-400/70 text-white';
+                  let cls = 'bg-[#0e1821] border-white/12 hover:border-cyan-400/70 text-white';
                   if (selectedOption) {
                     if (isAnswer) cls = 'bg-emerald-500/25 border-emerald-400 text-emerald-200';
                     else if (isPicked) cls = 'bg-rose-500/25 border-rose-400 text-rose-200';
@@ -1223,6 +1294,18 @@ export const WorldMiniGameModal: React.FC<WorldMiniGameModalProps> = ({
                 </div>
               )}
             </div>
+          )}
+          {feedback && !finished && (
+            <button
+              type="button"
+              className="w-full rounded-xl bg-emerald-300 px-4 py-3 font-bold text-slate-950"
+              onClick={advance}
+            >
+              {review && !feedback.ok
+                ? t('Intentar de nuevo', 'Saiatu berriro', 'Try again')
+                : t('Continuar', 'Jarraitu', 'Continue')}{' '}
+              →
+            </button>
           )}
         </div>
       </div>

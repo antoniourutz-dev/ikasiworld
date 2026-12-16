@@ -41,15 +41,15 @@ const BIOSPHERE_CHALLENGES: BiosphereChallenge[] = [
       },
       {
         id: 'b',
-        es: 'Solo oscuridad y piedras secas',
-        eu: 'Iluntasuna eta harri lehorrak bakarrik',
-        en: 'Only darkness and dry stones',
+        es: 'Luz solar + agua de las raíces + oxígeno del aire',
+        eu: 'Eguzki-argia + sustraietako ura + aireko oxigenoa',
+        en: 'Sunlight + water from roots + oxygen from air',
       },
       {
         id: 'c',
-        es: 'Nieve helada y viento fuerte',
-        eu: 'Elur izoztua eta haize zakarra',
-        en: 'Frozen snow and heavy wind',
+        es: 'Luz solar + minerales del suelo + oxígeno del aire',
+        eu: 'Eguzki-argia + lurreko mineralak + aireko oxigenoa',
+        en: 'Sunlight + soil minerals + oxygen from air',
       },
     ],
     correctId: 'a',
@@ -68,9 +68,9 @@ const BIOSPHERE_CHALLENGES: BiosphereChallenge[] = [
       en: 'The Sun warms the sea and water vapor rises into cool air. Which step creates clouds?',
     },
     options: [
-      { id: 'a', es: 'Erosión', eu: 'Higadura', en: 'Erosion' },
+      { id: 'a', es: 'Evaporación', eu: 'Lurrunketa', en: 'Evaporation' },
       { id: 'b', es: 'Condensación', eu: 'Kondentsazioa', en: 'Condensation' },
-      { id: 'c', es: 'Polinización', eu: 'Polinizazioa', en: 'Pollination' },
+      { id: 'c', es: 'Precipitación', eu: 'Prezipitazioa', en: 'Precipitation' },
     ],
     correctId: 'b',
     takeaway: {
@@ -90,28 +90,28 @@ const BIOSPHERE_CHALLENGES: BiosphereChallenge[] = [
     options: [
       {
         id: 'a',
-        es: 'Hierba (Productor) → Conejo (Herbívoro) → Zorro (Carnívoro) → Hongos (Descomponedor)',
-        eu: 'Belarra (Ekoizlea) → Untxia (Belarjalea) → Azeria (Haragijalea) → Onddoak (Deskonposatzailea)',
-        en: 'Grass (Producer) → Rabbit (Herbivore) → Fox (Carnivore) → Fungi (Decomposer)',
+        es: 'Hierba → Conejo → Zorro → Hongos',
+        eu: 'Belarra → Untxia → Azeria → Onddoak',
+        en: 'Grass → Rabbit → Fox → Fungi',
       },
       {
         id: 'b',
-        es: 'Zorro → Hierba → Hongos → Conejo',
-        eu: 'Azeria → Belarra → Onddoak → Untxia',
-        en: 'Fox → Grass → Fungi → Rabbit',
+        es: 'Hongos → Zorro → Conejo → Hierba',
+        eu: 'Onddoak → Azeria → Untxia → Belarra',
+        en: 'Fungi → Fox → Rabbit → Grass',
       },
       {
         id: 'c',
-        es: 'Hongos → Zorro → Conejo → Sol',
-        eu: 'Onddoak → Azeria → Untxia → Eguzkia',
-        en: 'Fungi → Fox → Rabbit → Sun',
+        es: 'Hierba → Zorro → Conejo → Hongos',
+        eu: 'Belarra → Azeria → Untxia → Onddoak',
+        en: 'Grass → Fox → Rabbit → Fungi',
       },
     ],
     correctId: 'a',
     takeaway: {
-      es: 'La energía fluye siempre desde los productores hacia los consumidores y los descomponedores cierran el ciclo.',
-      eu: 'Energia beti doa ekoizleetatik kontsumitzaileetara, eta deskonposatzaileek zikloa ixten dute.',
-      en: 'Energy always flows from producers to consumers, and decomposers return nutrients to the soil.',
+      es: 'La hierba capta luz, el conejo come hierba y el zorro come conejos. Los hongos aprovechan restos de todos ellos. Los nutrientes se reciclan y parte de la energía se disipa como calor.',
+      eu: 'Belarrak argia hartzen du, untxiak belarra jaten du eta azeriak untxiak. Onddoek guztien hondarrak baliatzen dituzte. Mantenugaiak birziklatzen dira eta energiaren zati bat bero gisa galtzen da.',
+      en: 'Grass captures light, rabbits eat grass and foxes eat rabbits. Fungi break down remains from all three. Nutrients cycle and some energy dissipates as heat.',
     },
   },
   {
@@ -131,22 +131,22 @@ const BIOSPHERE_CHALLENGES: BiosphereChallenge[] = [
       },
       {
         id: 'b',
-        es: 'Porque fabrican piedras para las montañas',
-        eu: 'Mendietarako harriak egiten dituztelako',
-        en: 'Because they carve rocks for mountains',
+        es: 'Porque llevan néctar al centro de cada flor para fecundarla',
+        eu: 'Lorea ernaltzeko nektarra haren erdira eramaten dutelako',
+        en: 'They fertilise each flower by bringing nectar to its centre',
       },
       {
         id: 'c',
-        es: 'Porque detienen la lluvia',
-        eu: 'Euria gelditzen dutelako',
-        en: 'Because they stop rainfall',
+        es: 'Porque transportan semillas de una flor a otra antes de que haya frutos',
+        eu: 'Fruituak sortu aurretik haziak lore batetik bestera eramaten dituztelako',
+        en: 'They transfer seeds between flowers before fruit develops',
       },
     ],
     correctId: 'a',
     takeaway: {
-      es: 'Más del 75% de las plantas con flor y gran parte de las frutas que comemos dependen de los polinizadores.',
-      eu: 'Loredun landareen %75 baino gehiago eta jaten ditugun fruitu asko polinizatzaileen mende daude.',
-      en: 'Over 75% of flowering plants and many of the fruits we eat depend on pollinators.',
+      es: 'El néctar sirve de alimento. El polen que viaja con el insecto puede llegar a otra flor de la misma especie y hacer posible la fecundación. Las semillas se forman después.',
+      eu: 'Nektarra elikagaia da. Intsektuak daraman polena espezie bereko beste lore batera irits daiteke eta ernalketa ahalbidetu. Haziak gero sortzen dira.',
+      en: 'Nectar provides food. Pollen carried by the insect can reach another flower of the same species and make fertilisation possible. Seeds develop later.',
     },
   },
   {
@@ -158,14 +158,14 @@ const BIOSPHERE_CHALLENGES: BiosphereChallenge[] = [
       en: 'Atlantic salmon swim back from the ocean to spawn. Which clean habitat do they need?',
     },
     options: [
-      { id: 'a', es: 'Un desierto de dunas secas', eu: 'Duna lehorreko basamortu bat', en: 'A dry sandy desert' },
+      { id: 'a', es: 'Un brazo de río estancado y con poco oxígeno', eu: 'Oxigeno gutxiko ibaiadar geldia', en: 'A stagnant river channel with little oxygen' },
       {
         id: 'b',
         es: 'Un río de montaña limpio, oxigenado y sin obstáculos',
         eu: 'Mendiko ibai garbi, oxigenatu eta oztoporik gabea',
         en: 'A clean, oxygen-rich mountain river free of barriers',
       },
-      { id: 'c', es: 'Un volcán activo', eu: 'Sumendi aktibo bat', en: 'An active volcano' },
+      { id: 'c', es: 'Un arroyo limpio tras una presa que impide el paso', eu: 'Igarobiderik gabeko presa baten atzeko erreka garbia', en: 'A clean stream above a dam that blocks all passage' },
     ],
     correctId: 'b',
     takeaway: {
@@ -182,6 +182,8 @@ export const NaturaGame: React.FC<NaturaGameProps> = ({
   onComplete,
   onOpenExplainer,
 }) => {
+  // Keep the order stable during a retry and change it for the next round.
+  const [offset, setOffset] = useState(() => Math.floor(Math.random() * 3));
   const [idx, setIdx] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [assisted, setAssisted] = useState(false);
@@ -191,6 +193,8 @@ export const NaturaGame: React.FC<NaturaGameProps> = ({
   const [finished, setFinished] = useState(false);
 
   const stage = BIOSPHERE_CHALLENGES[idx];
+  const shift = (offset + idx * 2) % stage.options.length;
+  const options = stage.options.slice(shift).concat(stage.options.slice(0, shift));
   const isCorrect = selected === stage.correctId;
 
   const clue = [
@@ -231,12 +235,13 @@ export const NaturaGame: React.FC<NaturaGameProps> = ({
     } else {
       const score = Math.round((correctCount / BIOSPHERE_CHALLENGES.length) * 100);
       setFinished(true);
-      onComplete(score, score >= 60 ? 'avanzado' : 'basico');
+      if (score > 0) onComplete(score, score >= 60 ? 'avanzado' : 'basico');
     }
   };
 
   const handleRestart = () => {
     AudioManager.playUiClick();
+    setOffset((n) => (n + 1) % 3);
     setIdx(0);
     setSelected(null);
     setCorrectCount(0);
@@ -250,7 +255,7 @@ export const NaturaGame: React.FC<NaturaGameProps> = ({
 
   return (
     <div className="p-6 space-y-5">
-      <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/10 pb-4">
         <div>
           <p className="text-xs font-medium text-emerald-400">
             {pick(language, 'Natura · Valle de la Biosfera', 'Natura · Biosferaren Harana', 'Natura · Biosphere Valley')} ·{' '}
@@ -350,7 +355,7 @@ export const NaturaGame: React.FC<NaturaGameProps> = ({
           </div>
 
           <div className="grid grid-cols-1 gap-2.5">
-            {stage.options.map((opt) => {
+            {options.map((opt) => {
               const chosen = selected === opt.id;
               const isAns = opt.id === stage.correctId;
               let cls = 'bg-[#0e1821] border-white/12 text-slate-100 hover:border-emerald-400/60';
@@ -399,7 +404,7 @@ export const NaturaGame: React.FC<NaturaGameProps> = ({
               >
                 {!isCorrect ? pick(language,'Intentarlo de nuevo','Saiatu berriro','Try again') : idx + 1 < BIOSPHERE_CHALLENGES.length
                   ? pick(language, 'Siguiente reto', 'Hurrengo erronka', 'Next challenge')
-                  : pick(language, 'Ver recompensa', 'Ikusi saria', 'Claim reward')}
+                  : pick(language, 'Ver resultado', 'Ikusi emaitza', 'See result')}
               </button>
             </div>
           )}

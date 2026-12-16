@@ -1,3 +1,4 @@
+import { restoreGallery } from '../valley/mosaic';
 import { restoreLanterns } from '../valley/finales';
 import { restoreAtlas } from './Atlas';
 import { restoreSong } from './WaterSong';
@@ -14,7 +15,7 @@ import { restoreJourney } from '../valley/learning';
 export const WELCOME_QUEST_ID = 'ikasigune_ongietorri';
 
 const STORAGE_KEY = 'ikasigune_world_v01_state';
-const CURRENT_VERSION = 5;
+const CURRENT_VERSION = 6;
 
 function createEmptyActivity(id: AcademyId) {
   return {
@@ -81,6 +82,7 @@ export function createInitialGameState(): SavedGameState {
       homeTheme: 'bosque',
     },
     pedagogical: {
+      gallery: {},
       lanterns: {},
       activities: {
         ku: createEmptyActivity('ku'),
@@ -229,6 +231,7 @@ export class ProgressManager {
           waterSong: restoreSong(parsed.pedagogical?.waterSong),
           atlas: restoreAtlas(parsed.pedagogical?.atlas),
           journey,
+          gallery: restoreGallery(parsed.pedagogical?.gallery),
           lanterns: restoreLanterns(parsed.pedagogical?.lanterns, journey.cleared),
           coins:
             typeof parsed.pedagogical?.coins === 'number'

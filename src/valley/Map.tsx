@@ -1,7 +1,9 @@
+import { lesson } from '../workshop/lessons';
 import { Concert } from './Concert';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import {
   Castle,
+  Palette,
   Moon,
   Sun,
   Footprints,
@@ -25,7 +27,7 @@ import {
   Gem,
   Award,
 } from 'lucide-react';
-import type { AcademyId, AppLanguage, SavedGameState, UserPreferences } from '../types/world';
+import type { WorldId, AppLanguage, SavedGameState, UserPreferences } from '../types/world';
 import { AudioManager } from '../systems/AudioManager';
 import { LANGUAGE_META, nextLanguage } from '../systems/i18n';
 import {
@@ -49,6 +51,7 @@ import { Portrait } from '../ui/AtlasBook';
 import './valley.css';
 
 export const landmarks = {
+  arte: { Icon: Palette, color: '#cf3672', x: 51, y: 48, mx: 50, my: 39.5 },
   historia: { Icon: Castle, color: '#df6239', x: 20, y: 38, mx: 26, my: 28 },
   zientzia: { Icon: Telescope, color: '#247ed6', x: 51, y: 24, mx: 74, my: 28 },
   natura: { Icon: Leaf, color: '#229b52', x: 82, y: 41, mx: 26, my: 52 },
@@ -138,7 +141,7 @@ export function ValleyMap({
   state: SavedGameState;
   onAtlas: () => void;
   onProgress: (progress: SavedGameState['pedagogical']) => void;
-  onPlay: (subject: AcademyId | 'daily') => void;
+  onPlay: (subject: WorldId | 'daily', reviewLevel?: number) => void;
   onEnter: (story?: boolean) => void;
   onPrefs: (prefs: Partial<UserPreferences>) => void;
 }) {
@@ -192,7 +195,7 @@ export function ValleyMap({
           </h1>
           <button
             className="v-festival"
-            aria-label={festival + ' · ' + lit + '/6'}
+            aria-label={festival + ' · ' + lit + '/' + subjects.length}
             onClick={() => {
               AudioManager.playKimuChirp();
               setGuide(true);
@@ -200,7 +203,9 @@ export function ValleyMap({
           >
             <Lantern lit />
             <span>{festival}</span>
-            <b>{lit}/6</b>
+            <b>
+              {lit}/{subjects.length}
+            </b>
           </button>
           <div className="v-tools">
             <button
@@ -223,7 +228,7 @@ export function ValleyMap({
               <span>{p.totalPoints} XP</span>
               <i />
               <Gem />
-              {done}/6
+              {done}/{subjects.length}
             </button>
             <button
               aria-label={t('Idioma', 'Hizkuntza', 'Language') + ' · ' + LANGUAGE_META[lang].nativeName}
@@ -252,7 +257,9 @@ export function ValleyMap({
           return (
             <button
               key={id}
-              className={'v-pin' + (count === levels ? ' is-lit' : '') + (isLit ? ' has-lantern' : '')}
+              className={
+                'v-pin v-pin-' + id + (count === levels ? ' is-lit' : '') + (isLit ? ' has-lantern' : '')
+              }
               style={
                 {
                   '--accent': color,
@@ -266,7 +273,7 @@ export function ValleyMap({
               onClick={() => onPlay(id)}
             >
               <span className="v-peek">
-                <Portrait i={worlds.indexOf(id)} />
+                <Portrait i={id === 'arte' ? 'arte' : worlds.indexOf(id)} />
                 {story.title}
               </span>
               {isLit && <Lantern lit />}
@@ -317,11 +324,11 @@ export function ValleyMap({
               <div className="v-intro">
                 <Kimu />
                 <p>
-                  {lit === 6
+                  {lit === subjects.length
                     ? t(
-                        '¡Ya brillan los seis faroles! En la plaza 3D bailan sobre la fuente. Vuelve a un cuento para descubrir su otro final.',
-                        'Sei farolak piztu dira! 3D plazako iturri gainean dabiltza dantzan. Itzuli ipuin batera beste amaiera ezagutzeko.',
-                        'All six lanterns are dancing over the fountain in the 3D plaza! Revisit a story to discover its other ending.',
+                        '¡Ya brillan los siete faroles! En la plaza 3D bailan sobre la fuente. Vuelve a un cuento para descubrir su otro final.',
+                        'Zazpi farolak piztu dira! 3D plazako iturri gainean dabiltza dantzan. Itzuli ipuin batera beste amaiera ezagutzeko.',
+                        'All seven lanterns are dancing over the fountain in the 3D plaza! Revisit a story to discover its other ending.',
                       )
                     : t(
                         'Esta noche hay fiesta, pero la plaza está a oscuras. Elige un cuento, reúne sus tres estrellas y decide cómo encender el farol.',
@@ -344,7 +351,7 @@ export function ValleyMap({
                         onPlay(id);
                       }}
                     >
-                      <Portrait i={worlds.indexOf(id)} />
+                      <Portrait i={id === 'arte' ? 'arte' : worlds.indexOf(id)} />
                       <span>
                         {story.title}
                         <small>
@@ -449,13 +456,13 @@ export function ValleyMap({
                 })}
               </div>
               <h2>
-                {done === 6 ? (
+                {done === subjects.length ? (
                   <>
                     <Award />
                     {t('Guardián del valle', 'Haraneko zaindaria', 'Valley keeper')}
                   </>
                 ) : (
-                  t('Las seis luces del valle', 'Haraneko sei argiak', 'Six lights of the valley')
+                  t('Las siete luces del valle', 'Haraneko zazpi argiak', 'Seven lights of the valley')
                 )}
               </h2>
               <p>
@@ -471,13 +478,17 @@ export function ValleyMap({
                   const records = trail(id)
                     .map((s) => journey.review[stopId(s)])
                     .filter(Boolean);
-                  const due = records.some((r) => r.due <= day);
+                  const due = trail(id)
+                    .filter(
+                      (s) => journey.cleared.includes(stopId(s)) && journey.review[stopId(s)]?.due <= day,
+                    )
+                    .sort((a, b) => journey.review[stopId(a)].due - journey.review[stopId(b)].due)[0];
                   return (
                     <button
                       key={id}
                       onClick={() => {
                         setBook(false);
-                        onPlay(id);
+                        onPlay(id, due?.level);
                       }}
                     >
                       <Icon color={color} />
@@ -485,7 +496,11 @@ export function ValleyMap({
                         {labels[id]}
                         <small>
                           {due
-                            ? t('Repaso pendiente', 'Berrikusteko', 'Review due')
+                            ? t('Repasar', 'Berrikusi', 'Review') +
+                              ' · ' +
+                              lesson(due, lang).title +
+                              ' · ' +
+                              (due.level + 1)
                             : records.length
                               ? t('Sin ayuda', 'Laguntzarik gabe', 'Unaided') +
                                 ' · ' +

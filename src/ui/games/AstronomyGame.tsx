@@ -341,19 +341,23 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
       setMistakes(nextMistakes);
       setTeleFeedback({
         ok: false,
-        text: `El telescopio apuntaba a ${currentTeleTarget.name}. ${currentTeleTarget.fact}`,
+        text: `Has elegido ${planet.name}. ${planet.fact} Vuelve a comparar con la pista del telescopio.`,
       });
     }
+  };
 
-    window.setTimeout(() => {
-      if (teleIdx + 1 < telescopeTargets.length) {
-        setTeleIdx((i) => i + 1);
-        setTelePicked(null);
-        setTeleFeedback(null);
-      } else {
-        finishAstronomy(nextMistakes);
-      }
-    }, 1500);
+  const nextObservation = () => {
+    if (!teleFeedback?.ok) {
+      setTelePicked(null);
+      setTeleFeedback(null);
+      return;
+    }
+    if (teleIdx + 1 === telescopeTargets.length) finishAstronomy(mistakes);
+    else {
+      setTeleIdx((i) => i + 1);
+      setTelePicked(null);
+      setTeleFeedback(null);
+    }
   };
 
   const handleRestart = () => {
@@ -440,9 +444,7 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
                     }
                   }}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
-                    active
-                      ? 'bg-indigo-400 text-slate-950'
-                      : 'text-slate-300 hover:bg-white/10'
+                    active ? 'bg-indigo-400 text-slate-950' : 'text-slate-300 hover:bg-white/10'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -472,7 +474,7 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
                         cy={(i * 61 + 29) % 420}
                         r={i % 4 === 0 ? 1.5 : 0.9}
                         fill="#e0f2fe"
-                        opacity={0.35 + ((i % 5) * 0.12)}
+                        opacity={0.35 + (i % 5) * 0.12}
                       />
                     ))}
 
@@ -556,14 +558,7 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
                     <circle cx="210" cy="210" r="24" fill="#f97316" opacity="0.22" />
                     <circle cx="210" cy="210" r="18" fill="#facc15" />
                     <circle cx="206" cy="206" r="7" fill="#fef9c3" opacity="0.7" />
-                    <text
-                      x="210"
-                      y="214"
-                      textAnchor="middle"
-                      fill="#7c2d12"
-                      fontSize="9"
-                      fontWeight="800"
-                    >
+                    <text x="210" y="214" textAnchor="middle" fill="#7c2d12" fontSize="9" fontWeight="800">
                       SOL
                     </text>
                   </svg>
@@ -649,7 +644,8 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
               <div className="p-4 rounded-xl bg-[#0a131f] border border-indigo-400/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <div className="text-xs font-semibold text-indigo-300">
-                    Reto Lunar {moonIdx + 1}/{MOON_CHALLENGES.length} · Objetivo: {currentMoonChallenge.phaseName}
+                    Reto Lunar {moonIdx + 1}/{MOON_CHALLENGES.length} · Objetivo:{' '}
+                    {currentMoonChallenge.phaseName}
                   </div>
                   <p className="text-sm text-slate-200 mt-0.5">{currentMoonChallenge.description}</p>
                 </div>
@@ -716,9 +712,7 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
 
                 {/* Earth Observer View of the Moon */}
                 <div className="rounded-xl border border-white/10 bg-[#0a131f] p-4 flex flex-col items-center justify-between text-center">
-                  <div className="text-xs font-semibold text-slate-300">
-                    Así se ve desde la Tierra
-                  </div>
+                  <div className="text-xs font-semibold text-slate-300">Así se ve desde la Tierra</div>
                   <svg viewBox="0 0 120 120" className="w-28 h-28 my-1">
                     <circle cx="60" cy="60" r="46" fill="#1e293b" stroke="#475569" strokeWidth="2" />
                     {/* Approximate sunlit phase disc */}
@@ -731,13 +725,7 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
                       <circle cx="60" cy="60" r="45" fill="#f8fafc" />
                     ) : illuminationPct <= 8 ? null : (
                       <g clipPath="url(#moonClip)">
-                        <rect
-                          x={isWaxing ? 60 : 15}
-                          y="15"
-                          width="45"
-                          height="90"
-                          fill="#f8fafc"
-                        />
+                        <rect x={isWaxing ? 60 : 15} y="15" width="45" height="90" fill="#f8fafc" />
                         <ellipse
                           cx="60"
                           cy="60"
@@ -749,7 +737,8 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
                     )}
                   </svg>
                   <div className="text-xs text-slate-400">
-                    Superficie iluminada: <span className="text-white font-mono-num font-bold">{illuminationPct}%</span>
+                    Superficie iluminada:{' '}
+                    <span className="text-white font-mono-num font-bold">{illuminationPct}%</span>
                   </div>
                 </div>
               </div>
@@ -854,7 +843,8 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
                   const isAnswer = opt.id === currentTeleTarget.id;
                   let cls = 'bg-[#122131] border-white/12 hover:border-cyan-400 text-white';
                   if (telePicked) {
-                    if (isAnswer) cls = 'bg-emerald-500/25 border-emerald-400 text-emerald-200';
+                    if (isAnswer && teleFeedback?.ok)
+                      cls = 'bg-emerald-500/25 border-emerald-400 text-emerald-200';
                     else if (isPicked) cls = 'bg-rose-500/25 border-rose-400 text-rose-200';
                     else cls = 'bg-[#122131] border-white/5 text-slate-500';
                   }
@@ -890,6 +880,12 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
                   }`}
                 >
                   {teleFeedback.text}
+                  <button
+                    className="block mt-3 bg-cyan-300 rounded-lg py-2 px-4 text-slate-950 font-semibold"
+                    onClick={nextObservation}
+                  >
+                    {teleFeedback.ok ? 'Continuar →' : 'Volver a observar'}
+                  </button>
                 </div>
               )}
             </div>
@@ -903,8 +899,8 @@ export const AstronomyGame: React.FC<AstronomyGameProps> = ({ onClose, onComplet
               <div>
                 <h3 className="text-2xl font-bold text-white">¡Misión de Astronomía completada!</h3>
                 <p className="text-sm text-slate-300 mt-1">
-                  Has ordenado los 8 planetas, dominado las Fases Lunares y calibrado el telescopio · Precisión:{' '}
-                  <span className="font-mono-num text-cyan-300 font-bold">{finalScore}%</span>
+                  Has ordenado los 8 planetas, dominado las Fases Lunares y calibrado el telescopio ·
+                  Precisión: <span className="font-mono-num text-cyan-300 font-bold">{finalScore}%</span>
                 </p>
               </div>
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-500/20 border border-indigo-400/40 text-xs font-semibold text-indigo-200">

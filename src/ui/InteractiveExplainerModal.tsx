@@ -1,3 +1,4 @@
+import { Apply } from '../workshop/Apply';
 import React, { useEffect, useState } from 'react';
 import { ArrowRight, BookOpen, CheckCircle2, FlaskConical, X } from 'lucide-react';
 import { AcademyId, AppLanguage } from '../types/world';
@@ -257,6 +258,7 @@ export const InteractiveExplainerModal: React.FC<InteractiveExplainerModalProps>
           />
         )}
 
+        <Apply key={mode} id={academyId} lang={language}/>
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10">
           <button
             type="button"

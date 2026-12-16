@@ -1,9 +1,9 @@
-import type { AcademyId, PedagogicalProgress } from '../types/world';
+import type { WorldId, PedagogicalProgress } from '../types/world';
 
-export const subjects: AcademyId[] = ['historia', 'zientzia', 'natura', 'ku', 'bira', 'doinu'];
+export const subjects: WorldId[] = ['historia', 'zientzia', 'natura', 'ku', 'bira', 'doinu', 'arte'];
 export const levels = 3;
 export const dailySize = 5;
-export type Stop = { subject: AcademyId; level: number; seed: number };
+export type Stop = { subject: WorldId; level: number; seed: number };
 export type Evidence = { due: number; interval: number; independent: boolean };
 export interface Journey {
   cleared: string[];
@@ -23,6 +23,8 @@ export function restoreJourney(raw?: Journey): Journey {
       item &&
       Number.isInteger(item.due) &&
       Number.isInteger(item.interval) &&
+      item.interval >= 1 &&
+      item.interval <= 14 &&
       typeof item.independent === 'boolean'
     )
       review[key] = item;
@@ -60,10 +62,10 @@ export function dateKey(day: number) {
 export function currentStreak(p: PedagogicalProgress, day: number) {
   return p.lastStudyDate === dateKey(day) || p.lastStudyDate === dateKey(day - 1) ? p.studyStreakDays : 0;
 }
-export function trail(subject: AcademyId, seed = 0): Stop[] {
+export function trail(subject: WorldId, seed = 0): Stop[] {
   return Array.from({ length: levels }, (_, level) => ({ subject, level, seed }));
 }
-export function lights(journey: Journey, subject: AcademyId) {
+export function lights(journey: Journey, subject: WorldId) {
   return trail(subject).filter((s) => journey.cleared.includes(stopId(s))).length;
 }
 
@@ -140,8 +142,14 @@ export function solve(p: PedagogicalProgress, solution: Solution): PedagogicalPr
     }
   }
   // An immediate repeat after help is practice, not evidence of retention.
-  const interval = !independent ? 1 : previous ? Math.min(14, previous.interval * 2 + 1) : 3;
-  if (!previous || !independent || previous.due <= day) {
+  // A first workshop has its own recall interval, even after an introductory daily puzzle.
+  const firstWorkshop = dailyIndex === undefined && !p.journey.cleared.includes(key);
+  const interval = !independent
+    ? 1
+    : previous && !firstWorkshop
+      ? Math.min(14, previous.interval * 2 + 1)
+      : 3;
+  if (firstWorkshop || !previous || !independent || previous.due <= day) {
     journey.review = { ...journey.review, [key]: { due: day + interval, interval, independent } };
   }
   if (p.lastStudyDate !== dateKey(day)) {

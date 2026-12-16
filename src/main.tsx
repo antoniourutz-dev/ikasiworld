@@ -2,7 +2,7 @@ import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from '
 import { createRoot } from 'react-dom/client';
 import { AudioManager } from './systems/AudioManager';
 import { ProgressManager } from './systems/ProgressManager';
-import type { AcademyId } from './types/world';
+import type { WorldId } from './types/world';
 import { DailyBlitzModal } from './ui/DailyBlitzModal';
 import { Adventure } from './valley/Adventure';
 import { ValleyMap } from './valley/Map';
@@ -25,12 +25,13 @@ class CityBoundary extends Component<{ children: ReactNode; fallback: ReactNode 
 
 function Game() {
   const [game, setGame] = useState(() => ProgressManager.loadSync());
-  const [destination, setDestination] = useState<AcademyId | null>(null);
+  const [destination, setDestination] = useState<WorldId | null>(null);
   const [city, setCity] = useState(false);
   const [atlasOpen, setAtlasOpen] = useState(false);
   const [entry, setEntry] = useState<Run | null>(null);
   const [saving, setSaving] = useState(true);
-  const [active, setActive] = useState<AcademyId | 'daily' | null>(null);
+  const [reviewLevel, setReviewLevel] = useState<number>();
+  const [active, setActive] = useState<WorldId | 'daily' | null>(null);
   const { language, soundEnabled, masterVolume } = game.preferences;
   const t = translator(language);
 
@@ -110,7 +111,8 @@ function Game() {
             onAtlas={() => setAtlasOpen(true)}
             state={game}
             onProgress={(pedagogical) => setGame((g) => ({ ...g, pedagogical }))}
-            onPlay={(id) => {
+            onPlay={(id, review) => {
+              setReviewLevel(review);
               AudioManager.playUiClick();
               setActive(id);
             }}
@@ -141,6 +143,7 @@ function Game() {
           {active && active !== 'daily' && (
             <Adventure
               id={active}
+              reviewLevel={reviewLevel}
               lang={language}
               progress={game.pedagogical}
               onUpdate={(pedagogical) => setGame((g) => ({ ...g, pedagogical }))}

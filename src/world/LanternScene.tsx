@@ -1,12 +1,13 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import type { AcademyId, SceneId } from '../types/world';
+import type { WorldId, SceneId } from '../types/world';
 import { lanternPosition } from '../systems/InteractionSystem';
 import { subjects } from '../valley/learning';
 import type { Lanterns } from '../valley/stories';
 
-const inks: Record<AcademyId, string> = {
+const inks: Record<WorldId, string> = {
+  arte: '#ff70a9',
   historia: '#ff6942',
   ku: '#ffad20',
   zientzia: '#51c9ff',
@@ -16,13 +17,24 @@ const inks: Record<AcademyId, string> = {
 };
 
 // A different cut-paper emblem for each lantern. Only the front is shown at the entrance.
-function seal(id: AcademyId) {
+function seal(id: WorldId) {
   const shape = new THREE.Shape();
   const circle = (x: number, y: number, r: number) => {
     const disk = new THREE.Shape();
     disk.absarc(x, y, r, 0, Math.PI * 2, false);
     return disk;
   };
+  if (id === 'arte') {
+    const palette = circle(0, 0, 0.25);
+    for (const [x, y] of [
+      [-0.12, 0.06],
+      [0, 0.14],
+      [0.13, 0.05],
+      [0.06, -0.11],
+    ])
+      palette.holes.push(circle(x, y, 0.044));
+    return [palette];
+  }
   if (id === 'historia') {
     const face = circle(0, 0, 0.26);
     face.holes.push(circle(0, 0, 0.222));
@@ -76,7 +88,7 @@ function seal(id: AcademyId) {
 
 // A canopy of lights in the academy, and one light per completed story in the plaza.
 // Both routes use the same instance buffer but trace different arcs.
-function Parade({ ids, lanterns, plaza }: { ids: AcademyId[]; lanterns: Lanterns; plaza: boolean }) {
+function Parade({ ids, lanterns, plaza }: { ids: WorldId[]; lanterns: Lanterns; plaza: boolean }) {
   const lights = useRef<THREE.InstancedMesh>(null);
   const orbit = useRef<THREE.Group>(null);
   const count = plaza ? ids.length : 16;
@@ -96,7 +108,7 @@ function Parade({ ids, lanterns, plaza }: { ids: AcademyId[]; lanterns: Lanterns
       lights.current!.setMatrixAt(i, bulb.matrix);
       lights.current!.setColorAt(
         i,
-        new THREE.Color(plaza || i % 2 === 0 ? inks[id] : side === 1 ? '#ffe786' : '#ffb4c6'),
+        new THREE.Color(plaza || i % 2 === 0 ? inks[id] : side === 1 ? '#ffe786' : '#ffb4c6')
       );
     }
     lights.current!.instanceMatrix.needsUpdate = true;

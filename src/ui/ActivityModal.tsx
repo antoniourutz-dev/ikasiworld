@@ -1,3 +1,4 @@
+import { Apply } from '../workshop/Apply';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
@@ -94,6 +95,7 @@ export const ActivityModal: React.FC<ActivityModalProps> = ({
             onOpenExplainer={() => onOpenExplainer('historia')}
           />
         )}
+        <Apply id={activityId} lang={language}/>
       </div>
     </div>
   );

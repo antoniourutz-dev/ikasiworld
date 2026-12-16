@@ -61,7 +61,8 @@ const DAY_SHIFTS: DayShift[] = [
     hydroIntensity: 20,
     townDemandKw: 45,
     hint: '¡El sol produce 45 kW! Puedes encender también el río para guardar 20 kW en la batería para la noche.',
-    scienceTakeaway: 'Al mediodía la energía solar alcanza su pico máximo: ¡es el momento ideal para cargar baterías!',
+    scienceTakeaway:
+      'Al mediodía la energía solar alcanza su pico máximo: ¡es el momento ideal para cargar baterías!',
     weatherIcon: 'sun',
   },
   {
@@ -75,7 +76,8 @@ const DAY_SHIFTS: DayShift[] = [
     hydroIntensity: 20,
     townDemandKw: 60,
     hint: 'Llegan las nubes pero el viento sopla con fuerza (45 kW). Combínalo con el sol o el río para cubrir 60 kW.',
-    scienceTakeaway: 'En el País Vasco el viento del norte mueve los aerogeneradores justo cuando baja el sol.',
+    scienceTakeaway:
+      'En el País Vasco el viento del norte mueve los aerogeneradores justo cuando baja el sol.',
     weatherIcon: 'cloud',
   },
   {
@@ -89,13 +91,14 @@ const DAY_SHIFTS: DayShift[] = [
     hydroIntensity: 35,
     townDemandKw: 65,
     hint: 'De noche las placas solares dan 0 kW, pero la lluvia aumenta la fuerza del río y del viento.',
-    scienceTakeaway: 'La energía hidráulica aprovecha la lluvia y los embalses incluso de noche sin luz solar.',
+    scienceTakeaway:
+      'La energía hidráulica aprovecha la lluvia y los embalses incluso de noche sin luz solar.',
     weatherIcon: 'rain',
   },
   {
     id: 'night_calm',
     timeLabel: '23:30 · Noche en Calma',
-    weatherLabel: 'Sin sol y sin viento · ¡Usa la batería!',
+    weatherLabel: 'Sin sol y con viento débil · ¡Usa la batería!',
     skyTop: '#020617',
     skyBottom: '#0f172a',
     sunIntensity: 0,
@@ -103,7 +106,8 @@ const DAY_SHIFTS: DayShift[] = [
     hydroIntensity: 20,
     townDemandKw: 40,
     hint: 'No hay sol ni casi viento. Activa la descarga de la batería (+20 kW) junto al río para evitar apagones.',
-    scienceTakeaway: 'Las baterías inteligentes guardan la energía limpia del día para iluminar las noches tranquilas.',
+    scienceTakeaway:
+      'Las baterías inteligentes guardan la energía limpia del día para iluminar las noches tranquilas.',
     weatherIcon: 'night',
   },
 ];
@@ -147,14 +151,11 @@ export const EnergyGridGame: React.FC<EnergyGridGameProps> = ({ onClose, onCompl
   const hydroGen = hydroOn ? shift.hydroIntensity : 0;
   const rawGeneration = solarGen + windGen + hydroGen;
 
-  const canCharge = batteryStored < 60;
-  const canDischarge = batteryStored >= 20;
+  // Keep the accepted power balance on screen until the next simulated one-hour sample.
+  const canCharge = batteryStored < 60 || (shiftPassed && batteryMode === 'charge');
+  const canDischarge = batteryStored >= 20 || (shiftPassed && batteryMode === 'discharge');
   const batteryDeltaToGrid =
-    batteryMode === 'discharge' && canDischarge
-      ? 20
-      : batteryMode === 'charge' && canCharge
-        ? -20
-        : 0;
+    batteryMode === 'discharge' && canDischarge ? 20 : batteryMode === 'charge' && canCharge ? -20 : 0;
 
   const netGridKw = rawGeneration + batteryDeltaToGrid;
   const deficit = shift.townDemandKw - netGridKw;
@@ -191,11 +192,21 @@ export const EnergyGridGame: React.FC<EnergyGridGameProps> = ({ onClose, onCompl
       setMistakes((m) => m + 1);
       setFeedback({
         ok: false,
-        text: `¡Sobran ${surplus} kW sin usar! Cambia la batería a "Cargar (+20)" o apaga una fuente para no desperdiciar energía.`,
+        text: `¡Sobran ${surplus} kW sin usar! Prueba a cargar la batería si tiene espacio o apaga una fuente para no desperdiciar energía.`,
       });
       return;
     }
 
+    if (
+      shift.id === 'afternoon' &&
+      batteryStored + (batteryMode === 'charge' ? 20 : batteryMode === 'discharge' ? -20 : 0) < 20
+    ) {
+      setFeedback({
+        ok: false,
+        text: 'Reserva al menos 20 kWh para la noche. La próxima tormenta no dejará potencia suficiente para cargar. Prueba las tres fuentes y la carga simultánea.',
+      });
+      return;
+    }
     AudioManager.playSuccess();
     setShiftPassed(true);
     setBatteryStored((prev) => {
@@ -261,7 +272,7 @@ export const EnergyGridGame: React.FC<EnergyGridGameProps> = ({ onClose, onCompl
             </div>
             <div className="min-w-0">
               <div className="text-xs font-medium text-emerald-300">
-                Observatorio Cósmico · Simulador de Red Eléctrica 24h
+                Observatorio Cósmico · Simulador de red eléctrica
               </div>
               <h2 className="text-lg font-bold text-white truncate">
                 Red Eléctrica Inteligente y Baterías Limpias
@@ -304,9 +315,9 @@ export const EnergyGridGame: React.FC<EnergyGridGameProps> = ({ onClose, onCompl
                 <CheckCircle2 className="w-9 h-9" />
               </div>
               <div>
-                <h3 className="text-2xl font-bold text-white">¡24 horas de energía 100% limpia!</h3>
+                <h3 className="text-2xl font-bold text-white">¡Cinco turnos de energía limpia!</h3>
                 <p className="text-sm text-slate-300 mt-1">
-                  Has gestionado el sol, el viento, el río y la batería sin apagones durante todo el día · Eficiencia:{' '}
+                  Has cubierto la demanda en las cinco franjas · Puntuación:{' '}
                   <span className="font-mono-num text-emerald-300 font-bold">{finalScore}%</span>
                 </p>
               </div>
@@ -419,7 +430,16 @@ export const EnergyGridGame: React.FC<EnergyGridGameProps> = ({ onClose, onCompl
 
                   {/* Smart Battery Tower */}
                   <g transform="translate(388, 102)">
-                    <rect x="-26" y="0" width="52" height="68" rx="7" fill="#0f172a" stroke="#34d399" strokeWidth="2" />
+                    <rect
+                      x="-26"
+                      y="0"
+                      width="52"
+                      height="68"
+                      rx="7"
+                      fill="#0f172a"
+                      stroke="#34d399"
+                      strokeWidth="2"
+                    />
                     <rect x="-12" y="-7" width="24" height="7" rx="2" fill="#34d399" />
                     <rect
                       x="-20"
@@ -444,14 +464,7 @@ export const EnergyGridGame: React.FC<EnergyGridGameProps> = ({ onClose, onCompl
                     strokeWidth="4"
                     strokeDasharray="7 6"
                   />
-                  {townLit && (
-                    <circle
-                      cx={418 + ((tick * 65) % 70)}
-                      cy="136"
-                      r="4.5"
-                      fill="#fde047"
-                    />
-                  )}
+                  {townLit && <circle cx={418 + ((tick * 65) % 70)} cy="136" r="4.5" fill="#fde047" />}
 
                   {/* Basque Town Cluster (Right) */}
                   <g transform="translate(494, 96)">
@@ -470,7 +483,14 @@ export const EnergyGridGame: React.FC<EnergyGridGameProps> = ({ onClose, onCompl
                         fill={townLit ? '#fde047' : '#334155'}
                       />
                     ))}
-                    <text x="58" y="92" textAnchor="middle" fill={townLit ? '#fde68a' : '#fca5a5'} fontSize="10.5" fontWeight="700">
+                    <text
+                      x="58"
+                      y="92"
+                      textAnchor="middle"
+                      fill={townLit ? '#fde68a' : '#fca5a5'}
+                      fontSize="10.5"
+                      fontWeight="700"
+                    >
                       {townLit ? '¡Valle iluminado!' : `Faltan ${deficit} kW`}
                     </text>
                   </g>
@@ -484,7 +504,12 @@ export const EnergyGridGame: React.FC<EnergyGridGameProps> = ({ onClose, onCompl
                     Demanda del valle: <strong className="text-white">{shift.townDemandKw} kW</strong>
                   </span>
                   <span className={isBalanced ? 'text-emerald-300 font-bold' : 'text-amber-300 font-bold'}>
-                    Red actual: {netGridKw} kW {surplus > 25 ? `(Exceso +${surplus} kW)` : deficit > 0 ? `(Faltan ${deficit} kW)` : '· Equilibrado'}
+                    Red actual: {netGridKw} kW{' '}
+                    {surplus > 25
+                      ? `(Exceso +${surplus} kW)`
+                      : deficit > 0
+                        ? `(Faltan ${deficit} kW)`
+                        : '· Equilibrado'}
                   </span>
                 </div>
                 <div className="h-2.5 rounded-full bg-slate-800 overflow-hidden">
@@ -497,6 +522,10 @@ export const EnergyGridGame: React.FC<EnergyGridGameProps> = ({ onClose, onCompl
                   />
                 </div>
                 <p className="text-xs text-slate-300">{shift.hint}</p>
+                <p className="text-xs text-emerald-200">
+                  Cada turno simula una hora. Cargar a 20 kW durante una hora almacena 20 kWh. Guarda al menos
+                  20 kWh para la última franja.
+                </p>
               </div>
 
               {/* Interactive Controls: 3 Renewable Generators + Battery Storage Mode */}
@@ -519,9 +548,7 @@ export const EnergyGridGame: React.FC<EnergyGridGameProps> = ({ onClose, onCompl
                       {windOn ? `+${shift.windIntensity} kW` : 'OFF'}
                     </span>
                   </div>
-                  <div className="text-[11px] opacity-75 mt-1">
-                    Disponible: {shift.windIntensity} kW
-                  </div>
+                  <div className="text-[11px] opacity-75 mt-1">Disponible: {shift.windIntensity} kW</div>
                 </button>
 
                 <button
@@ -542,9 +569,7 @@ export const EnergyGridGame: React.FC<EnergyGridGameProps> = ({ onClose, onCompl
                       {solarOn ? `+${shift.sunIntensity} kW` : 'OFF'}
                     </span>
                   </div>
-                  <div className="text-[11px] opacity-75 mt-1">
-                    Disponible: {shift.sunIntensity} kW
-                  </div>
+                  <div className="text-[11px] opacity-75 mt-1">Disponible: {shift.sunIntensity} kW</div>
                 </button>
 
                 <button
@@ -565,9 +590,7 @@ export const EnergyGridGame: React.FC<EnergyGridGameProps> = ({ onClose, onCompl
                       {hydroOn ? `+${shift.hydroIntensity} kW` : 'OFF'}
                     </span>
                   </div>
-                  <div className="text-[11px] opacity-75 mt-1">
-                    Disponible: {shift.hydroIntensity} kW
-                  </div>
+                  <div className="text-[11px] opacity-75 mt-1">Disponible: {shift.hydroIntensity} kW</div>
                 </button>
               </div>
 
@@ -621,7 +644,7 @@ export const EnergyGridGame: React.FC<EnergyGridGameProps> = ({ onClose, onCompl
                     onClick={handleNextShift}
                     className="px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-sm transition-colors"
                   >
-                    {shiftIdx + 1 < DAY_SHIFTS.length ? 'Siguiente franja horaria →' : 'Finalizar jornada 24h'}
+                    {shiftIdx + 1 < DAY_SHIFTS.length ? 'Siguiente franja horaria →' : 'Finalizar jornada'}
                   </button>
                 ) : (
                   <button

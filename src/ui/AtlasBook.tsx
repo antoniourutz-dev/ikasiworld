@@ -27,8 +27,9 @@ import { names, translator } from '../valley/puzzles';
 import { letterCount, pagesPerTale, starLetter } from '../systems/StarLetters';
 import './atlas.css';
 
-export function Portrait({ i }: { i: number }) {
-  const { color, trim, mark } = friends[i];
+export function Portrait({ i }: { i: number | 'arte' }) {
+  const { color, trim, mark } =
+    i === 'arte' ? { color: '#ec537f', trim: '#ffdc83', mark: 'artist' } : friends[i];
   const ears =
     mark === 'rabbit'
       ? 'M19 54C-6 -4 26 -20 36 42'
@@ -64,6 +65,12 @@ export function Portrait({ i }: { i: number }) {
       <path d="M45 70Q50 68 55 70L50 75Z" fill="#132f46" />
       <path d="M43 77Q46 81 50 76Q54 81 57 77" stroke="#132f46" strokeWidth="2" fill="none" />
       <path d="M50 25L54 37L62 40L54 43L50 52L46 43L38 40L46 37Z" fill={trim} />
+      {mark === 'artist' && (
+        <g transform="rotate(-12 50 26)" stroke="#112c44" strokeWidth="3">
+          <path d="M22 30 Q12 23 25 17 Q56 2 77 17 Q90 26 74 31 Z" fill="#6a52bf" />
+          <circle cx="53" cy="12" r="4" fill="#ffd367" />
+        </g>
+      )}
       {mark === 'star' && (
         <ellipse
           cx="50"

@@ -1,3 +1,4 @@
+import { Workshop } from '../workshop/Workshop';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import {
   ArrowRight,
@@ -13,7 +14,7 @@ import {
   Undo2,
   Zap,
 } from 'lucide-react';
-import type { AcademyId, AppLanguage, PedagogicalProgress } from '../types/world';
+import type { WorldId, AppLanguage, PedagogicalProgress } from '../types/world';
 import { AudioManager } from '../systems/AudioManager';
 import { dailyPlan, solve, stopId, studyDay } from '../valley/learning';
 import { matches, names, pitches, puzzleFor, tileOrder, translator } from '../valley/puzzles';
@@ -41,6 +42,8 @@ export function DailyBlitzModal({ language, progress, onClose, onUpdate }: Chall
   const count = results.filter(Boolean).length;
   const [replay, setReplay] = useState(review ? 1 : 0);
   const ended = !stop;
+  // Switch to the longer construction task for spaced practice after a scene has been cleared.
+  const Task = stop && progress.journey.cleared.includes(stopId(stop)) ? Workshop : PuzzleBoard;
   const { color } = landmarks[stop?.subject ?? 'ku'];
   return (
     <Sheet title={title} lang={language} onClose={onClose}>
@@ -117,7 +120,8 @@ export function DailyBlitzModal({ language, progress, onClose, onUpdate }: Chall
             </div>
           </section>
         ) : (
-          <PuzzleBoard
+          <Task
+            stop={{ ...stop, seed: stop.seed + replay }}
             key={replay + '-' + index}
             lang={language}
             subject={stop.subject}
@@ -167,7 +171,7 @@ export function PuzzleBoard({
   onSolved,
 }: {
   lang: AppLanguage;
-  subject: AcademyId;
+  subject: WorldId;
   puzzle: ReturnType<typeof puzzleFor>;
   seed: number;
   subtitle?: string;
@@ -249,7 +253,11 @@ export function PuzzleBoard({
         </b>
       )}
       <h2>{puzzle.prompt}</h2>
-      {puzzle.clue && <strong lang="eu">{puzzle.clue.replace('___', tiles[selected[0]] ?? '___')}</strong>}
+      {puzzle.clue && (
+        <strong lang={subject === 'bira' ? 'eu' : lang}>
+          {puzzle.clue.replace('___', tiles[selected[0]] ?? '___')}
+        </strong>
+      )}
       {melody && !solved && (
         <button className="v-listen" disabled={playing !== null} onClick={play}>
           <Play size={18} />
@@ -302,7 +310,7 @@ export function PuzzleBoard({
               <button
                 key={i}
                 onClick={() => pick(i)}
-                lang={kind === 'word' ? 'eu' : lang}
+                lang={subject === 'bira' ? 'eu' : lang}
                 className={playing === i ? 'sounding' : ''}
                 aria-pressed={kind === 'word' ? selected.includes(i) : undefined}
                 disabled={
@@ -325,7 +333,7 @@ export function PuzzleBoard({
                       ? sum > puzzle.target!
                         ? t('Te has pasado.', 'Gehiegi da.', 'Too much.')
                         : t('Todavía falta.', 'Gutxiegi da.', 'Not enough.')
-                      : kind === 'word'
+                      : subject === 'bira'
                         ? ['Non?', 'Nora?', 'Nondik?', t('¿De qué lugar?', 'Nongoa?', 'Of which place?')][
                             selected[0]
                           ] +

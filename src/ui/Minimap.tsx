@@ -28,6 +28,7 @@ const SHORT_SCENE_LABELS: Record<SceneId, Record<AppLanguage, string>> = {
   bira: { es: 'Bosque Leyendas', eu: 'Kondairaren Basoa', en: 'Forest of Legends' },
   zientzia: { es: 'Obs. Cósmico', eu: 'Behatoki Kosmikoa', en: 'Cosmic Observatory' },
   natura: { es: 'Valle Biosfera', eu: 'Biosferaren Harana', en: 'Biosphere Valley' },
+  arte: { es: 'Galería del Puente', eu: 'Zubiko galeria', en: 'Bridge gallery' },
   historia: { es: 'Ciudadela Tiempo', eu: 'Denboraren Gotor.', en: 'Citadel of Time' },
   arcade: { es: 'Salón Arcade', eu: 'Arcade Aretoa', en: 'Arcade Hall' },
   etxea: { es: 'Nire Etxea', eu: 'Nire Etxea', en: 'Nire Etxea' },
@@ -60,6 +61,7 @@ export const Minimap: React.FC<MinimapProps> = ({
     bira: { bg: '#10342b', rim: '#34d399' },
     zientzia: { bg: '#0b1830', rim: '#22d3ee' },
     natura: { bg: '#0d3629', rim: '#10b981' },
+    arte: { bg: '#40112e', rim: '#ff76a0' },
     historia: { bg: '#2f1e0f', rim: '#d97706' },
     arcade: { bg: '#21103a', rim: '#e879f9' },
   };

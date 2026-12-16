@@ -18,6 +18,7 @@ import {
   QuestId,
   SavedGameState,
   SceneId,
+  WorldId,
   UserPreferences,
 } from './types/world';
 import { ALL_DISTRICTS, SCHOOL_REGISTRY } from './systems/SchoolRegistry';
@@ -137,7 +138,7 @@ function getLocalizedSignDialogue(key: string, lang: AppLanguage): DialogueSessi
 }
 
 export default function App({ gameState, setGameState, onMap,initialRun,initialWorld }: {
-  initialWorld: AcademyId | null;
+  initialWorld: WorldId | null;
   initialRun:Run|null;
   gameState: SavedGameState;
   setGameState: React.Dispatch<React.SetStateAction<SavedGameState>>;
@@ -162,7 +163,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
   const [activeMiniGame, setActiveMiniGame] = useState<MiniGameId | null>(null);
   const [activeArcadeGame, setActiveArcadeGame] = useState<AcademyId | null>(null);
   const [storybookOpen, setStorybookOpen] = useState(false);
-  const [challenge, setChallenge] = useState<AcademyId | 'daily' | 'stations' | null>(null);
+  const [challenge, setChallenge] = useState<WorldId | 'daily' | 'stations' | null>(null);
   const challengeOpen = challenge !== null;
   const [dialogue, setDialogue] = useState<DialogueSession | null>(null);
   const [dialogueIndex, setDialogueIndex] = useState(0);
@@ -332,7 +333,8 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
         nextScene === 'bira' ||
         nextScene === 'zientzia' ||
         nextScene === 'natura' ||
-        nextScene === 'historia';
+        nextScene === 'historia' ||
+        nextScene === 'arte';
 
       window.setTimeout(() => {
         runtimeRef.current.scene = nextScene;
@@ -665,6 +667,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
             { id: 'zientzia_gunea', dest: 'zientzia', x: 63, z: 0 },
             { id: 'natura', dest: 'natura', x: 0, z: 32 },
             { id: 'historia', dest: 'historia', x: 0, z: 56 },
+            { id: 'arte', dest: 'arte', x: 20, z: 0 },
             { id: 'arcade', dest: 'arcade', x: -36, z: 0 },
           ];
           for (let i = 0; i < portalEntries.length; i++) {
@@ -1189,7 +1192,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
           break;
         }
         case 'lantern': {
-          setChallenge(target.payload as AcademyId);
+          setChallenge(target.payload as WorldId);
           AudioManager.playKimuChirp();
           break;
         }
@@ -1922,6 +1925,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
             guide ? [guide.x,0,guide.z] : activeQuest.targetPosition : null
         }
         nearestTargetId={hud.nearestTarget?.id ?? null}
+        gallery={gameState.pedagogical.gallery}
         lanterns={gameState.pedagogical.lanterns}
         crystals={crystals}
         earnedBadges={gameState.pedagogical.earnedBadges}

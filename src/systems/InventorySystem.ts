@@ -88,14 +88,14 @@ export const BADGE_CATALOG: Record<string, BadgeDefinition> = {
     id: 'valley_keeper',
     title: 'Haraneko Zaindaria',
     subtitle: 'Guardián del valle',
-    description: 'Encendiste los seis faros al resolver las 18 pruebas del mapa.',
+    description: 'Has completado todas las escenas de tu recorrido por el valle.',
     color: '#ffc234',
   },
   blitz_champion: {
     id: 'blitz_champion',
     title: 'Mente Relámpago',
     subtitle: 'Reto Diario de Estudio',
-    description: 'Superaste un Desafío Relámpago combinando Matemáticas, Música, Euskera y Ciencias.',
+    description: 'Resolviste al menos tres pruebas del reto diario a la primera y sin pistas.',
     color: '#f59e0b',
   },
   curious_mind: {

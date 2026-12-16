@@ -433,11 +433,11 @@ export const ZIENTZIA_ENERGY_STAGES: ZientziaEnergyStage[] = [
     scientificExplanation:
       'Las nubes grises bloquean gran parte de la radiación solar, por eso cada panel baja a 5 kW. En cambio, las rachas de viento del mar Cantábrico aceleran las palas eólicas hasta 25 kW por módulo y las lluvias recientes refuerzan el río (20 kW).',
     gridBalanceLesson:
-      'Ninguna energía renovable depende siempre del mismo clima: combinar viento y agua en días nublados se llama "mix energético" y mantiene la ciudad siempre con luz.',
+      'La combinación de fuentes de electricidad se llama mezcla de generación. Su aportación cambia a medida que varían el viento, el sol y el caudal del río.',
     realWorldFact:
       'En los parques eólicos modernos, las palas cambian su ángulo automáticamente para aprovechar el viento fuerte sin dañarse.',
     explanationSuccess: '¡Perfecto! 3 aerogeneradores y 2 turbinas hidráulicas suministran los 115 kW necesarios.',
-    studyTakeaway: 'Combinar varias energías renovables garantiza electricidad incluso cuando hay nubes.',
+    studyTakeaway: 'Con poco sol, el viento y el agua pueden compensar parte de la caída en la producción solar.',
   },
   {
     id: 3,
@@ -456,9 +456,9 @@ export const ZIENTZIA_ENERGY_STAGES: ZientziaEnergyStage[] = [
     gridBalanceLesson:
       'Como solo dispones de 6 módulos en total, debes invertir cada unidad en las fuentes que realmente producen energía en ese momento y no desperdiciar módulos en 0 kW.',
     realWorldFact:
-      'El agua del río que mueve una central hidráulica no se consume ni se ensucia: sigue su curso natural hacia el valle y el mar.',
+      'El agua que mueve la turbina vuelve al cauce. Una presa puede cambiar el caudal y dificultar el paso de los peces.',
     explanationSuccess: '¡Brillante ingeniería sostenible! 90 kW hidráulicos + 45 kW eólicos = 135 kW limpios.',
-    studyTakeaway: 'La energía hidráulica aprovecha la corriente del río durante el día y la noche de forma constante.',
+    studyTakeaway: 'Una central hidráulica puede generar electricidad de noche si cuenta con suficiente caudal.',
   },
 ];
 
@@ -678,6 +678,9 @@ export class EducationEngine {
 
     const sum = Number(pieces.reduce((acc, p) => acc + p.length, 0).toFixed(2));
 
+    if (new Set(selectedIds).size !== selectedIds.length || pieces.length !== selectedIds.length) {
+      return { valid: false, sum, feedback: 'Cada pieza disponible solo puede usarse una vez.' };
+    }
     if (pieces.length !== stage.requiredPieces) {
       return {
         valid: false,
@@ -707,7 +710,8 @@ export class EducationEngine {
     return {
       valid: true,
       sum,
-      feedback: stage.explanationSuccess,
+      feedback:
+        '¡Exacto! ' + pieces.map((p) => p.length).join(' + ') + ' = ' + sum + ' m. ' + stage.studyTakeaway,
     };
   }
 
@@ -751,6 +755,9 @@ export class EducationEngine {
       solarUnits * stage.solarOutputPerUnit +
       hydroUnits * stage.hydroOutputPerUnit;
 
+    if (![windUnits, solarUnits, hydroUnits].every((v) => Number.isSafeInteger(v) && v >= 0)) {
+      return { valid: false, totalKw, usedUnits, feedback: 'Usa cantidades enteras de módulos, desde cero.' };
+    }
     if (usedUnits > stage.maxBudgetUnits) {
       return {
         valid: false,
@@ -782,7 +789,10 @@ export class EducationEngine {
       valid: true,
       totalKw,
       usedUnits,
-      feedback: stage.explanationSuccess,
+      feedback:
+        '¡Red equilibrada! ' +
+        [windUnits * stage.windOutputPerUnit, solarUnits * stage.solarOutputPerUnit, hydroUnits * stage.hydroOutputPerUnit].join(' + ') +
+        ' = ' + totalKw + ' kW. ' + stage.studyTakeaway,
     };
   }
 
@@ -904,7 +914,7 @@ export const DAILY_BLITZ_POOL: DailyBlitzQuestion[] = [
     question: 'Si 3 aerogeneradores generan 25 kW cada uno, ¿cuánta energía limpia producen en total?',
     options: ['50 kW', '65 kW', '75 kW', '85 kW'],
     correctIndex: 2,
-    explanation: '3 × 25 kW = 75 kW de energía eólica limpia.',
+    explanation: '3 × 25 kW = 75 kW de potencia eólica.',
   },
   {
     id: 'q_sci_3',

@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
-export type PortalThemeId = 'ku' | 'doinu' | 'bira' | 'zientzia' | 'natura' | 'historia' | 'arcade' | 'return';
+export type PortalThemeId =
+  'ku' | 'doinu' | 'bira' | 'zientzia' | 'natura' | 'historia' | 'arte' | 'arcade' | 'return';
 
 interface PortalArch3DProps {
   theme: PortalThemeId;
@@ -70,6 +71,14 @@ const PORTAL_PALETTES: Record<
     frame: '#e2d5bd',
     trim: '#f59e0b',
     accent: '#fcd34d',
+  },
+  arte: {
+    colorA: '#c62f6a',
+    colorB: '#ff8e4a',
+    core: '#fff2d6',
+    frame: '#443258',
+    trim: '#fbc652',
+    accent: '#ff579e',
   },
   arcade: {
     colorA: '#6b21a8',
