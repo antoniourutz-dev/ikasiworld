@@ -1,3 +1,4 @@
+import { restoreStudio } from '../play/model';
 import { restoreGallery } from '../valley/mosaic';
 import { restoreLanterns } from '../valley/finales';
 import { restoreAtlas } from './Atlas';
@@ -101,6 +102,7 @@ export function createInitialGameState(): SavedGameState {
       bestBlitzScore: 0,
       waterSong: restoreSong(),
       atlas: restoreAtlas(),
+      studio: restoreStudio(),
       journey: restoreJourney(),
       studyStreakDays: 0,
       lastStudyDate: null,
@@ -230,6 +232,7 @@ export class ProgressManager {
           ...(parsed.pedagogical ?? {}),
           waterSong: restoreSong(parsed.pedagogical?.waterSong),
           atlas: restoreAtlas(parsed.pedagogical?.atlas),
+          studio: restoreStudio(parsed.pedagogical?.studio),
           journey,
           gallery: restoreGallery(parsed.pedagogical?.gallery),
           lanterns: restoreLanterns(parsed.pedagogical?.lanterns, journey.cleared),

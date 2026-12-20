@@ -8,7 +8,6 @@ interface MythWord {
 }
 
 interface MythSlide {
-  sceneKey: string;
   headline: string;
   caption: string;
   words: MythWord[];
@@ -30,7 +29,6 @@ const MYTH_STORIES: MythStory[] = [
     subtitle: 'Reina de la naturaleza y las cumbres vascas',
     slides: [
       {
-        sceneKey: 'mari_cave',
         headline: '1. La cueva en la montaña',
         caption: 'Mari vive en una cueva alta del monte Anboto y cuida de los bosques y las nubes.',
         words: [
@@ -39,7 +37,6 @@ const MYTH_STORIES: MythStory[] = [
         ],
       },
       {
-        sceneKey: 'mari_fire',
         headline: '2. Viaja como un rayo de luz',
         caption: 'Cuando cambia de monte, cruza el cielo envuelta en una estrella brillante de fuego.',
         words: [
@@ -48,7 +45,6 @@ const MYTH_STORIES: MythStory[] = [
         ],
       },
       {
-        sceneKey: 'mari_truth',
         headline: '3. El valor de la verdad',
         caption: 'Las leyendas cuentan que Mari siempre ayuda a quien dice la verdad y cuida la tierra.',
         words: [
@@ -70,7 +66,6 @@ const MYTH_STORIES: MythStory[] = [
     subtitle: 'El gigante amable que protege a los pastores',
     slides: [
       {
-        sceneKey: 'basa_forest',
         headline: '1. Guardián de los robles',
         caption: 'En los bosques profundos del País Vasco camina Basajaun, alto, peludo y muy sabio.',
         words: [
@@ -79,7 +74,6 @@ const MYTH_STORIES: MythStory[] = [
         ],
       },
       {
-        sceneKey: 'basa_storm',
         headline: '2. El silbido de aviso',
         caption: 'Cuando se acerca una tormenta, lanza un fuerte silbido desde el monte para proteger los rebaños.',
         words: [
@@ -88,7 +82,6 @@ const MYTH_STORIES: MythStory[] = [
         ],
       },
       {
-        sceneKey: 'basa_craft',
         headline: '3. Maestro del molino',
         caption: 'Según la tradición, enseñó a los humanos a plantar trigo, usar la sierra y cuidar el bosque.',
         words: [
@@ -110,7 +103,6 @@ const MYTH_STORIES: MythStory[] = [
     subtitle: 'Seres mágicos de las aguas y puentes de piedra',
     slides: [
       {
-        sceneKey: 'lamia_river',
         headline: '1. Junto a las aguas claras',
         caption: 'Las Lamiak viven cerca de los ríos y fuentes cristalinas, y tienen pies de pato.',
         words: [
@@ -119,7 +111,6 @@ const MYTH_STORIES: MythStory[] = [
         ],
       },
       {
-        sceneKey: 'lamia_comb',
         headline: '2. El peine de oro',
         caption: 'Bajo la luz de la luna, peinan su larga melena con un peine de oro brillante.',
         words: [
@@ -128,7 +119,6 @@ const MYTH_STORIES: MythStory[] = [
         ],
       },
       {
-        sceneKey: 'lamia_bridge',
         headline: '3. Constructoras de puentes',
         caption: 'Se dice que construían puentes de piedra en una sola noche antes de que cantara el gallo.',
         words: [
@@ -146,128 +136,18 @@ const MYTH_STORIES: MythStory[] = [
   },
 ];
 
-const MythArtwork: React.FC<{ sceneKey: string }> = ({ sceneKey }) => {
+const MythArtwork = ({story, page, title}: {story:number;page:number;title:string}) => {
+  const focuses = [['23% 26%', '78% 15%'], ['30% 40%', '95% 35%'], ['44% 88%', '18% 20%']];
   return (
-    <svg viewBox="0 0 640 230" className="w-full h-auto block select-none">
-      {/* Mari 1: Anboto mountain & glowing cave */}
-      {sceneKey === 'mari_cave' && (
-        <g>
-          <rect width="640" height="230" fill="#12263a" />
-          <circle cx="520" cy="52" r="24" fill="#fde68a" opacity="0.85" />
-          <polygon points="80,230 280,45 480,230" fill="#2c5e4f" />
-          <polygon points="240,230 430,72 620,230" fill="#1f493d" />
-          {/* Glowing Anboto cave arch */}
-          <path d="M 248 200 Q 280 128 312 200 Z" fill="#0f172a" stroke="#fbbf24" strokeWidth="3" />
-          <circle cx="280" cy="176" r="14" fill="#fde047" opacity="0.7" />
-        </g>
-      )}
-      {/* Mari 2: Star of fire flying across peaks */}
-      {sceneKey === 'mari_fire' && (
-        <g>
-          <rect width="640" height="230" fill="#0f172a" />
-          <polygon points="0,230 160,115 320,230" fill="#1e3a5f" />
-          <polygon points="280,230 470,95 640,230" fill="#172e4d" />
-          <path d="M 110 92 Q 320 26 515 74" fill="none" stroke="#f59e0b" strokeWidth="5" strokeDasharray="10 6" />
-          <circle cx="515" cy="74" r="22" fill="#f97316" opacity="0.45" />
-          <circle cx="515" cy="74" r="12" fill="#fef08a" />
-        </g>
-      )}
-      {/* Mari 3: Shining nature valley */}
-      {sceneKey === 'mari_truth' && (
-        <g>
-          <rect width="640" height="230" fill="#153243" />
-          <path d="M 0 185 Q 320 135 640 185 L 640 230 L 0 230 Z" fill="#2ea873" />
-          <circle cx="320" cy="96" r="46" fill="#4ae095" opacity="0.2" />
-          <polygon points="320,52 334,88 372,88 342,110 352,146 320,124 288,146 298,110 268,88 306,88" fill="#fde047" />
-        </g>
-      )}
-      {/* Basajaun 1: Ancient Basque oak forest */}
-      {sceneKey === 'basa_forest' && (
-        <g>
-          <rect width="640" height="230" fill="#102924" />
-          {[90, 200, 440, 550].map((tx) => (
-            <g key={tx}>
-              <rect x={tx - 10} y="125" width="20" height="105" fill="#5c3d28" />
-              <circle cx={tx} cy="102" r="44" fill="#1e6344" />
-              <circle cx={tx + 18} cy="84" r="30" fill="#2ea873" />
-            </g>
-          ))}
-          {/* Gentle giant silhouette */}
-          <ellipse cx="320" cy="155" rx="34" ry="52" fill="#3b2f2f" />
-          <circle cx="320" cy="94" r="24" fill="#4a3b3b" />
-          <circle cx="312" cy="90" r="3.5" fill="#fde047" />
-          <circle cx="328" cy="90" r="3.5" fill="#fde047" />
-        </g>
-      )}
-      {/* Basajaun 2: Warning whistle against storm */}
-      {sceneKey === 'basa_storm' && (
-        <g>
-          <rect width="640" height="230" fill="#141e30" />
-          <ellipse cx="180" cy="56" rx="75" ry="26" fill="#475569" />
-          <polygon points="172,78 156,120 176,120 162,162 200,108 178,108" fill="#fde047" />
-          {/* Sound rings radiating from mountain */}
-          {[32, 62, 92].map((r) => (
-            <circle key={r} cx="430" cy="128" r={r} fill="none" stroke="#4ae095" strokeWidth="3" opacity={1 - r / 115} />
-          ))}
-          <circle cx="430" cy="128" r="14" fill="#4ae095" />
-        </g>
-      )}
-      {/* Basajaun 3: Golden wheat & harmony */}
-      {sceneKey === 'basa_craft' && (
-        <g>
-          <rect width="640" height="230" fill="#1a312c" />
-          <rect x="0" y="175" width="640" height="55" fill="#2b5944" />
-          {[140, 210, 280, 350, 420, 490].map((wx) => (
-            <g key={wx}>
-              <line x1={wx} y1="185" x2={wx} y2="85" stroke="#eab308" strokeWidth="4" />
-              <ellipse cx={wx - 9} cy="108" rx="9" ry="5" transform={`rotate(-30 ${wx - 9} 108)`} fill="#fde047" />
-              <ellipse cx={wx + 9} cy="122" rx="9" ry="5" transform={`rotate(30 ${wx + 9} 122)`} fill="#fde047" />
-              <ellipse cx={wx - 9} cy="136" rx="9" ry="5" transform={`rotate(-30 ${wx - 9} 136)`} fill="#fde047" />
-            </g>
-          ))}
-        </g>
-      )}
-      {/* Lamiak 1: Crystal Basque river */}
-      {sceneKey === 'lamia_river' && (
-        <g>
-          <rect width="640" height="230" fill="#0f2836" />
-          <path d="M 0 148 Q 160 120 320 148 T 640 148 L 640 230 L 0 230 Z" fill="#0284c7" />
-          <path d="M 80 180 Q 240 162 400 182" fill="none" stroke="#bae6fd" strokeWidth="4" strokeLinecap="round" />
-          <circle cx="320" cy="108" r="24" fill="#38bdf8" opacity="0.28" />
-          <circle cx="320" cy="108" r="13" fill="#e0f2fe" />
-        </g>
-      )}
-      {/* Lamiak 2: Golden comb under full moon */}
-      {sceneKey === 'lamia_comb' && (
-        <g>
-          <rect width="640" height="230" fill="#0d1b2a" />
-          <circle cx="145" cy="70" r="34" fill="#fef08a" />
-          {/* Golden comb */}
-          <g transform="translate(260, 78)">
-            <rect x="0" y="0" width="150" height="24" rx="12" fill="#facc15" />
-            {[16, 36, 56, 76, 96, 116, 134].map((tx) => (
-              <rect key={tx} x={tx} y="22" width="7" height="54" rx="3" fill="#eab308" />
-            ))}
-          </g>
-        </g>
-      )}
-      {/* Lamiak 3: Stone arched bridge under starry night */}
-      {sceneKey === 'lamia_bridge' && (
-        <g>
-          <rect width="640" height="230" fill="#0c192c" />
-          {[90, 180, 290, 420, 530].map((sx, idx) => (
-            <circle key={sx} cx={sx} cy={36 + (idx % 3) * 18} r="2.5" fill="#fef08a" />
-          ))}
-          <rect x="0" y="185" width="640" height="45" fill="#0369a1" />
-          <path
-            d="M 110 188 L 110 120 L 530 120 L 530 188 L 430 188 Q 320 90 210 188 Z"
-            fill="#cbd5e1"
-            stroke="#94a3b8"
-            strokeWidth="3"
-          />
-        </g>
-      )}
-    </svg>
+    <div className="overflow-hidden aspect-[2/1]" role="img" aria-label={title}>
+      <div className="w-full h-full motion-safe:transition-transform duration-700"
+        style={{
+          background: "url('/myths.webp') center " + story * 50 + "% / 100% 300%",
+          transformOrigin: focuses[story][page] ?? 'center',
+          transform: page === 2 ? 'none' : 'scale(1.35)',
+        }}
+      />
+    </div>
   );
 };
 
@@ -319,7 +199,7 @@ export const BiraMythologyMachine: React.FC = () => {
 
       {/* Illustrated Scene Canvas */}
       <div className="rounded-xl border border-white/10 bg-[#0b151e] overflow-hidden">
-        <MythArtwork sceneKey={slide.sceneKey} />
+        <MythArtwork story={storyIdx} page={slideIdx} title={slide.headline} />
         <div className="p-4 space-y-3 border-t border-white/10">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>

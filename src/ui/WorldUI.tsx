@@ -1,6 +1,7 @@
 import { AcademyMenu } from './AcademyMenu';
 import { translator } from '../valley/puzzles';
-import { Adventure } from '../valley/Adventure';
+import { WorldPlay } from '../play/Studio';
+import { studioInfo } from '../play/model';
 import { Lantern } from '../valley/Lantern';
 import { storyFor } from '../valley/stories';
 import { lights } from '../valley/learning';
@@ -119,9 +120,9 @@ interface WorldUIProps {
   onOpenStorybook: () => void;
   onCloseStorybook: () => void;
   onCompleteStory: (storyId: string) => void;
-  challenge: WorldId | 'daily' | 'stations' | null;
+  challenge: WorldId | 'daily' | 'stations' | 'studio' | null;
   onSelectStation: (target: InteractableTarget) => void;
-  onAdventure: (id: WorldId | 'stations') => void;
+  onAdventure: (id: WorldId | 'stations' | 'studio') => void;
   onOpenDailyBlitz: () => void;
   onCloseChallenge: () => void;
   onUpdateChallenge: (pedagogical: SavedGameState['pedagogical']) => void;
@@ -341,6 +342,9 @@ export const WorldUI: React.FC<WorldUIProps> = ({
               <Lantern lit={gameState.pedagogical.lanterns[world] !== undefined}/>
               {storyFor(world,language).title}
               <span>{lights(gameState.pedagogical.journey,world)}/3</span>
+            </button>
+            <button className="adv-stations-open" onClick={()=>onAdventure('studio')}>
+              <Gamepad2 size={18}/>{studioInfo(language)[world][0]}
             </button>
             {world!=='arte' && <button className="adv-stations-open" onClick={()=>onAdventure('stations')}>
               <Gamepad2 size={18}/>{translator(language)('Actividades','Jarduerak','Activities')}
@@ -799,7 +803,8 @@ export const WorldUI: React.FC<WorldUIProps> = ({
           onSelect={onSelectStation} onBook={()=>{onCloseChallenge();onOpenStorybook()}} />
       )}
       {challenge && challenge!=='daily' && challenge!=='stations' && (
-        <Adventure id={challenge} lang={language} progress={gameState.pedagogical}
+        <WorldPlay id={challenge==='studio'?world:challenge} startStory={challenge!=='studio'}
+          preferences={gameState.preferences} onPrefs={onUpdatePreferences} lang={language} progress={gameState.pedagogical}
           onClose={onCloseChallenge} onUpdate={onUpdateChallenge} />
       )}
       {challenge==='daily' && (

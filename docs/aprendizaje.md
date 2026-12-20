@@ -2,7 +2,27 @@
 
 El valle ofrece tres escenas por materia y dos desenlaces por historia. Se puede jugar desde el mapa o entrar en la ciudad 3D. Las dos entradas comparten estrellas, faroles y repasos. Las 21 escenas principales y el taller de vidrieras están disponibles en castellano, euskera e inglés.
 
-## Qué hace el jugador
+## Juegos del mapa
+
+Al elegir un mundo se abre su primer reto pendiente. El mando indica cuántos retos se han superado en ese mundo. Cada uno suma 15 XP la primera vez. Las estrellas corresponden a **Aventura**, que conserva sus decisiones, finales y repasos. Tanto los faroles como el cuaderno llevan directamente a la aventura. La ciudad 3D comparte el progreso con el mapa.
+
+| Mundo | Qué probar | Pregunta para investigar |
+| --- | --- | --- |
+| Música | Toca el piano, el bajo y la batería. En **Grabar**, elige un paso y toca una nota. Vuelve al mismo paso para sumar otra nota al acorde o repetir una para quitarla. Las tres luces bajo cada paso indican las pistas que suenan en él. | ¿Qué cambia en una canción al mover la caja del segundo pulso al tercero? |
+| Matemáticas | Cruza un barranco con tablas de distintas longitudes. Cada división mide un cuarto, un sexto o un doceavo del puente, según el reto. Toca una tabla colocada para quitarla. | ¿Qué dos fracciones distintas suman media unidad? |
+| Ciencias | Cambia las pilas y abre y cierra interruptores. Los puntos representan el sentido convencional de la corriente en un modelo ideal con cargas fijas de 6 Ω. La luz depende de la potencia. | ¿Qué hace la bombilla B cuando abres la rama A? ¿Qué pasaría en serie? |
+| Euskera | Sigue tres relatos breves inspirados en Mari, Basajaun y las lamias. Encuentra las palabras en la escena y recuerda una al final. Puedes escuchar los textos si el dispositivo ofrece una voz en euskera. | ¿Qué acción anuncia la llegada de la tormenta en la historia de Basajaun? |
+| Naturaleza | Regula los niveles de luz y humedad de un girasol, un helecho y un cactus. Los intervalos son valores de juego para comparar sus necesidades. | ¿Por qué la misma cantidad de agua da resultados distintos? |
+| Historia | Intercambia fragmentos para recomponer tres recreaciones ilustradas. Después, busca en cada escena una pista sobre las personas que vivieron en esa época. | ¿Qué puedes deducir de la pintura del bisonte? ¿Qué necesitarías para saber su fecha? |
+| Arte | Dibuja con el dedo o el ratón, prueba giros y reflejos y descarga la obra en SVG antes de salir. Con el teclado, mueve el pincel con las flechas, mantén Mayús para trazar o pulsa Espacio para estampar un punto. | ¿Cuántas copias de un trazo aparecen al activar el espejo con seis rotaciones? |
+
+### Música y guardado
+
+El secuenciador tiene dos compases de 4/4 divididos en corcheas. **Ejemplo** reproduce una composición independiente. **Tocar** reproduce en bucle las pistas propias. **WAV** exporta dos vueltas y deja resonar las notas finales. La canción y los logros se guardan en la partida local del navegador. Los dibujos se exportan desde el lienzo.
+
+El banco de instrumentos se ha renderizado con FluidSynth y GeneralUser GS 1.471 de S. Christian Collins (paquete generaluser 1.47.1). El audio mono contiene notas de piano y bajo tocado con los dedos, seguidas de bombo, caja, charles, tom y plato. Se incluye la [licencia del banco](../public/GeneralUser-LICENSE.txt). El navegador carga el audio local al utilizar el estudio. Las ilustraciones de las leyendas y las escenas históricas son recreaciones creadas para el juego.
+
+## Qué hace el jugador en la aventura
 
 En la primera versión, distintas materias pedían repetir el mismo gesto de ordenar fichas. Para la aventura principal se ha elegido una acción distinta por mundo. La última columna propone una pregunta para comprobar en clase qué razonamiento usó el jugador.
 

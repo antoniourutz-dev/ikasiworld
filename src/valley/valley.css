@@ -1182,3 +1182,17 @@
     gap: 1vh 8px;
   }
 }
+.v-stars .v-games {
+  display: inline-flex;
+  align-items: center;
+  font-size: .79em;
+  color: #97ffde;
+  margin-right: .25em;
+  gap: .22em;
+}
+.v-stars .v-games svg {
+  color: currentColor;
+  fill: none;
+  width: 1.24em;
+  height: 1.1em;
+}

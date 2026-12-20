@@ -1,8 +1,10 @@
+import { studioInfo } from '../play/model';
 import { lesson } from '../workshop/lessons';
 import { Concert } from './Concert';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import {
   Castle,
+  Gamepad2,
   Palette,
   Moon,
   Sun,
@@ -141,7 +143,7 @@ export function ValleyMap({
   state: SavedGameState;
   onAtlas: () => void;
   onProgress: (progress: SavedGameState['pedagogical']) => void;
-  onPlay: (subject: WorldId | 'daily', reviewLevel?: number) => void;
+  onPlay: (subject: WorldId | 'daily', reviewLevel?: number, story?: boolean) => void;
   onEnter: (story?: boolean) => void;
   onPrefs: (prefs: Partial<UserPreferences>) => void;
 }) {
@@ -253,7 +255,8 @@ export function ValleyMap({
           const { x, y, mx, my, Icon, color } = landmarks[id];
           const count = lights(journey, id);
           const isLit = p.lanterns[id] !== undefined;
-          const story = storyFor(id, lang);
+          const gameTitle = studioInfo(lang)[id][0];
+          const wins = [1, 2, 4].filter((bit) => (p.studio.badges[id] ?? 0) & bit).length;
           return (
             <button
               key={id}
@@ -269,12 +272,12 @@ export function ValleyMap({
                   '--my': my + '%',
                 } as CSSProperties
               }
-              aria-label={labels[id] + ' · ' + count + '/3 · ' + story.title}
+              aria-label={labels[id] + ' · ' + gameTitle + ' ' + wins + '/3 · ' + t('Aventura', 'Abentura', 'Adventure') + ' ' + count + '/3'}
               onClick={() => onPlay(id)}
             >
               <span className="v-peek">
                 <Portrait i={id === 'arte' ? 'arte' : worlds.indexOf(id)} />
-                {story.title}
+                {gameTitle}
               </span>
               {isLit && <Lantern lit />}
               <span className="v-medal">
@@ -283,6 +286,7 @@ export function ValleyMap({
               <span className="v-sign">
                 {labels[id]}
                 <span className="v-stars">
+                  <span className="v-games"><Gamepad2/>{wins}/3</span>
                   {[0, 1, 2].map((n) => (
                     <Star key={n} className={count > n ? 'won' : ''} />
                   ))}
@@ -348,7 +352,7 @@ export function ValleyMap({
                       key={id}
                       onClick={() => {
                         setGuide(false);
-                        onPlay(id);
+                        onPlay(id, undefined, true);
                       }}
                     >
                       <Portrait i={id === 'arte' ? 'arte' : worlds.indexOf(id)} />
@@ -488,7 +492,7 @@ export function ValleyMap({
                       key={id}
                       onClick={() => {
                         setBook(false);
-                        onPlay(id, due?.level);
+                        onPlay(id, due?.level, true);
                       }}
                     >
                       <Icon color={color} />

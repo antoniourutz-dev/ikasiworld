@@ -201,6 +201,7 @@ export interface NarrativeProgress {
 }
 
 export interface PedagogicalProgress {
+  studio: import('../play/model').StudioProgress;
   gallery: import('../valley/mosaic').Gallery;
   lanterns: import('../valley/stories').Lanterns;
   atlas: import('../systems/Atlas').Atlas;

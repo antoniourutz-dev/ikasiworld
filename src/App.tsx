@@ -163,7 +163,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
   const [activeMiniGame, setActiveMiniGame] = useState<MiniGameId | null>(null);
   const [activeArcadeGame, setActiveArcadeGame] = useState<AcademyId | null>(null);
   const [storybookOpen, setStorybookOpen] = useState(false);
-  const [challenge, setChallenge] = useState<WorldId | 'daily' | 'stations' | null>(null);
+  const [challenge, setChallenge] = useState<WorldId | 'daily' | 'stations' | 'studio' | null>(null);
   const challengeOpen = challenge !== null;
   const [dialogue, setDialogue] = useState<DialogueSession | null>(null);
   const [dialogueIndex, setDialogueIndex] = useState(0);

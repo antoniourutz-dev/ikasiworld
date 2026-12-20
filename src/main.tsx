@@ -4,7 +4,7 @@ import { AudioManager } from './systems/AudioManager';
 import { ProgressManager } from './systems/ProgressManager';
 import type { WorldId } from './types/world';
 import { DailyBlitzModal } from './ui/DailyBlitzModal';
-import { Adventure } from './valley/Adventure';
+import { WorldPlay } from './play/Studio';
 import { ValleyMap } from './valley/Map';
 import { translator } from './valley/puzzles';
 import type { Run } from './systems/Atlas';
@@ -30,6 +30,7 @@ function Game() {
   const [atlasOpen, setAtlasOpen] = useState(false);
   const [entry, setEntry] = useState<Run | null>(null);
   const [saving, setSaving] = useState(true);
+  const [startStory, setStartStory] = useState(false);
   const [reviewLevel, setReviewLevel] = useState<number>();
   const [active, setActive] = useState<WorldId | 'daily' | null>(null);
   const { language, soundEnabled, masterVolume } = game.preferences;
@@ -111,7 +112,8 @@ function Game() {
             onAtlas={() => setAtlasOpen(true)}
             state={game}
             onProgress={(pedagogical) => setGame((g) => ({ ...g, pedagogical }))}
-            onPlay={(id, review) => {
+            onPlay={(id, review, story = false) => {
+              setStartStory(story);
               setReviewLevel(review);
               AudioManager.playUiClick();
               setActive(id);
@@ -141,7 +143,10 @@ function Game() {
             onPrefs={(patch) => setGame((g) => ({ ...g, preferences: { ...g.preferences, ...patch } }))}
           />
           {active && active !== 'daily' && (
-            <Adventure
+            <WorldPlay
+              startStory={startStory}
+              preferences={game.preferences}
+              onPrefs={(patch) => setGame((g) => ({ ...g, preferences: { ...g.preferences, ...patch } }))}
               id={active}
               reviewLevel={reviewLevel}
               lang={language}

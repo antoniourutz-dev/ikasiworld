@@ -1,7 +1,7 @@
 import { Prints } from './GlassEditor';
 import { Concert } from './Concert';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowRight, Box, ChevronRight, Coins, Gem, LockKeyhole, RotateCcw, Star } from 'lucide-react';
+import { ArrowRight, Gamepad2, Box, ChevronRight, Coins, Gem, LockKeyhole, RotateCcw, Star } from 'lucide-react';
 import type { WorldId, AppLanguage, PedagogicalProgress } from '../types/world';
 import { friends, worlds } from '../systems/Atlas';
 import { AudioManager } from '../systems/AudioManager';
@@ -23,6 +23,7 @@ interface Props {
   onClose: () => void;
   onUpdate: (next: PedagogicalProgress) => void;
   onVisit?: () => void;
+  onStudio?: () => void;
   reviewLevel?: number;
 }
 
@@ -37,7 +38,7 @@ const framing: Record<WorldId, string> = {
   doinu: '98% 62%',
 };
 
-export function Adventure({ lang, id, progress: p, onClose, onUpdate, onVisit, reviewLevel }: Props) {
+export function Adventure({ lang, id, progress: p, onClose, onUpdate, onVisit, onStudio, reviewLevel }: Props) {
   const t = translator(lang);
   const title = names(lang)[id];
   const story = storyFor(id, lang);
@@ -117,6 +118,12 @@ export function Adventure({ lang, id, progress: p, onClose, onUpdate, onVisit, r
               <button onClick={() => changeStage('fork')}>
                 <RotateCcw size={16} />
                 {t('Cambiar ruta', 'Aldatu bidea', 'Change path')}
+              </button>
+            )}
+            {onStudio && (
+              <button onClick={onStudio}>
+                <Gamepad2 size={18} />
+                {t('Juegos', 'Jokoak', 'Games')}
               </button>
             )}
             {onVisit && (
