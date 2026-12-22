@@ -1,3 +1,6 @@
+import { useLabs } from '../labs/Hub';
+import { portStars, labName, plan, ports } from '../labs/progress';
+import { Headphones, Mic, FlaskConical } from 'lucide-react';
 import { itinerary, treasures, fragments } from '../beacon/progress';
 import { Compass, ChartNoAxesColumn } from 'lucide-react';
 import { studioInfo } from '../play/model';
@@ -55,7 +58,7 @@ import { Portrait } from '../ui/AtlasBook';
 import './valley.css';
 
 export const landmarks = {
-  arte: { Icon: Palette, color: '#cf3672', x: 51, y: 48, mx: 50, my: 39.5 },
+  arte: { Icon: Palette, color: '#cf3672', x: 44, y: 48, mx: 26, my: 40 },
   historia: { Icon: Castle, color: '#df6239', x: 20, y: 38, mx: 26, my: 28 },
   zientzia: { Icon: Telescope, color: '#247ed6', x: 51, y: 24, mx: 74, my: 28 },
   natura: { Icon: Leaf, color: '#229b52', x: 82, y: 41, mx: 26, my: 52 },
@@ -170,6 +173,7 @@ export function ValleyMap({
   }, []);
   const { language: lang, soundEnabled } = state.preferences;
   const t = translator(lang);
+  const hub = useLabs();
   const labels = names(lang);
   const p = state.pedagogical;
   const journey = p.journey;
@@ -185,6 +189,7 @@ export function ValleyMap({
   const evening = night ?? lit > 0;
   const done = subjects.filter((id) => lights(journey, id) === levels).length;
   const daily = dailyPlan(journey, day);
+  const dueLabs = plan(p.labs, day).filter((s) => s.due).length;
   const journal = t('Mi cuaderno', 'Nire koadernoa', 'My journal');
   const sound = t('Sonido', 'Soinua', 'Sound');
   const streak = currentStreak(p, day);
@@ -243,7 +248,9 @@ export function ValleyMap({
             </button>
             <button
               className="v-book"
-              aria-label={journal}
+              aria-label={
+                journal + (dueLabs ? ' · ' + dueLabs + ' ' + t('repasos', 'berrikuspen', 'reviews') : '')
+              }
               title={journal}
               onClick={() => {
                 AudioManager.playUiClick();
@@ -255,6 +262,7 @@ export function ValleyMap({
               <i />
               <Gem />
               {done}/{subjects.length}
+              {dueLabs > 0 && <em className="lab-due">{dueLabs}</em>}
             </button>
             <button
               aria-label={t('Idioma', 'Hizkuntza', 'Language') + ' · ' + LANGUAGE_META[lang].nativeName}
@@ -275,6 +283,38 @@ export function ValleyMap({
             </button>
           </div>
         </header>
+        <button
+          className="v-pin v-pin-english"
+          style={
+            {
+              '--accent': '#ed5f36',
+              '--x': '61%',
+              '--y': '57%',
+              '--mx': '74%',
+              '--my': '40%',
+            } as CSSProperties
+          }
+          aria-label={'English Harbour · ' + portStars(p.labs) + '/9'}
+          onClick={() => hub.open(plan(p.labs, day, [...ports])[0].id)}
+        >
+          <span className="v-peek">
+            <Mic />
+            English Harbour
+          </span>
+          <span className="v-medal">
+            <Headphones />
+          </span>
+          <span className="v-sign">
+            {t('Inglés', 'Ingelesa', 'English')}
+            <span className="v-stars">
+              <span className="v-games">
+                <Mic />
+                {portStars(p.labs)}/9
+              </span>{' '}
+              Pip
+            </span>
+          </span>
+        </button>
         {subjects.map((id) => {
           const { x, y, mx, my, Icon, color } = landmarks[id];
           const count = lights(journey, id);
@@ -441,6 +481,20 @@ export function ValleyMap({
                 </span>
               </div>
               <div className="v-list">
+                <button
+                  onClick={() => {
+                    const s = plan(p.labs, day)[0];
+                    hub.open(s.id, s.l);
+                  }}
+                >
+                  <FlaskConical />
+                  <span>
+                    {labName(lang)}
+                    <small>English Harbour · {portStars(p.labs)}/9</small>
+                  </span>
+                  {plan(p.labs, day).filter((s) => s.e.wins).length}/30
+                  <ChevronRight />
+                </button>
                 <button onClick={() => mission('log')}>
                   <ChartNoAxesColumn color="#13876b" />
                   <span>

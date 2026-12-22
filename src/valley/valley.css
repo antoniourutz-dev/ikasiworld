@@ -1196,3 +1196,9 @@
   width: 1.24em;
   height: 1.1em;
 }
+/* Keep each landmark's touch region inside its own row. */
+@media(max-aspect-ratio:1/1),(max-height:620px){
+ .valley .v-pin:before{inset:-1.6vh 0 0}
+}
+.valley .v-book{position:relative}
+.valley .lab-due{position:absolute;top:-8px;right:-5px;border:2px solid #fff4d6;background:#aa3538;color:white;border-radius:20px;min-width:24px;font:900 13px/20px Nunito}

@@ -1,3 +1,5 @@
+import type {LabBook} from '../labs/progress';
+import {Harbour,Bench} from './Harbour';
 import {BeaconChest} from './BeaconChest';
 import type {Beacon} from '../beacon/progress';
 import { GalleryScene } from './GalleryScene';
@@ -34,6 +36,7 @@ import { TrailScene } from './TrailScene';
 import { WorldRuntimeState } from './RuntimeBridge';
 
 interface WorldEngineProps {
+  labOpen:boolean;
   sceneId: SceneId;
   graphicsQuality: GraphicsQuality;
   skyPreset: SkyPreset;
@@ -46,6 +49,7 @@ interface WorldEngineProps {
   questTargetPos: [number, number, number] | null;
   nearestTargetId: string | null;
   gallery: Gallery;
+  labs: LabBook;
   beacon: Beacon;
   lanterns: Lanterns;
   crystals: string[];
@@ -161,6 +165,7 @@ const SceneContents: React.FC<{
   questTargetPos: [number, number, number] | null;
   nearestTargetId: string | null;
   gallery: Gallery;
+  labs: LabBook;
   beacon: Beacon;
   lanterns: Lanterns;
   crystals: string[];
@@ -188,6 +193,7 @@ const SceneContents: React.FC<{
   questTargetPos,
   nearestTargetId,
   gallery,
+  labs,
   beacon,
   lanterns,
   crystals,
@@ -229,7 +235,7 @@ const SceneContents: React.FC<{
       />
       <CameraController runtimeRef={runtimeRef} sensitivity={cameraSensitivity} />
       <KimuCompanion runtimeRef={runtimeRef} crystals={crystals} />
-      {sceneId !== 'arte' && (
+      {sceneId !== 'arte' && sceneId!=='english' && (
         <LivingWorld
           key={sceneId}
           scene={sceneId}
@@ -239,6 +245,7 @@ const SceneContents: React.FC<{
         />
       )}
       <TrailScene atlas={atlas} run={run} rt={runtimeRef} scene={sceneId} />
+      <Bench lang={language} scene={sceneId} book={labs} act={onClickInteractable}/>
       {!run && <BeaconChest scene={sceneId} beacon={beacon}/>}
       {!run && <LanternScene scene={sceneId} lanterns={lanterns} />}
       {!run && (
@@ -274,7 +281,7 @@ const SceneContents: React.FC<{
           earnedBadges={earnedBadges}
           homeTheme={homeTheme}
         />
-      ) : sceneId === 'arte' ? (
+      ) : sceneId==='english' ? <Harbour act={onClickInteractable} book={labs} lit={beacon.lit}/> : sceneId === 'arte' ? (
         <GalleryScene gallery={gallery} current={lanterns.arte} lang={language} />
       ) : sceneId === 'arcade' ? (
         <ArcadeWorldScene
@@ -306,12 +313,14 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
   language,
   cameraSensitivity,
   runtimeRef,
+  labOpen,
   atlas,
   run,
   waterStage,
   questTargetPos,
   nearestTargetId,
   gallery,
+  labs,
   beacon,
   lanterns,
   crystals,
@@ -532,7 +541,7 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
         e.currentTarget.focus({ preventScroll: true });
       }}
     >
-      <Canvas
+      <Canvas frameloop={labOpen?'never':'always'}
         shadows={!isSoftwareGl && graphicsQuality !== 'low'}
         dpr={dpr}
         camera={{ fov: 52, near: 0.2, far: farPlane, position: [0, 4.5, 16] }}
@@ -568,7 +577,7 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
           questTargetPos={questTargetPos}
           nearestTargetId={nearestTargetId}
           gallery={gallery}
-          beacon={beacon} lanterns={lanterns}
+          labs={labs} beacon={beacon} lanterns={lanterns}
           crystals={crystals}
           earnedBadges={earnedBadges}
           collectedStars={collectedStars}

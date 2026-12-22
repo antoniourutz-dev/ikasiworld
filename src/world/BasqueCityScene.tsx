@@ -436,6 +436,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
       zientzia,
       natura,
       historia,
+      english:createSignTexture('ENGLISH HARBOUR','Speak with Pip','#ffc64c'),
       arte,
       arcade,
       etxea,
@@ -1137,6 +1138,7 @@ export const BasqueCityScene: React.FC<BasqueCitySceneProps> = ({
       />
 
       {/* 7. PORTAL ARCADE — SALÓN NEO-RETRO (Oeste de Plaza Sonora) */}
+      <PortalArch3D theme="english" position={[0,0,-22]} rotationY={0} signTexture={signs.english}/>
       <PortalArch3D theme="arte" position={[20, 0, 0]} rotationY={-Math.PI / 2} signTexture={signs.arte} />
       <PortalArch3D
         theme="arcade"

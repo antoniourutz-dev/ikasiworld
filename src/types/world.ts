@@ -8,6 +8,7 @@ export type SceneId =
   | 'zientzia'
   | 'natura'
   | 'historia'
+  | 'english'
   | 'arte'
   | 'arcade'
   | 'etxea';
@@ -20,6 +21,7 @@ export type DistrictId =
   | 'zientzia_gunea'
   | 'natura'
   | 'historia'
+  | 'english'
   | 'arte'
   | 'arcade'
   | 'ikasigune_arena'
@@ -126,6 +128,7 @@ export interface InteractableTarget {
     | 'minigame'
     | 'shop'
     | 'chest'
+    | 'workbench'
     | 'beacon'
     | 'lantern'
     | 'story'
@@ -181,7 +184,7 @@ export interface NarrativeProgress {
   discoveredPlaces: DistrictId[];
   collectedStars: string[];
   exploredExplainers: AcademyId[];
-  visitedWorlds: WorldId[];
+  visitedWorlds: (WorldId|'english')[];
   completedMiniGames: AcademyId[];
   metPioneers: string[];
   completedLabs: AcademyId[];
@@ -202,6 +205,7 @@ export interface NarrativeProgress {
 }
 
 export interface PedagogicalProgress {
+  labs: import('../labs/progress').LabBook;
   beacon: import('../beacon/progress').Beacon;
   studio: import('../play/model').StudioProgress;
   gallery: import('../valley/mosaic').Gallery;

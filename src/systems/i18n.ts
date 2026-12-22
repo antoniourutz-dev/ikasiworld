@@ -740,6 +740,7 @@ export function getUiCopy(lang: AppLanguage): UiCopy {
 
 export function getSceneTitle(scene: SceneId, lang: AppLanguage): string {
   const map: Record<SceneId, Record<AppLanguage, string>> = {
+    english: {es:'English Harbour',eu:'English Harbour',en:'English Harbour'},
     arte: { es: 'Galería del Puente', eu: 'Zubiko galeria', en: 'Bridge gallery' },
     exterior: {
       es: 'Valle de IkasiGune · Kimu Plaza',
@@ -798,6 +799,10 @@ export function getDistrictCopy(
     DistrictId,
     Record<AppLanguage, { name: string; subtitle: string; description: string }>
   > = {
+    english:{
+     es:{name:'English Harbour',subtitle:'Inglés',description:'Habla con Pip en el café, por la calle y en la radio.'},
+     eu:{name:'English Harbour',subtitle:'Ingelesa',description:'Hitz egin Pipekin kafetegian, kalean eta irratian.'},
+     en:{name:'English Harbour',subtitle:'English',description:'Talk to Pip at the café, in town and on the radio.'}},
     arte: {
       es: {
         name: 'Galería del Puente',

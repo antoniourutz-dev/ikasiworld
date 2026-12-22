@@ -1,4 +1,44 @@
-# Aprender en los siete mundos
+# Aprender en los ocho mundos
+
+## Las luces de English Harbour
+
+Los siete mundos originales tienen una mesa en 3D. El octavo mundo es el puerto de Inglés, con tres puestos de conversación. Los diez lugares forman una colección de treinta retos. Cada primer acierto da 25 XP y cinco monedas. Al resolver un reto se ilumina una lámpara del paseo. Completar los tres del mismo lugar da un sello y levanta una bandera. Con los diez sellos, la flota de Pip regresa a la bahía.
+
+El mapa, las aulas y el puerto usan la misma partida. Entra por **Laboratorio 3D** en cualquiera de los siete talleres o en **Misiones**. En la ciudad puedes acercarte a la mesa y pulsar E o tocar el modelo. La mesa conserva una configuración que hayas resuelto. Si el navegador no puede mostrar WebGL 2, el laboratorio del mapa permite seguir con los controles y las lecturas de texto.
+
+### Secuencia de aula
+
+Cada reto propone una predicción, un modelo manipulable, una comprobación y una explicación. Prueba primero sin pistas. Si cuesta avanzar, pide una pista o revisa el ejemplo después de dos intentos con ayuda. El ejemplo deja el trabajo del alumno intacto y bloquea la entrega hasta que vuelva a su propio intento.
+
+| Materia | Acción del alumno | Pregunta para transferir lo aprendido |
+| --- | --- | --- |
+| Matemáticas | Equilibra una grúa variando las masas y su distancia al punto de apoyo. | Si duplicas una masa, ¿cómo debes cambiar su distancia para mantener el equilibrio? |
+| Ciencias | Ajusta el período del péndulo con distintas longitudes y masas. | ¿Por qué una masa mayor no acelera el reloj? El modelo usa ángulos pequeños y gravedad de 9,81 m/s². Las longitudes dibujadas están adaptadas a la pantalla. |
+| Naturaleza | Consigue una cosecha con flores, colmenas y riego sin exceder el presupuesto. | Si duplicas el agua y no aumenta la fruta, ¿qué recurso comprobarías después? Las cantidades del huerto son reglas del juego. |
+| Euskera | Interpreta instrucciones y mueve un paquete entre nueve posiciones. | ¿Cómo darías la orden para llevarlo a la esquina contraria? |
+| Música | Desplaza, invierte e intercambia pulsos de una llamada. Reproduce el modelo y tu respuesta. | ¿Qué cambia si desplazas un silencio? El círculo representa el sonido grave y el triángulo el agudo. |
+| Historia | Intercambia hallazgos de cuatro estratos ficticios y ordena fechas anteriores y posteriores a nuestra era. | ¿Podría una excavación mezclar los estratos? ¿Qué evidencia buscarías? |
+| Arte | Mezcla tres canales de luz para reproducir un color de referencia. | ¿Qué pasa cuando aumentas los tres canales por igual desde el negro? |
+
+### Conversación guiada en inglés
+
+Abre **Inglés → Explorar** para pasear por el puerto. También se puede llegar por el portal situado al norte de Kimu Plaza. Los tres puestos se abren al acercarse o desde el menú del puerto. Desde el mapa puedes practicar directamente sin cargar la ciudad.
+
+- **Harbour Café** trabaja peticiones, cantidades, precios y horarios.
+- **Town Trail** trabaja indicaciones, distancias y rutas alternativas.
+- **Radio Pip** trabaja el tiempo, los horarios del ferry y la transmisión de mensajes.
+
+Cada puesto propone tres situaciones con tres variantes. Cada conversación tiene tres turnos y una comprobación de comprensión. Los botones de escucha ofrecen velocidad normal y lenta. Activa la voz automática escuchando a Pip o habilitando el dictado. Puedes desactivarla. El modelo muestra una frase, una sugerencia oral y fichas de palabras. El juego admite respuestas previstas, contracciones y cantidades con cifras o palabras. Un texto válido puede quedar fuera de las variantes previstas. El resultado mide resolución de la consigna, sin calificar el acento ni la pronunciación.
+
+**Hablar** utiliza el reconocimiento de voz en inglés del navegador, cuando está disponible. Antes de empezar se informa de que el proveedor del navegador puede procesar la voz y se pide activación para ese diálogo. El alumno revisa y puede editar lo transcrito antes de enviarlo. **Grabarme** crea una muestra de hasta diez segundos para escucharla en el mismo turno. Puede borrarse y se descarta al cambiar de turno o salir. IkasiWorld no envía grabaciones a un servidor propio ni guarda audio, transcripciones o respuestas escritas en la partida. Usa solo las frases del juego, sin datos personales. En equipos sin micrófono, con permisos restringidos o sin servicio de voz se puede escribir o usar las fichas.
+
+### Cómo interpretar el progreso
+
+En **Mi cuaderno → Mi aprendizaje** despliega **Laboratorio 3D · English Harbour**. Cada lugar enlaza al reto que conviene practicar. Los fallos y ayudas se conservan al recargar. Un acierto con apoyo genera una revisión al día siguiente, y un primer acierto autónomo a los tres días. Los repasos autónomos pasan a siete y catorce días. La práctica libre utiliza una variante distinta de la próxima revisión. Los retos previos del faro y sus siete tesoros siguen disponibles con sus logros originales.
+
+Las pruebas de `tests/labs.test.ts` cubren las configuraciones, los turnos, las alternativas, el guardado, las recompensas, el repaso y los accesos 3D. Para observar progreso oral real, conviene escuchar cómo mantiene el alumno un intercambio nuevo sin ver la frase de ejemplo.
+
+## Las siete aventuras originales
 
 El valle ofrece tres escenas por materia y dos desenlaces por historia. Se puede jugar desde el mapa o entrar en la ciudad 3D. Las dos entradas comparten estrellas, faroles y repasos. Las 21 escenas principales y el taller de vidrieras están disponibles en castellano, euskera e inglés.
 

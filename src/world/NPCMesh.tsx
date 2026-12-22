@@ -17,6 +17,8 @@ interface NPCMeshProps {
  */
 export const NPCMesh: React.FC<NPCMeshProps> = ({ npc, runtimeRef, contactShadowTex }) => {
   const groupRef = useRef<THREE.Group>(null);
+  const legJoints=useRef<(THREE.Group|null)[]>([]);
+  const forearm=useRef<THREE.Group>(null),pupils=useRef<THREE.Group>(null);
   const face = useRef<THREE.Group>(null);
   const eyelids = useRef<THREE.Group>(null);
   const upperRef = useRef<THREE.Group>(null);
@@ -142,7 +144,7 @@ export const NPCMesh: React.FC<NPCMeshProps> = ({ npc, runtimeRef, contactShadow
     // Smooth blend between idle & walking gait
     walkBlendRef.current = THREE.MathUtils.damp(walkBlendRef.current, isWalking ? 1 : 0, 8, dt);
     if (isWalking) {
-      walkPhaseRef.current += dt * 7.2;
+      walkPhaseRef.current += dt * (npc.isPioneer?7.2:(npc.patrolSpeed??1.5)*4.65);
     }
     const stride = Math.sin(walkPhaseRef.current) * 0.48 * walkBlendRef.current;
 
@@ -157,6 +159,14 @@ export const NPCMesh: React.FC<NPCMeshProps> = ({ npc, runtimeRef, contactShadow
     }
 
     if (!npc.isPioneer) {
+      for(let j=0;j<2;j++){
+        const knee=legJoints.current[j],hip=j?rightLegRef.current:leftLegRef.current;
+        const bend=.065+.68*walkBlendRef.current*Math.max(0,(j?1:-1)*Math.cos(walkPhaseRef.current));
+        if(knee)knee.rotation.x=bend;
+        if(hip)hip.rotation.x-=.51*bend;
+      }
+      if(forearm.current)forearm.current.rotation.x=THREE.MathUtils.damp(forearm.current.rotation.x,isNearPlayer?-.63+.23*Math.cos(t*2.7):-.26-.3*walkBlendRef.current,11,dt);
+      if(pupils.current)pupils.current.position.x=THREE.MathUtils.damp(pupils.current.position.x,isNearPlayer?0:.006*Math.sin(t*1.6+npc.position[0]),8,dt);
       // A short greeting on arrival, then conversational gestures with a different rhythm per guide.
       if (isNearPlayer&&!close.current) welcome.current=2.2;
       close.current=isNearPlayer;
@@ -176,6 +186,11 @@ export const NPCMesh: React.FC<NPCMeshProps> = ({ npc, runtimeRef, contactShadow
     }
     if (eyelids.current) eyelids.current.scale.y = Math.abs(Math.sin(t*.87+npc.position[0])) < .048 ? .11 : 1;
     if (upperRef.current) {
+      if(!npc.isPioneer){
+        upperRef.current.rotation.y-=.26*stride;
+        upperRef.current.rotation.z=.041*Math.cos(walkPhaseRef.current)*walkBlendRef.current;
+        upperRef.current.position.x=.046*Math.cos(walkPhaseRef.current)*walkBlendRef.current;
+      }
       const idleBob =
         Math.sin(t * (isNearPlayer ? 3.4 : 2.1) + npc.position[0]) * (isNearPlayer ? 0.032 : 0.02);
       const walkBob = Math.abs(Math.sin(walkPhaseRef.current)) * 0.055 * walkBlendRef.current;
@@ -213,6 +228,15 @@ export const NPCMesh: React.FC<NPCMeshProps> = ({ npc, runtimeRef, contactShadow
         <meshBasicMaterial map={contactShadowTex} transparent depthWrite={false} opacity={0.65} />
       </mesh>
 
+      {!npc.isPioneer?[-1,1].map((s,i)=><group key={i} position={[s*.122,.717,0]} ref={i?rightLegRef:leftLegRef}>
+        <mesh material={mats.pants} position={[0,-.153,0]} castShadow><capsuleGeometry args={[.103,.222,5,12]}/></mesh>
+        <group ref={g=>{legJoints.current[i]=g}} position={[0,-.311,0]}>
+         <mesh position={[0,-.127,0]} material={mats.pants}><capsuleGeometry args={[.094,.205,5,12]}/></mesh>
+         <mesh position={[0,-.239,0]} material={mats.boots}><cylinderGeometry args={[.108,.109,.179,12]}/></mesh>
+         <mesh position={[0,-.168,0]} material={mats.scarf}><cylinderGeometry args={[.115,.113,.039,12]}/></mesh>
+         <mesh position={[0,-.314,.046]} scale={[1,.8,1.51]} material={mats.boots}><sphereGeometry args={[.116,12,10]}/></mesh>
+        </group>
+      </group>):<>
       {/* Left Leg pivoted at hip */}
       <group ref={leftLegRef} position={[-0.13, 0.72, 0]}>
         <mesh position={[0, -0.3, 0]} material={mats.pants} castShadow>
@@ -233,6 +257,7 @@ export const NPCMesh: React.FC<NPCMeshProps> = ({ npc, runtimeRef, contactShadow
         </mesh>
       </group>
 
+      </>}
       {/* Upper body */}
       <group ref={upperRef}>
         <mesh position={[0, 1.08, 0]} material={mats.shirt} castShadow>
@@ -267,10 +292,18 @@ export const NPCMesh: React.FC<NPCMeshProps> = ({ npc, runtimeRef, contactShadow
         </>}
         {/* Left arm pivoted at shoulder */}
         <group ref={leftArmRef} position={[-0.26, 1.32, 0]}>
+          {!npc.isPioneer?<><mesh position={[-.021,-.11,0]} material={mats.shirt} castShadow><capsuleGeometry args={[.09,.204,5,12]}/></mesh>
+          <group ref={forearm} position={[-.025,-.235,0]}>
+           <mesh position={[0,-.079,0]} material={mats.shirt}><capsuleGeometry args={[.084,.15,6,12]}/></mesh>
+           <mesh position={[0,-.168,0]} material={mats.collar}><cylinderGeometry args={[.095,.095,.044,12]}/></mesh>
+           <mesh position={[0,-.248,0]} material={mats.skin}><sphereGeometry args={[.087,12,9]}/></mesh>
+           <mesh position={[.052,-.224,.035]} material={mats.skin}><sphereGeometry args={[.041,9,7]}/></mesh>
+          </group></>:<>
           <mesh material={mats.skin} position={[-.055,-.5,0]}><sphereGeometry args={[.079,10,8]}/></mesh>
           <mesh position={[-0.03, -0.24, 0]} rotation={[0, 0, 0.1]} material={mats.shirt} castShadow>
             <capsuleGeometry args={[0.072, 0.36, 5, 8]} />
           </mesh>
+          </>}
         </group>
 
         {/* Right arm pivoted at shoulder for greeting wave & walk swing */}
@@ -316,12 +349,19 @@ export const NPCMesh: React.FC<NPCMeshProps> = ({ npc, runtimeRef, contactShadow
             {npc.id==='npc_leire_mill'&&[-1,1].map(side=><mesh key={side} position={[side*.213,-.064,.028]} material={mats.scarf}><octahedronGeometry args={[.029]}/></mesh>)}
             {npc.id==='npc_oihane_natura'&&<mesh position={[.166,.152,.093]} scale={[1,1.94,.5]} rotation={[0,0,-.7]} material={mats.scarf}><sphereGeometry args={[.063,10,7]}/></mesh>}
           </>}
-          <group ref={eyelids}>
+          <group ref={eyelids}><group ref={pupils}>
             {[-1,1].map(side=><group key={side} position={[side*.082,-.006,.198]}>
               <mesh material={mats.eyes} scale={[.77,1.22,.64]}><sphereGeometry args={[.027,12,10]}/></mesh>
               <mesh position={[-.006,.009,.015]} material={mats.collar}><sphereGeometry args={[.008,8,6]}/></mesh>
             </group>)}
-          </group>
+          </group></group>
+          {!npc.isPioneer&&<>
+            <mesh position={[0,-.024,.208]} material={mats.skin}><sphereGeometry args={[.018,10,9]}/></mesh>
+            {[-1,1].map(s=><group key={s}>
+             <mesh position={[s*.084,-.006,.192]} material={mats.collar} scale={[1,.999,.38]}><sphereGeometry args={[.037,14,9]}/></mesh>
+             <mesh position={[s*.205,.047,-.045]} scale={[.75,1.26,.98]} material={mats.hair}><sphereGeometry args={[.059,12,8]}/></mesh>
+            </group>)}
+          </>}
           {[-1,1].map(side=><group key={side}>
             <mesh position={[side*.13,-.049,.158]} scale={[1,.48,.42]}>
               <sphereGeometry args={[.028,10,8]}/><meshStandardMaterial color="#ec896d"/>

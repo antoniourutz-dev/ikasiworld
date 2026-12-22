@@ -1,3 +1,4 @@
+import {readLabs} from '../labs/progress';
 import { restoreBeacon } from '../beacon/progress';
 import { restoreStudio } from '../play/model';
 import { restoreGallery } from '../valley/mosaic';
@@ -103,6 +104,7 @@ export function createInitialGameState(): SavedGameState {
       bestBlitzScore: 0,
       waterSong: restoreSong(),
       atlas: restoreAtlas(),
+      labs: {},
       beacon: restoreBeacon(),
       studio: restoreStudio(),
       journey: restoreJourney(),
@@ -236,6 +238,7 @@ export class ProgressManager {
           waterSong: restoreSong(parsed.pedagogical?.waterSong),
           atlas: restoreAtlas(parsed.pedagogical?.atlas),
           studio,
+          labs:readLabs(parsed.pedagogical?.labs),
           beacon: restoreBeacon(parsed.pedagogical?.beacon,studio),
           journey,
           gallery: restoreGallery(parsed.pedagogical?.gallery),

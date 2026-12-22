@@ -122,7 +122,17 @@ export const WORLD_RELICS: WorldRelicDefinition[] = [
 
 export const beaconPosition:[number,number,number]=[2.35,0,8.35];
 export const lanternPosition: [number, number, number] = [-2.4, 0, 8.9];
+export const tablePosition:[number,number,number]=[2.1,0,2.25];
+export const portStops=[
+ {id:'cafe',name:'Harbour Café',p:[-1.42,0,-3.65]},
+ {id:'route',name:'Town Trail',p:[-7,0,2.4]},
+ {id:'radio',name:'Radio Pip',p:[7,0,2.4]}
+] as const;
 const STATIC_INTERACTABLES: InteractableTarget[] = [
+ {id:'door_english',scene:'exterior',type:'door_enter',label:'English Harbour',sublabel:'Speak with Pip',position:[0,0,-19.8],radius:3.65,payload:'english'},
+ {id:'exit_english',scene:'english',type:'door_exit',label:'Volver al valle',position:[0,0,15.8],radius:3.04,payload:'english'},
+ ...portStops.map(({id,name,p}):InteractableTarget=>({id:'port_'+id,scene:'english',type:'workbench',label:name,sublabel:'Speak with Pip',position:[...p],radius:4.15,payload:id})),
+ ...subjects.map((id):InteractableTarget=>({id:'lab_'+id,scene:id,type:'workbench',label:'Laboratorio 3D',sublabel:'Predice y experimenta',position:tablePosition,radius:4.6,payload:id})),
   ...subjects.map((id):InteractableTarget=>({
     id:'beacon_'+id,scene:id,type:'beacon',label:'Cofre del faro',sublabel:'Misiones y tesoros',
     position:beaconPosition,radius:3.2,payload:id
@@ -930,6 +940,8 @@ export function localizeInteractable(
   lang: AppLanguage
 ): InteractableTarget | null {
   if (!target || lang === 'es') return target;
+  if(target.id==='exit_english')return {...target,label:lang==='eu'?'Itzuli haranera':'Return to the valley'};
+  if(target.type==='workbench')return target.scene==='english'?target:{...target,label:lang==='eu'?'3D laborategia':'3D lab',sublabel:lang==='eu'?'Aurreikusi eta esperimentatu':'Predict and experiment'};
   if(target.type==='beacon')return {...target,label:lang==='eu'?'Itsasargiko kutxa':'Lighthouse chest',sublabel:lang==='eu'?'Misioak eta altxorrak':'Missions and treasures'};
   if (target.type === 'lantern') {
     return {

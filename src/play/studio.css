@@ -297,3 +297,38 @@
   border-radius: 12px;
   padding: 6px 12px;
 }
+.studio .lab-door,
+.city-tracker .lab-door {
+  border: 1px solid #65afa4;
+  border-radius: 12px;
+  padding: 7px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #11434a;
+  font-weight: 900;
+  background: linear-gradient(#c0f7df, #abebea);
+  font-size: 15px;
+  min-height: 37px;
+  width: 100%;
+  cursor: pointer;
+}
+.city-tracker .lab-door {
+  background: linear-gradient(125deg, #0f525e, #144574);
+  color: #fff3be;
+  font-size: 14px;
+  min-height: 36px;
+  pointer-events: auto;
+}
+.lab-harbour {
+  display: grid;
+  gap: 5px;
+  color: #fff4b6;
+  text-align: center;
+  padding: 5px;
+}
+.be-log .lab-log button {
+  width: 100%;
+  margin-bottom: 5px;
+}
