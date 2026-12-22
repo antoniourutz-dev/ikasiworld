@@ -143,6 +143,7 @@ export const SCHOOL_REGISTRY: Record<DistrictId, SchoolDefinition> = {
     activityId: 'historia',
     hasInterior: true,
   },
+  english:{id:'english',name:'English Harbour',subtitle:'Speak with Pip',category:'academy',accentColor:'#ff7049',position:[0,0,-22],doorPosition:[0,0,-19.8],exteriorReturnPosition:[0,0,-16.3],interiorSceneId:'english',discoveryRadius:7,description:'Aprende inglés hablando con Pip en el puerto.',kimuIntro:'Pip te espera en el puerto de Inglés.',hasInterior:true},
   arte: {
     id: 'arte',
     name: 'Galería del Puente',

@@ -1,3 +1,6 @@
+import { Log, useLabs } from '../labs/Hub';
+import { labName, stars as labStars } from '../labs/progress';
+import { FlaskConical } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
@@ -51,6 +54,7 @@ type Props = {
 export const beaconName = (lang: AppLanguage) =>
   translator(lang)('El faro de Lur', 'Lurren itsasargia', 'Lur’s lighthouse');
 export function Beacon({ lang, progress: p, id, level, mode, open, onUpdate, onClose }: Props) {
+  const hub = useLabs();
   const t = translator(lang),
     worldNames = names(lang),
     game = studioInfo(lang),
@@ -247,6 +251,7 @@ export function Beacon({ lang, progress: p, id, level, mode, open, onUpdate, onC
                 'A skill counts as recalled when you use it independently in a later scheduled review.',
               )}
             </p>
+            <Log lang={lang} b={p.labs} />
             <details className="be-record">
               <summary>
                 {t(
@@ -487,6 +492,10 @@ export function Beacon({ lang, progress: p, id, level, mode, open, onUpdate, onC
                 <button onClick={() => open(id, level, 'story')}>
                   <BookOpen size={16} />
                   {t('Aventura', 'Abentura', 'Adventure')} · {lights(p.journey, id)}/3
+                </button>
+                <button onClick={() => hub.open(id)}>
+                  <FlaskConical size={17} />
+                  {labName(lang)} · {labStars(p.labs, id)}/3
                 </button>
                 {pending.length > 0 && (
                   <button onClick={() => go(pending[0].id, pending[0].level)}>

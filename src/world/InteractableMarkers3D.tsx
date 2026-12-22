@@ -27,6 +27,7 @@ function getMarkerColor(type: InteractableTarget['type']): string {
     case 'arcade_game':
       return '#e879f9';
     case 'shop':
+    case 'workbench':
     case 'beacon':
     case 'chest':
       return '#fbbf24';
@@ -70,7 +71,7 @@ const MarkerItem: React.FC<MarkerItemProps> = ({
     target.type === 'activity' ||
     target.type === 'minigame' ||
     target.type === 'arcade_game';
-  const markerY = target.type==='beacon'?2.04:target.type === 'npc' ? 2.48 : target.type === 'door_enter' ? 2.85 : 2.15;
+  const markerY = target.type==='workbench'?3.09:target.type==='beacon'?2.04:target.type === 'npc' ? 2.48 : target.type === 'door_enter' ? 2.85 : 2.15;
 
   useEffect(() => {
     return () => {

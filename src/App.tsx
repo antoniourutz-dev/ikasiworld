@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import {useLabs} from './labs/Hub';
+import type {LabId} from './labs/progress';
 import {openCache} from './beacon/cacheReward';
 import {Cache} from './beacon/Cache';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -140,7 +142,7 @@ function getLocalizedSignDialogue(key: string, lang: AppLanguage): DialogueSessi
 }
 
 export default function App({ gameState, setGameState, onMap,initialRun,initialWorld }: {
-  initialWorld: WorldId | null;
+  initialWorld: WorldId | 'english' | null;
   initialRun:Run|null;
   gameState: SavedGameState;
   setGameState: React.Dispatch<React.SetStateAction<SavedGameState>>;
@@ -167,7 +169,8 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
   const [storybookOpen, setStorybookOpen] = useState(false);
   const [cache,setCache]=useState(-1);
   const [challenge, setChallenge] = useState<WorldId | 'daily' | 'stations' | 'beacon' | 'studio' | null>(null);
-  const challengeOpen = challenge !== null||cache!==-1;
+  const hub=useLabs();
+  const challengeOpen = challenge !== null||cache!==-1||hub.active;
   const [dialogue, setDialogue] = useState<DialogueSession | null>(null);
   const [dialogueIndex, setDialogueIndex] = useState(0);
   const [kimuToast, setKimuToast] = useState<{ title: string; message: string } | null>(null);
@@ -337,7 +340,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
         nextScene === 'zientzia' ||
         nextScene === 'natura' ||
         nextScene === 'historia' ||
-        nextScene === 'arte';
+        nextScene === 'english'||nextScene === 'arte';
 
       window.setTimeout(() => {
         runtimeRef.current.scene = nextScene;
@@ -670,6 +673,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
             { id: 'zientzia_gunea', dest: 'zientzia', x: 63, z: 0 },
             { id: 'natura', dest: 'natura', x: 0, z: 32 },
             { id: 'historia', dest: 'historia', x: 0, z: 56 },
+            {id:'english',dest:'english',x:0,z:-22},
             { id: 'arte', dest: 'arte', x: 20, z: 0 },
             { id: 'arcade', dest: 'arcade', x: -36, z: 0 },
           ];
@@ -1194,6 +1198,10 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
           transitionToScene('exterior', school.exteriorReturnPosition, exitYaw);
           break;
         }
+        case 'workbench':
+          hub.open(target.payload as LabId);
+          AudioManager.playDiscovery();
+          break;
         case 'beacon':
           setChallenge('beacon');
           AudioManager.playDiscovery();
@@ -1890,7 +1898,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
         }
         nearestTargetId={hud.nearestTarget?.id ?? null}
         gallery={gameState.pedagogical.gallery}
-        beacon={gameState.pedagogical.beacon} lanterns={gameState.pedagogical.lanterns}
+        labs={gameState.pedagogical.labs} labOpen={hub.active} beacon={gameState.pedagogical.beacon} lanterns={gameState.pedagogical.lanterns}
         crystals={crystals}
         earnedBadges={gameState.pedagogical.earnedBadges}
         collectedStars={gameState.narrative.collectedStars}

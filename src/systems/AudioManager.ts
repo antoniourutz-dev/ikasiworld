@@ -149,7 +149,7 @@ class AudioManagerService {
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
-    const minInterval = isRunning ? 0.26 : 0.42;
+    const minInterval = isRunning ? 0.13 : 0.17;
     if (now - this.lastFootstepTime < minInterval) return;
     this.lastFootstepTime = now;
 

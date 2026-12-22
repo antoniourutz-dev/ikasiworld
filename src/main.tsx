@@ -1,4 +1,5 @@
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { LabContext, type Selected } from './labs/Hub';
 import { createRoot } from 'react-dom/client';
 import { AudioManager } from './systems/AudioManager';
 import { ProgressManager } from './systems/ProgressManager';
@@ -11,6 +12,7 @@ import type { Run } from './systems/Atlas';
 import { AtlasBook } from './ui/AtlasBook';
 import './index.css';
 
+const Lab = lazy(() => import('./labs/Lab'));
 const City = lazy(() => import('./App'));
 
 class CityBoundary extends Component<{ children: ReactNode; fallback: ReactNode }> {
@@ -25,7 +27,16 @@ class CityBoundary extends Component<{ children: ReactNode; fallback: ReactNode 
 
 function Game() {
   const [game, setGame] = useState(() => ProgressManager.loadSync());
-  const [destination, setDestination] = useState<WorldId | null>(null);
+  const [selected, select] = useState<Selected | null>(null);
+  const [epoch, advance] = useState(0);
+  const hub = {
+    active: !!selected,
+    open: (id: Selected['id'], l?: number) => {
+      select({ id, l });
+      advance((n) => n + 1);
+    },
+  };
+  const [destination, setDestination] = useState<WorldId | 'english' | null>(null);
   const [city, setCity] = useState(false);
   const [atlasOpen, setAtlasOpen] = useState(false);
   const [entry, setEntry] = useState<Run | null>(null);
@@ -71,7 +82,7 @@ function Game() {
   );
 
   return (
-    <>
+    <LabContext.Provider value={hub}>
       {city ? (
         <CityBoundary fallback={status(true)}>
           <Suspense fallback={status(false)}>
@@ -175,6 +186,35 @@ function Game() {
           )}
         </>
       )}
+      {selected && (
+        <Suspense
+          fallback={
+            <div className="v-loading" role="status">
+              ✦
+            </div>
+          }
+        >
+          <Lab
+            key={epoch}
+            p={game.pedagogical}
+            lang={language}
+            update={(pedagogical) => setGame((g) => ({ ...g, pedagogical }))}
+            selection={selected}
+            open={hub.open}
+            close={() => select(null)}
+            visit={
+              city
+                ? undefined
+                : (world) => {
+                    select(null);
+                    setActive(null);
+                    setDestination(world);
+                    setCity(true);
+                  }
+            }
+          />
+        </Suspense>
+      )}
       {!saving && (
         <div role="alert" className="v-save">
           {t(
@@ -184,7 +224,7 @@ function Game() {
           )}
         </div>
       )}
-    </>
+    </LabContext.Provider>
   );
 }
 

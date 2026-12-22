@@ -1,3 +1,6 @@
+import { useLabs } from '../labs/Hub';
+import { stars, labName } from '../labs/progress';
+import { FlaskConical } from 'lucide-react';
 import { Beacon, type Mode } from '../beacon/Beacon';
 import { entry, fragments, itinerary, unlocked } from '../beacon/progress';
 import type { WorldId } from '../types/world';
@@ -87,6 +90,7 @@ export function WorldPlay({
     change(l);
     setMode(m);
   }
+  const hub = useLabs();
   const quest = () => open(id, level, 'mission');
   const visit = onVisit ? () => onVisit(id) : undefined;
   const done = entry(progress.beacon, id, level).solved > 0;
@@ -144,6 +148,11 @@ export function WorldPlay({
           </div>
         </div>
         <div className="st-body">
+          <button className="lab-door" onClick={() => hub.open(id)}>
+            <FlaskConical size={18} />
+            {labName(lang)} · {stars(progress.labs, id)}/3
+            <ArrowRight size={16} />
+          </button>
           <div className="st-levels">
             {labels.map((label, i) => (
               <button key={i} aria-pressed={i === level} onClick={() => i !== level && change(i)}>

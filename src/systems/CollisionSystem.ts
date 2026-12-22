@@ -336,7 +336,9 @@ function createInteriorRoomColliders(halfW: number, halfD: number, extra: BoxCol
   ];
 }
 
+const benchCollider={id:'workbench',minX:.55,maxX:3.65,minZ:.7,maxZ:3.8,minY:0,maxY:2.4};
 const THEMED_WORLD_BOXES: BoxCollider[] = [
+  benchCollider,
   // Three central game/learning station pedestals in each spacious themed world
   { id: 'station_north', minX: -1.7, maxX: 1.7, minY: 0, maxY: 2.2, minZ: -12.6, maxZ: -10.8 },
   { id: 'station_east', minX: 10.6, maxX: 12.6, minY: 0, maxY: 2.0, minZ: -3.8, maxZ: -1.6 },
@@ -354,7 +356,10 @@ const INTERIOR_COLLIDERS: Record<Exclude<SceneId, 'exterior'>, BoxCollider[]> = 
   ],
   natura: THEMED_WORLD_BOXES,
   historia: THEMED_WORLD_BOXES,
+  english:[{id:'harbour_cafe',minX:-3.35,maxX:3.35,minZ:-10.3,maxZ:-5.5,minY:0,maxY:6,blocksCamera:true},
+    ...[-1,1].map(s=>({id:'harbour_'+s,minX:s*9-2.65,maxX:s*9+2.65,minZ:-4.6,maxZ:1.3,minY:0,maxY:6,blocksCamera:true}))],
   arte: [
+    benchCollider,
     { id: 'art_centre', minX: -4.3, maxX: 4.3, minZ: -8.5, maxZ: -7.7, minY: 0, maxY: 9, blocksCamera: true },
     ...[-10, 10].map((x) => ({
       id: 'art_frame_' + x,

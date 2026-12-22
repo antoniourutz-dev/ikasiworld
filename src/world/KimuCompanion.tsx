@@ -17,6 +17,7 @@ const _desiredKimu = new THREE.Vector3();
  * Follows the player smoothly at shoulder distance without obstructing the viewport.
  */
 export const KimuCompanion: React.FC<KimuCompanionProps> = ({ runtimeRef, crystals }) => {
+  const eyes=useRef<THREE.Group>(null);
   const groupRef = useRef<THREE.Group>(null);
   const ringRef = useRef<THREE.Mesh>(null);
   const leftFinRef = useRef<THREE.Mesh>(null);
@@ -86,7 +87,11 @@ export const KimuCompanion: React.FC<KimuCompanionProps> = ({ runtimeRef, crysta
       rt.kimuCelebrateTimer = Math.max(0, rt.kimuCelebrateTimer - dt);
     }
 
+    if(eyes.current)eyes.current.scale.y=.12+.88*THREE.MathUtils.smoothstep(Math.abs(Math.sin(.918*t)),.012,.107);
     if (groupRef.current) {
+      const sway=(_desiredKimu.x-rt.kimuPos.x)*Math.cos(rt.playerYaw)-(_desiredKimu.z-rt.kimuPos.z)*Math.sin(rt.playerYaw);
+      groupRef.current.rotation.z=THREE.MathUtils.damp(groupRef.current.rotation.z,THREE.MathUtils.clamp(sway*.43,-.43,.43),8,dt);
+      groupRef.current.rotation.x=THREE.MathUtils.damp(groupRef.current.rotation.x,rt.isRunning?.25:.05*Math.cos(t*2.8),7,dt);
       groupRef.current.visible = !rt.closeUp && !rt.pose;
       groupRef.current.position.copy(rt.kimuPos);
       // Look gently toward the player or spin joyfully when celebrating
@@ -111,7 +116,7 @@ export const KimuCompanion: React.FC<KimuCompanionProps> = ({ runtimeRef, crysta
     }
 
     if (leftFinRef.current && rightFinRef.current) {
-      const flap = Math.sin(t * 5.2) * 0.22;
+      const flap = Math.sin(t * (rt.isMoving?12.4:5.2)) * (rt.isMoving?.46:.22);
       leftFinRef.current.rotation.z = 0.35 + flap;
       rightFinRef.current.rotation.z = -0.35 - flap;
     }
@@ -132,16 +137,19 @@ export const KimuCompanion: React.FC<KimuCompanionProps> = ({ runtimeRef, crysta
         <coneGeometry args={[0.17, 0.22, 14]} />
       </mesh>
       {/* Expressive face visor */}
-      <mesh position={[0, 0.02, 0.2]} material={mats.visor}>
-        <sphereGeometry args={[0.15, 14, 14, 0, Math.PI * 2, 0, Math.PI * 0.55]} />
+      <mesh position={[0, 0.018, 0.196]} scale={[1.32,.875,.575]} material={mats.visor}>
+        <sphereGeometry args={[0.165, 20, 14]}/>
       </mesh>
       {/* Soft luminous eyes */}
-      <mesh position={[-0.06, 0.04, 0.27]} material={mats.eyeGlow}>
+      <mesh position={[0,-.012,.293]} rotation-z={Math.PI*1.17} material={mats.eyeGlow}><torusGeometry args={[.043,.006,6,16,Math.PI*.66]}/></mesh>
+      <group ref={eyes} position={[0,.05,.284]}>
+      <mesh position={[-.077,0,0]} scale={[.77,1.29,.49]} material={mats.eyeGlow}>
         <sphereGeometry args={[0.032, 10, 10]} />
       </mesh>
-      <mesh position={[0.06, 0.04, 0.27]} material={mats.eyeGlow}>
+      <mesh position={[.077,0,0]} scale={[.77,1.29,.49]} material={mats.eyeGlow}>
         <sphereGeometry args={[0.032, 10, 10]} />
       </mesh>
+      </group>
       {/* Brushed brass nature-tech orbital ring */}
       <mesh ref={ringRef} material={mats.brassRing}>
         <torusGeometry args={[0.38, 0.022, 8, 28]} />
@@ -157,19 +165,19 @@ export const KimuCompanion: React.FC<KimuCompanionProps> = ({ runtimeRef, crysta
       </mesh>
       {/* Botanical twin leaf sprout crown */}
       <group ref={leafCrownRef} position={[0, 0.28, 0]}>
-        <mesh position={[-0.08, 0.09, 0]} rotation={[0.1, 0, 0.52]} material={mats.leaf}>
-          <boxGeometry args={[0.18, 0.04, 0.1]} />
+        <mesh position={[-0.08, 0.09, 0]} scale={[1.43,.51,.73]} rotation={[0.1, 0, -.62]} material={mats.leaf}>
+          <sphereGeometry args={[.102,14,10]}/>
         </mesh>
-        <mesh position={[0.09, 0.12, -0.02]} rotation={[-0.1, 0.2, -0.45]} material={mats.leaf}>
-          <boxGeometry args={[0.21, 0.04, 0.11]} />
+        <mesh position={[0.09, 0.12, -0.02]} scale={[1.42,.51,.76]} rotation={[-0.1, 0.2, .78]} material={mats.leaf}>
+          <sphereGeometry args={[.111,14,10]}/>
         </mesh>
       </group>
       {/* Floating petal stabilizer fins */}
-      <mesh ref={leftFinRef} position={[-0.31, -0.02, -0.04]} material={mats.leaf}>
-        <boxGeometry args={[0.15, 0.045, 0.09]} />
+      <mesh ref={leftFinRef} position={[-0.31, -0.02, -0.04]} scale={[1.37,.54,.73]} material={mats.leaf}>
+        <sphereGeometry args={[.08,14,8]}/>
       </mesh>
-      <mesh ref={rightFinRef} position={[0.31, -0.02, -0.04]} material={mats.leaf}>
-        <boxGeometry args={[0.15, 0.045, 0.09]} />
+      <mesh ref={rightFinRef} position={[0.31, -0.02, -0.04]} scale={[1.37,.54,.73]} material={mats.leaf}>
+        <sphereGeometry args={[.08,14,8]}/>
       </mesh>
     </group>
   );

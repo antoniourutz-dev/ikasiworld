@@ -1,3 +1,6 @@
+import {useLabs} from '../labs/Hub';
+import {labName,portStars,stars,ports,titles} from '../labs/progress';
+import {FlaskConical,Headphones} from 'lucide-react';
 import {fragments} from '../beacon/progress';
 import { AcademyMenu } from './AcademyMenu';
 import { translator } from '../valley/puzzles';
@@ -281,6 +284,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
       ? gameState.narrative.scene
       : 'natura';
 
+  const hub=useLabs();
   const world = gameState.narrative.scene === 'arte' ? 'arte' : contextualAcademy;
   const cycleSkyPreset = () => {
     const idx = SKY_CYCLE.indexOf(gameState.preferences.skyPreset);
@@ -348,6 +352,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
             <button className="adv-stations-open" onClick={()=>onAdventure('studio')}>
               <Gamepad2 size={18}/>{studioInfo(language)[world][0]}
             </button>
+            <button className="lab-door" onClick={()=>hub.open(world)}><FlaskConical size={16}/>{labName(language)} · {stars(gameState.pedagogical.labs,world)}/3</button>
             <div className="be-city">
             <button className="adv-stations-open" onClick={()=>onAdventure('beacon')}>
               <PackageOpen size={17}/>{translator(language)('Cofre','Kutxa','Chest')} {fragments(gameState.pedagogical.beacon,world)}/3
@@ -357,7 +362,9 @@ export const WorldUI: React.FC<WorldUIProps> = ({
             </button>}</div>
             </>
           )}
-          {!guide&&gameState.narrative.scene!==world&&(<button
+          {gameState.narrative.scene==='english'&&!anyModalOpen&&<div className="lab-harbour"><strong>English Harbour · {portStars(gameState.pedagogical.labs)}/9</strong>
+           {ports.map(w=><button className="lab-door" key={w} onClick={()=>hub.open(w)}><Headphones size={16}/>{titles(language)[w]} · {stars(gameState.pedagogical.labs,w)}/3</button>)}</div>}
+          {!guide&&gameState.narrative.scene!=='english'&&gameState.narrative.scene!==world&&(<button
             type="button"
             onClick={() => onOpenMenu('missions')}
             className="w-full text-left pt-1.5 border-t border-white/10 group"
@@ -591,7 +598,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
 
               <button
                 type="button"
-                onClick={() => world==='arte'?onAdventure(world):onOpenExplainer(contextualAcademy)}
+                onClick={() => gameState.narrative.scene==='english'?hub.open('cafe'):world==='arte'?onAdventure(world):onOpenExplainer(contextualAcademy)}
                 title={ui.explainerSubtitle}
                 className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-sky-200 hover:bg-white/10 whitespace-nowrap shrink-0 transition-colors"
               >
