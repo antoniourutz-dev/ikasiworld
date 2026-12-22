@@ -1,7 +1,17 @@
 import { Prints } from './GlassEditor';
 import { Concert } from './Concert';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowRight, Gamepad2, Box, ChevronRight, Coins, Gem, LockKeyhole, RotateCcw, Star } from 'lucide-react';
+import {
+  ArrowRight,
+  Gamepad2,
+  Box,
+  ChevronRight,
+  Coins,
+  Gem,
+  LockKeyhole,
+  RotateCcw,
+  Star,
+} from 'lucide-react';
 import type { WorldId, AppLanguage, PedagogicalProgress } from '../types/world';
 import { friends, worlds } from '../systems/Atlas';
 import { AudioManager } from '../systems/AudioManager';
@@ -22,7 +32,8 @@ interface Props {
   progress: PedagogicalProgress;
   onClose: () => void;
   onUpdate: (next: PedagogicalProgress) => void;
-  onVisit?: () => void;
+  onVisit?: (id: WorldId) => void;
+  onMission?: () => void;
   onStudio?: () => void;
   reviewLevel?: number;
 }
@@ -38,7 +49,17 @@ const framing: Record<WorldId, string> = {
   doinu: '98% 62%',
 };
 
-export function Adventure({ lang, id, progress: p, onClose, onUpdate, onVisit, onStudio, reviewLevel }: Props) {
+export function Adventure({
+  lang,
+  id,
+  progress: p,
+  onClose,
+  onUpdate,
+  onVisit,
+  onStudio,
+  onMission,
+  reviewLevel,
+}: Props) {
   const t = translator(lang);
   const title = names(lang)[id];
   const story = storyFor(id, lang);
@@ -126,8 +147,14 @@ export function Adventure({ lang, id, progress: p, onClose, onUpdate, onVisit, o
                 {t('Juegos', 'Jokoak', 'Games')}
               </button>
             )}
+            {onMission && (
+              <button onClick={onMission}>
+                <Gem size={17} />
+                {t('Misión', 'Misioa', 'Mission')}
+              </button>
+            )}
             {onVisit && (
-              <button onClick={onVisit}>
+              <button onClick={() => onVisit(id)}>
                 <Box size={18} />
                 {t('Visitar en 3D', 'Bisitatu 3Dn', 'Visit in 3D')}
               </button>
@@ -274,6 +301,12 @@ export function Adventure({ lang, id, progress: p, onClose, onUpdate, onVisit, o
                       'Your lantern shines in the valley and this 3D world. Find the others on the map.',
                     )}
               </p>
+              {onMission && (
+                <button className="primary" onClick={onMission}>
+                  <Gem size={18} />
+                  {t('Ir al faro', 'Joan itsasargira', 'Go to lighthouse')}
+                </button>
+              )}
               <button className="primary" onClick={onClose}>
                 {t('Volver', 'Itzuli', 'Return')}
                 <ArrowRight />

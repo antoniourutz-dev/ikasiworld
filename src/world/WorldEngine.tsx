@@ -1,3 +1,5 @@
+import {BeaconChest} from './BeaconChest';
+import type {Beacon} from '../beacon/progress';
 import { GalleryScene } from './GalleryScene';
 import type { Gallery } from '../valley/mosaic';
 import { LanternScene } from './LanternScene';
@@ -44,6 +46,7 @@ interface WorldEngineProps {
   questTargetPos: [number, number, number] | null;
   nearestTargetId: string | null;
   gallery: Gallery;
+  beacon: Beacon;
   lanterns: Lanterns;
   crystals: string[];
   earnedBadges: string[];
@@ -158,6 +161,7 @@ const SceneContents: React.FC<{
   questTargetPos: [number, number, number] | null;
   nearestTargetId: string | null;
   gallery: Gallery;
+  beacon: Beacon;
   lanterns: Lanterns;
   crystals: string[];
   earnedBadges: string[];
@@ -184,6 +188,7 @@ const SceneContents: React.FC<{
   questTargetPos,
   nearestTargetId,
   gallery,
+  beacon,
   lanterns,
   crystals,
   earnedBadges,
@@ -234,6 +239,7 @@ const SceneContents: React.FC<{
         />
       )}
       <TrailScene atlas={atlas} run={run} rt={runtimeRef} scene={sceneId} />
+      {!run && <BeaconChest scene={sceneId} beacon={beacon}/>}
       {!run && <LanternScene scene={sceneId} lanterns={lanterns} />}
       {!run && (
         <InteractableMarkers3D
@@ -306,6 +312,7 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
   questTargetPos,
   nearestTargetId,
   gallery,
+  beacon,
   lanterns,
   crystals,
   earnedBadges,
@@ -561,7 +568,7 @@ export const WorldEngine: React.FC<WorldEngineProps> = ({
           questTargetPos={questTargetPos}
           nearestTargetId={nearestTargetId}
           gallery={gallery}
-          lanterns={lanterns}
+          beacon={beacon} lanterns={lanterns}
           crystals={crystals}
           earnedBadges={earnedBadges}
           collectedStars={collectedStars}

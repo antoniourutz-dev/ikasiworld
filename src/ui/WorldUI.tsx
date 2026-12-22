@@ -1,3 +1,4 @@
+import {fragments} from '../beacon/progress';
 import { AcademyMenu } from './AcademyMenu';
 import { translator } from '../valley/puzzles';
 import { WorldPlay } from '../play/Studio';
@@ -120,9 +121,9 @@ interface WorldUIProps {
   onOpenStorybook: () => void;
   onCloseStorybook: () => void;
   onCompleteStory: (storyId: string) => void;
-  challenge: WorldId | 'daily' | 'stations' | 'studio' | null;
+  challenge: WorldId | 'daily' | 'stations' | 'beacon' | 'studio' | null;
   onSelectStation: (target: InteractableTarget) => void;
-  onAdventure: (id: WorldId | 'stations' | 'studio') => void;
+  onAdventure: (id: WorldId | 'stations' | 'beacon' | 'studio') => void;
   onOpenDailyBlitz: () => void;
   onCloseChallenge: () => void;
   onUpdateChallenge: (pedagogical: SavedGameState['pedagogical']) => void;
@@ -166,6 +167,7 @@ function getInteractAccent(type: InteractableTarget['type']) {
       return { color: '#e879f9', Icon: Gamepad2 };
     case 'shop':
       return { color: '#fbbf24', Icon: ShoppingBag };
+    case 'beacon':
     case 'chest':
       return { color: '#f59e0b', Icon: PackageOpen };
     case 'story':
@@ -346,12 +348,16 @@ export const WorldUI: React.FC<WorldUIProps> = ({
             <button className="adv-stations-open" onClick={()=>onAdventure('studio')}>
               <Gamepad2 size={18}/>{studioInfo(language)[world][0]}
             </button>
-            {world!=='arte' && <button className="adv-stations-open" onClick={()=>onAdventure('stations')}>
+            <div className="be-city">
+            <button className="adv-stations-open" onClick={()=>onAdventure('beacon')}>
+              <PackageOpen size={17}/>{translator(language)('Cofre','Kutxa','Chest')} {fragments(gameState.pedagogical.beacon,world)}/3
+            </button>
+            {world!=='arte' && <button className="adv-stations-open"  onClick={()=>onAdventure('stations')}>
               <Gamepad2 size={18}/>{translator(language)('Actividades','Jarduerak','Activities')}
-            </button>}
+            </button>}</div>
             </>
           )}
-          {!guide&&(<button
+          {!guide&&gameState.narrative.scene!==world&&(<button
             type="button"
             onClick={() => onOpenMenu('missions')}
             className="w-full text-left pt-1.5 border-t border-white/10 group"
@@ -803,7 +809,7 @@ export const WorldUI: React.FC<WorldUIProps> = ({
           onSelect={onSelectStation} onBook={()=>{onCloseChallenge();onOpenStorybook()}} />
       )}
       {challenge && challenge!=='daily' && challenge!=='stations' && (
-        <WorldPlay id={challenge==='studio'?world:challenge} startStory={challenge!=='studio'}
+        <WorldPlay id={challenge==='studio'||challenge==='beacon'?world:challenge} startBeacon={challenge==='beacon'} startStory={challenge!=='studio'&&challenge!=='beacon'}
           preferences={gameState.preferences} onPrefs={onUpdatePreferences} lang={language} progress={gameState.pedagogical}
           onClose={onCloseChallenge} onUpdate={onUpdateChallenge} />
       )}

@@ -27,6 +27,7 @@ function getMarkerColor(type: InteractableTarget['type']): string {
     case 'arcade_game':
       return '#e879f9';
     case 'shop':
+    case 'beacon':
     case 'chest':
       return '#fbbf24';
     case 'story':
@@ -69,7 +70,7 @@ const MarkerItem: React.FC<MarkerItemProps> = ({
     target.type === 'activity' ||
     target.type === 'minigame' ||
     target.type === 'arcade_game';
-  const markerY = target.type === 'npc' ? 2.48 : target.type === 'door_enter' ? 2.85 : 2.15;
+  const markerY = target.type==='beacon'?2.04:target.type === 'npc' ? 2.48 : target.type === 'door_enter' ? 2.85 : 2.15;
 
   useEffect(() => {
     return () => {
@@ -99,7 +100,12 @@ const MarkerItem: React.FC<MarkerItemProps> = ({
       }
     }
 
-    if(rootRef.current) rootRef.current.visible = !runtimeRef.current.closeUp && runtimeRef.current.festivalStart === null;
+    // Match the exit arch. Its invisible hit surface must not intercept taps behind the player.
+    const exitBehind = target.type==='door_exit' && state.camera.position.z >= tz-.65 && state.camera.matrixWorld.elements[10]>0;
+    if(rootRef.current){
+      rootRef.current.visible = !exitBehind && !runtimeRef.current.closeUp && runtimeRef.current.festivalStart === null;
+      if(exitBehind) return;
+    }
     const dx = p.x - tx;
     const dz = p.z - tz;
     const dist = Math.hypot(dx, dz);
@@ -130,11 +136,11 @@ const MarkerItem: React.FC<MarkerItemProps> = ({
   });
 
   const handlePointerDown = (e: ThreeEvent<PointerEvent>) => {
-    pointerDownPos.current = { x: e.clientX, y: e.clientY };
+    if(rootRef.current?.visible) pointerDownPos.current = { x: e.clientX, y: e.clientY };
   };
 
   const handlePointerUp = (e: ThreeEvent<PointerEvent>) => {
-    if (!pointerDownPos.current) return;
+    if (!pointerDownPos.current||!rootRef.current?.visible) return;
     const moveDist = Math.hypot(
       e.clientX - pointerDownPos.current.x,
       e.clientY - pointerDownPos.current.y
@@ -148,6 +154,7 @@ const MarkerItem: React.FC<MarkerItemProps> = ({
   };
 
   const handlePointerOver = (e: ThreeEvent<PointerEvent>) => {
+    if(!rootRef.current?.visible)return;
     e.stopPropagation();
     setHovered(true);
     if (typeof document !== 'undefined') {

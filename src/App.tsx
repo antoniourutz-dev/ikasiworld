@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import {openCache} from './beacon/cacheReward';
+import {Cache} from './beacon/Cache';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AcademyId,
@@ -163,8 +165,9 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
   const [activeMiniGame, setActiveMiniGame] = useState<MiniGameId | null>(null);
   const [activeArcadeGame, setActiveArcadeGame] = useState<AcademyId | null>(null);
   const [storybookOpen, setStorybookOpen] = useState(false);
-  const [challenge, setChallenge] = useState<WorldId | 'daily' | 'stations' | 'studio' | null>(null);
-  const challengeOpen = challenge !== null;
+  const [cache,setCache]=useState(-1);
+  const [challenge, setChallenge] = useState<WorldId | 'daily' | 'stations' | 'beacon' | 'studio' | null>(null);
+  const challengeOpen = challenge !== null||cache!==-1;
   const [dialogue, setDialogue] = useState<DialogueSession | null>(null);
   const [dialogueIndex, setDialogueIndex] = useState(0);
   const [kimuToast, setKimuToast] = useState<{ title: string; message: string } | null>(null);
@@ -1191,6 +1194,10 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
           transitionToScene('exterior', school.exteriorReturnPosition, exitYaw);
           break;
         }
+        case 'beacon':
+          setChallenge('beacon');
+          AudioManager.playDiscovery();
+          break;
         case 'lantern': {
           setChallenge(target.payload as WorldId);
           AudioManager.playKimuChirp();
@@ -1244,53 +1251,8 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
           const curState = gameStateRef.current;
           const curChests = curState.narrative.collectedChests ?? [];
           if (curChests.includes(chest.id)) break;
-          AudioManager.playStarCollect();
-          runtimeRef.current.kimuCelebrateTimer = 2.0;
-          const curLang: AppLanguage = curState.preferences.language ?? 'es';
-          const nextChestsCount = curChests.length + 1;
-          const unlockChestBadge =
-            nextChestsCount >= 3 && !curState.pedagogical.earnedBadges.includes('treasure_finder');
-
-          setGameState((prev) => {
-            const prevChests = prev.narrative.collectedChests ?? [];
-            if (prevChests.includes(chest.id)) return prev;
-            const updatedChests = [...prevChests, chest.id];
-            const awardBadge =
-              updatedChests.length >= 3 &&
-              !prev.pedagogical.earnedBadges.includes('treasure_finder');
-            return {
-              ...prev,
-              narrative: {
-                ...prev.narrative,
-                collectedChests: updatedChests,
-              },
-              pedagogical: {
-                ...prev.pedagogical,
-                coins: (prev.pedagogical.coins ?? 0) + chest.coins,
-                totalPoints: prev.pedagogical.totalPoints + chest.xp + (awardBadge ? 80 : 0),
-                earnedBadges: awardBadge
-                  ? [...prev.pedagogical.earnedBadges, 'treasure_finder']
-                  : prev.pedagogical.earnedBadges,
-              },
-            };
-          });
-
-          if (unlockChestBadge) {
-            setCelebration({
-              id: `badge_treasure_${Date.now()}`,
-              kind: 'badge_unlocked',
-              subtitle: 'Insignia de Tesoros Desbloqueada',
-              title: 'Buscador de Cofres',
-              rewardText: `+${chest.coins} monedas · +${chest.xp + 80} XP`,
-              accentColor: '#fbbf24',
-            });
-          } else {
-            showToast(
-              `${chest.label[curLang]} (${nextChestsCount}/${TREASURE_CHESTS.length})`,
-              `+${chest.coins} monedas · +${chest.xp} XP · Visita IkasiGune Denda.`,
-              4400
-            );
-          }
+          setCache(TREASURE_CHESTS.indexOf(chest));
+          AudioManager.playDiscovery();
           break;
         }
         case 'daily_blitz': {
@@ -1832,6 +1794,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
     setActiveArcadeGame(null);
     setStorybookOpen(false);
     setChallenge(null);
+    setCache(-1);
     setDialogue(null);
     runtimeRef.current.arenaRaceActive = false;
     runtimeRef.current.hoverboardActive = false;
@@ -1851,6 +1814,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
     } else if (activeMiniGame) {
       setActiveMiniGame(null);
     } else if (challengeOpen) {
+      setCache(-1);
       setChallenge(null);
     } else if (activeActivity) {
       setActiveActivity(null);
@@ -1926,7 +1890,7 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
         }
         nearestTargetId={hud.nearestTarget?.id ?? null}
         gallery={gameState.pedagogical.gallery}
-        lanterns={gameState.pedagogical.lanterns}
+        beacon={gameState.pedagogical.beacon} lanterns={gameState.pedagogical.lanterns}
         crystals={crystals}
         earnedBadges={gameState.pedagogical.earnedBadges}
         collectedStars={gameState.narrative.collectedStars}
@@ -1945,6 +1909,8 @@ export default function App({ gameState, setGameState, onMap,initialRun,initialW
         onEmoteKey={handleEmote}
       />
 
+      {cache!==-1&&<Cache index={cache} lang={language} onClose={()=>setCache(-1)}
+        bonus={gameState.narrative.collectedChests.length>=2&&!gameState.pedagogical.earnedBadges.includes('treasure_finder')} onOpen={v=>{runtimeRef.current.kimuCelebrateTimer=2;setGameState(prev=>openCache(prev,cache,v))}}/>}
       {atlasOpen&&<AtlasBook lang={language} atlas={atlas} close={()=>setAtlasOpen(false)}
         equip={equipped=>setGameState(g=>({...g,pedagogical:{...g.pedagogical,atlas:{...g.pedagogical.atlas,equipped}}}))}
         launch={r=>{setAtlasOpen(false);setRun(r)}}/>}

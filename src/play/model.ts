@@ -1,3 +1,4 @@
+import { currentStreak, dateKey, studyDay } from '../valley/learning';
 import type { WorldId, AppLanguage, PedagogicalProgress } from '../types/world';
 import { translator } from '../valley/puzzles';
 
@@ -37,8 +38,11 @@ export function restoreStudio(source?: Partial<StudioProgress>): StudioProgress 
 export function completeStudio(p: PedagogicalProgress, id: WorldId, level: number): PedagogicalProgress {
   const mask = p.studio.badges[id] ?? 0;
   if (!Number.isInteger(level) || level < 0 || level > 2 || mask & (1 << level)) return p;
+  const day = studyDay();
   return {
     ...p,
+    studyStreakDays: p.lastStudyDate === dateKey(day) ? p.studyStreakDays : currentStreak(p, day) + 1,
+    lastStudyDate: dateKey(day),
     totalPoints: p.totalPoints + 15,
     studio: { ...p.studio, badges: { ...p.studio.badges, [id]: mask | (1 << level) } },
   };
@@ -182,4 +186,96 @@ export function symmetry(turns: number, mirror: boolean) {
   return Array.from({ length: turns }, (_, i) => 'rotate(' + (360 * i) / turns + ')').flatMap((rotation) =>
     mirror ? [rotation, rotation + ' scale(-1 1)'] : [rotation],
   );
+}
+
+// The studio builds the skill. The lighthouse asks the learner to use it elsewhere.
+export function studioGoal(id: WorldId, level: number, lang: AppLanguage) {
+  const t = translator(lang);
+  return {
+    ku: [
+      t('Unir dos mitades para cruzar', 'Bi erdi elkartu zubia zeharkatzeko', 'Join two halves to cross'),
+      t(
+        'Completar el puente con tres fracciones distintas',
+        'Zubia hiru zatiki desberdinekin osatu',
+        'Complete the bridge with three different fractions',
+      ),
+      t(
+        'Combinar cuatro fracciones hasta sumar uno',
+        'Lau zatiki batu unitatea osatzeko',
+        'Combine four fractions to make one',
+      ),
+    ],
+    zientzia: [
+      t(
+        'Cerrar el circuito para que circule corriente',
+        'Zirkuitua itxi korrontea igarotzeko',
+        'Close the loop so current flows',
+      ),
+      t('Conectar dos bombillas en serie', 'Bi bonbilla seriean konektatu', 'Connect two lamps in series'),
+      t('Controlar dos ramas en paralelo', 'Bi adar paralelo kontrolatu', 'Control two parallel branches'),
+    ],
+    natura: [
+      t(
+        'Dar al girasol la luz y el agua que necesita',
+        'Ekiloreari behar dituen argia eta ura eman',
+        'Give the sunflower enough light and water',
+      ),
+      t(
+        'Mantener el helecho húmedo y a la sombra',
+        'Iratzea heze eta itzalean mantendu',
+        'Keep the fern moist and shaded',
+      ),
+      t(
+        'Regar el cactus sin encharcarlo',
+        'Kaktusa ureztatu lurra blaitu gabe',
+        'Water the cactus without flooding it',
+      ),
+    ],
+    bira: Array<string>(3).fill(
+      t(
+        'Encontrar y recordar tres palabras de la leyenda',
+        'Kondairako hiru hitz aurkitu eta gogoratu',
+        'Find and recall three words from the legend',
+      ),
+    ),
+    doinu: [
+      t('Tocar una melodía de ocho notas', 'Zortzi notako doinua jo', 'Play an eight-note melody'),
+      t('Alternar el bombo y la caja', 'Bonboa eta kaxa txandakatu', 'Alternate kick and snare'),
+      t(
+        'Coordinar tres instrumentos en un pulso',
+        'Hiru tresna pultsu berean elkartu',
+        'Bring three instruments together on one beat',
+      ),
+    ],
+    historia: [
+      t(
+        'Buscar huellas de pintura en la cueva',
+        'Pintura aztarnak bilatu haitzuloan',
+        'Find traces of cave painting',
+      ),
+      t(
+        'Reconstruir la escena medieval y buscar una pista',
+        'Erdi Aroko irudia osatu eta arrasto bat bilatu',
+        'Rebuild the medieval scene and find a clue',
+      ),
+      t(
+        'Reconstruir la escena industrial y buscar una pista',
+        'Industria garaiko irudia osatu eta arrasto bat bilatu',
+        'Rebuild the industrial scene and find a clue',
+      ),
+    ],
+    arte: [
+      t('Reflejar trazos de dos colores', 'Bi koloretako trazuak islatu', 'Reflect strokes in two colours'),
+      t(
+        'Girar una figura sin usar el espejo',
+        'Irudi bat biratu ispilurik gabe',
+        'Rotate a shape without a mirror',
+      ),
+      t(
+        'Combinar giros y reflejos en el rosetón',
+        'Biraketak eta islapenak arrosa leihoan uztartu',
+        'Combine rotations and reflections in a rose window',
+      ),
+    ],
+  }[id][level];
 }

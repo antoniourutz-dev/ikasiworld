@@ -1,5 +1,8 @@
-import { useState, type CSSProperties, type ComponentProps } from 'react';
-import { ArrowRight, BookOpen, Box, Check, RotateCcw, Trophy } from 'lucide-react';
+import { Beacon, type Mode } from '../beacon/Beacon';
+import { entry, fragments, itinerary, unlocked } from '../beacon/progress';
+import type { WorldId } from '../types/world';
+import { useEffect, useRef, useState, type CSSProperties, type ComponentProps } from 'react';
+import { ArrowRight, BookOpen, Box, Check, Gem, RotateCcw, Trophy } from 'lucide-react';
 import { Adventure } from '../valley/Adventure';
 import { Sheet, landmarks } from '../valley/Map';
 import { translator, names } from '../valley/puzzles';
@@ -32,20 +35,36 @@ const games = {
 
 export function WorldPlay({
   startStory = false,
+  startBeacon = false,
+  startReport = false,
   preferences,
   onPrefs,
   ...props
 }: ComponentProps<typeof Adventure> & {
   startStory?: boolean;
+  startBeacon?: boolean;
+  startReport?: boolean;
   preferences: UserPreferences;
   onPrefs: (changes: Partial<UserPreferences>) => void;
 }) {
-  const { id, lang, progress, onUpdate, onClose, onVisit } = props;
+  const { lang, progress, onUpdate, onClose, onVisit } = props;
+  const [id, setId] = useState(props.id);
+  const [mode, setMode] = useState<Mode>(
+    startReport ? 'log' : startBeacon ? 'mission' : startStory ? 'story' : 'studio',
+  );
   const { studio } = progress;
   const mask = studio.badges[id] ?? 0;
-  const [story, setStory] = useState(startStory);
-  const [level, setLevel] = useState(() => [0, 1, 2].find((i) => !(mask & (1 << i))) ?? 0);
+
+  const [level, setLevel] = useState(() =>
+    startBeacon
+      ? itinerary(progress, undefined, id)[0].level
+      : ([0, 1, 2].find((i) => !(mask & (1 << i))) ?? itinerary(progress, undefined, id)[0].level),
+  );
   const [message, setMessage] = useState('');
+  const win = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (message && id !== 'arte' && id !== 'doinu') win.current?.scrollIntoView({ block: 'nearest' });
+  }, [message, id]);
   const [run, setRun] = useState(0);
   const t = translator(lang);
   const [title, ...labels] = studioInfo(lang)[id];
@@ -63,14 +82,37 @@ export function WorldPlay({
     if (id !== 'doinu') AudioManager.playSuccess();
     if (next !== progress) onUpdate(next);
   }
-  if (story)
+  function open(w: WorldId, l: number, m: Mode) {
+    setId(w);
+    change(l);
+    setMode(m);
+  }
+  const quest = () => open(id, level, 'mission');
+  const visit = onVisit ? () => onVisit(id) : undefined;
+  const done = entry(progress.beacon, id, level).solved > 0;
+  if (mode === 'story')
     return (
       <Adventure
         {...props}
-        onStudio={() => {
-          change(level);
-          setStory(false);
-        }}
+        id={id}
+        onVisit={visit}
+        reviewLevel={props.id === id ? props.reviewLevel : undefined}
+        onMission={quest}
+        onStudio={() => open(id, level, 'studio')}
+      />
+    );
+  if (mode !== 'studio')
+    return (
+      <Beacon
+        key={run}
+        id={id}
+        level={level}
+        lang={lang}
+        progress={progress}
+        mode={mode}
+        open={open}
+        onUpdate={onUpdate}
+        onClose={onClose}
       />
     );
   return (
@@ -85,12 +127,16 @@ export function WorldPlay({
             <h1>{title}</h1>
           </div>
           <div className="st-actions">
-            <button onClick={() => setStory(true)}>
+            <button className="st-mission" onClick={quest}>
+              <Gem size={17} />
+              {t('Misión', 'Misioa', 'Mission')} {fragments(progress.beacon, id)}/3
+            </button>
+            <button onClick={() => open(id, level, 'story')}>
               <BookOpen size={18} />
               {t('Aventura', 'Abentura', 'Adventure')}
             </button>
             {onVisit && (
-              <button onClick={onVisit}>
+              <button onClick={visit}>
                 <Box size={18} />
                 3D
               </button>
@@ -103,7 +149,11 @@ export function WorldPlay({
               <button key={i} aria-pressed={i === level} onClick={() => i !== level && change(i)}>
                 <b>
                   {mask & (1 << i) ? (
-                    <Check size={17} aria-label={t('Superado', 'Gaindituta', 'Complete')} />
+                    entry(progress.beacon, id, i).solved ? (
+                      <Gem size={16} aria-label={t('Fragmento', 'Zatia', 'Fragment')} />
+                    ) : (
+                      <Check size={17} aria-label={t('Superado', 'Gaindituta', 'Complete')} />
+                    )
                   ) : (
                     i + 1
                   )}
@@ -133,11 +183,34 @@ export function WorldPlay({
             song={studio.song}
             save={(song: Score) => onUpdate({ ...progress, studio: { ...studio, song } })}
           />
+          {!message && unlocked(studio, id, level) && (
+            <button className="st-pocket" onClick={() => open(id, level, 'trial')}>
+              <Gem size={16} />
+              {done
+                ? t(
+                    'Practicar con otra variante',
+                    'Beste aldaera batekin praktikatu',
+                    'Practise another version',
+                  )
+                : t(
+                    'Juego superado · Conseguir fragmento',
+                    'Jokoa gaindituta · Lortu zatia',
+                    'Game cleared · Collect fragment',
+                  )}
+              <ArrowRight size={16} />
+            </button>
+          )}
           {message && (
-            <div className="st-win" role="status">
+            <div ref={win} className="st-win" role="status">
               <Trophy size={23} />
               <span>{message}</span>
-              {mask !== 7 ? (
+              {!done ? (
+                <button className="to-trial" onClick={() => open(id, level, 'trial')}>
+                  <Gem size={17} />
+                  {t('Ganar el fragmento', 'Irabazi zatia', 'Earn fragment')}
+                  <ArrowRight size={17} />
+                </button>
+              ) : mask !== 7 ? (
                 <button
                   onClick={() => change([level + 1, 0, 1, 2].find((n) => n < 3 && !(mask & (1 << n)))!)}
                 >
@@ -145,8 +218,8 @@ export function WorldPlay({
                   <ArrowRight size={18} />
                 </button>
               ) : (
-                <button onClick={() => setStory(true)}>
-                  {t('Aventura', 'Abentura', 'Adventure')}
+                <button onClick={quest}>
+                  {t('Misiones', 'Misioak', 'Missions')}
                   <ArrowRight size={18} />
                 </button>
               )}

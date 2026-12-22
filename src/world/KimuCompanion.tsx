@@ -67,7 +67,7 @@ export const KimuCompanion: React.FC<KimuCompanionProps> = ({ runtimeRef, crysta
 
     // Position comfortably off the player's right-back shoulder so center view stays 100% clear
     const sideAngle = rt.playerYaw - 2.1;
-    const followDist = 1.65;
+    const followDist = rt.scene === 'exterior'||rt.expedition?1.65:1.26;
     const hoverBob = Math.sin(t * 2.8) * 0.14;
 
     _desiredKimu.set(

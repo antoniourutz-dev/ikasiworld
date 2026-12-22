@@ -1,3 +1,5 @@
+import { itinerary, treasures, fragments } from '../beacon/progress';
+import { Compass, ChartNoAxesColumn } from 'lucide-react';
 import { studioInfo } from '../play/model';
 import { lesson } from '../workshop/lessons';
 import { Concert } from './Concert';
@@ -143,7 +145,12 @@ export function ValleyMap({
   state: SavedGameState;
   onAtlas: () => void;
   onProgress: (progress: SavedGameState['pedagogical']) => void;
-  onPlay: (subject: WorldId | 'daily', reviewLevel?: number, story?: boolean) => void;
+  onPlay: (
+    subject: WorldId | 'daily',
+    reviewLevel?: number,
+    story?: boolean,
+    mode?: 'mission' | 'log',
+  ) => void;
   onEnter: (story?: boolean) => void;
   onPrefs: (prefs: Partial<UserPreferences>) => void;
 }) {
@@ -168,6 +175,13 @@ export function ValleyMap({
   const journey = p.journey;
   const lit = Object.keys(p.lanterns).length;
   const festival = festivalName(lang);
+  const route = itinerary(p, day),
+    due = route.filter((x) => x.due).length;
+  const mission = (mode: 'mission' | 'log') => {
+    setBook(false);
+    onPlay(route[0].id, undefined, false, mode);
+  };
+  const beacon = t('Misiones', 'Misioak', 'Missions');
   const evening = night ?? lit > 0;
   const done = subjects.filter((id) => lights(journey, id) === levels).length;
   const daily = dailyPlan(journey, day);
@@ -195,20 +209,30 @@ export function ValleyMap({
           <h1>
             IkasiGune <span>World</span>
           </h1>
-          <button
-            className="v-festival"
-            aria-label={festival + ' · ' + lit + '/' + subjects.length}
-            onClick={() => {
-              AudioManager.playKimuChirp();
-              setGuide(true);
-            }}
-          >
-            <Lantern lit />
-            <span>{festival}</span>
-            <b>
-              {lit}/{subjects.length}
-            </b>
-          </button>
+          <div className="v-festival be-launch">
+            <button
+              className="be-quest"
+              aria-label={beacon + ' · ' + treasures(p.beacon).length + '/7'}
+              onClick={() => mission('mission')}
+            >
+              <Compass size={23} />
+              <span>{beacon}</span>
+              <b>{treasures(p.beacon).length}/7</b>
+              {due > 0 && <em>{due}</em>}
+            </button>
+            <button
+              className="be-lanterns"
+              aria-label={festival + ' · ' + lit + '/7'}
+              title={festival}
+              onClick={() => {
+                AudioManager.playKimuChirp();
+                setGuide(true);
+              }}
+            >
+              <Lantern lit />
+              <b>{lit}/7</b>
+            </button>
+          </div>
           <div className="v-tools">
             <button
               aria-pressed={evening}
@@ -272,7 +296,18 @@ export function ValleyMap({
                   '--my': my + '%',
                 } as CSSProperties
               }
-              aria-label={labels[id] + ' · ' + gameTitle + ' ' + wins + '/3 · ' + t('Aventura', 'Abentura', 'Adventure') + ' ' + count + '/3'}
+              aria-label={
+                labels[id] +
+                ' · ' +
+                gameTitle +
+                ' ' +
+                wins +
+                '/3 · ' +
+                t('Aventura', 'Abentura', 'Adventure') +
+                ' ' +
+                count +
+                '/3'
+              }
               onClick={() => onPlay(id)}
             >
               <span className="v-peek">
@@ -280,13 +315,21 @@ export function ValleyMap({
                 {gameTitle}
               </span>
               {isLit && <Lantern lit />}
+              {fragments(p.beacon, id) === 3 && (
+                <i className="be-pin">
+                  <Gem size={14} />
+                </i>
+              )}
               <span className="v-medal">
                 <Icon />
               </span>
               <span className="v-sign">
                 {labels[id]}
                 <span className="v-stars">
-                  <span className="v-games"><Gamepad2/>{wins}/3</span>
+                  <span className="v-games">
+                    <Gamepad2 />
+                    {wins}/3
+                  </span>
                   {[0, 1, 2].map((n) => (
                     <Star key={n} className={count > n ? 'won' : ''} />
                   ))}
@@ -398,6 +441,30 @@ export function ValleyMap({
                 </span>
               </div>
               <div className="v-list">
+                <button onClick={() => mission('log')}>
+                  <ChartNoAxesColumn color="#13876b" />
+                  <span>
+                    {t('Mi aprendizaje', 'Nire ikaskuntza', 'My learning')}
+                    <small>
+                      {t(
+                        'Destrezas y repasos pendientes',
+                        'Trebetasunak eta berrikuspenak',
+                        'Skills and reviews due',
+                      )}
+                    </small>
+                  </span>
+                  {due}
+                  <ChevronRight />
+                </button>
+                <button onClick={() => mission('mission')}>
+                  <Compass color="#c57416" />
+                  <span>
+                    {t('El faro de Lur', 'Lurren itsasargia', 'Lur’s lighthouse')}
+                    <small>{beacon}</small>
+                  </span>
+                  {treasures(p.beacon).length}/7
+                  <ChevronRight />
+                </button>
                 <button
                   onClick={() => {
                     setBook(false);

@@ -76,6 +76,7 @@ export const BADGE_CATALOG: Record<string, BadgeDefinition> = {
     description: 'Equilibraste Zientzia Gunea, descubriste Jolas Parkea y reuniste Estrellas del Saber.',
     color: '#06b6d4',
   },
+  itsasargi: { id: 'itsasargi', title: 'Itsasargi', subtitle: 'El faro de Lur', description: 'Reuniste los siete tesoros y guiaste el barco hasta el puerto.', color: '#ffc34c' },
   eguzki: { id: 'eguzki', title: 'Eguzki', subtitle: 'El regreso del sol', description: 'Encontraste las seis letras y reuniste a los guardianes del amanecer.', color: '#ffc34c' },
   water_song: {
     id: 'water_song',

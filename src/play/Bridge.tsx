@@ -22,6 +22,12 @@ export function Bridge({ t, level, finish, won }: GameProps) {
     total = sum(planks),
     space = 12 - total;
   const done = fits(level, planks);
+  const canFinish = (used: number[]): boolean =>
+    fits(level, used) ||
+    (used.length < goal &&
+      sum(used) < 12 &&
+      pieces.some((n) => (!level || !used.includes(n)) && canFinish([...used, n])));
+  const blocked = planks.length && !canFinish(planks);
   const repeated = level > 0 && new Set(planks).size < planks.length;
   function lay(n: number) {
     setDrag(0);
@@ -169,7 +175,12 @@ export function Bridge({ t, level, finish, won }: GameProps) {
       </div>
       <div className="br-sum">
         {planks.length
-          ? planks.map(label).join(' + ') + ' = ' + total / unit + '/' + ticks
+          ? planks.map(label).join(' + ') +
+            ' = ' +
+            (planks.length > 1 ? '(' + planks.map((n) => n / unit).join(' + ') + ')/' + ticks + ' = ' : '') +
+            total / unit +
+            '/' +
+            ticks
           : t(
               'Toca una tabla o arrástrala al puente.',
               'Sakatu ohola edo arrastatu zubira.',
@@ -226,16 +237,22 @@ export function Bridge({ t, level, finish, won }: GameProps) {
                     'Aldatu ohol bat. Behar duzun kopurua ',
                     'Change a plank. You need exactly ',
                   ) + goal
-                : t('Faltan ', 'Falta da ', 'Remaining ') +
-                  space / unit +
-                  '/' +
-                  ticks +
-                  ' · ' +
-                  t('Tablas', 'Oholak', 'Planks') +
-                  ' ' +
-                  planks.length +
-                  '/' +
-                  goal}
+                : blocked
+                  ? t(
+                      'Con estas tablas no se llega a 1. Retira una y compara lo que falta con los tamaños disponibles.',
+                      'Ohol hauekin ezin da 1 osatu. Kendu bat eta konparatu hutsunea aukerekin.',
+                      'These planks cannot reach 1 under the rules. Remove one and compare the gap with the available sizes.',
+                    )
+                  : t('Faltan ', 'Falta da ', 'Remaining ') +
+                    space / unit +
+                    '/' +
+                    ticks +
+                    ' · ' +
+                    t('Tablas', 'Oholak', 'Planks') +
+                    ' ' +
+                    planks.length +
+                    '/' +
+                    goal}
         </div>
       )}
     </>

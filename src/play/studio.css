@@ -267,3 +267,33 @@
     animation: none !important;
   }
 }
+.st-trace,
+.st-trace span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.st-trace {
+  background: #dff1ed;
+  border-radius: 12px;
+  padding: 7px;
+  color: #164b4f;
+  font-size: 14px;
+}
+.st-trace span {
+  background: #ffffffcf;
+  color: #173c54;
+  border-radius: 8px;
+  padding: 3px 8px;
+}
+.studio .mu-memory {
+  align-self: center;
+  color: #573088;
+  font-size: 14px;
+  border: 1px solid #d5c4ed;
+  background: #ece6f6;
+  border-radius: 12px;
+  padding: 6px 12px;
+}

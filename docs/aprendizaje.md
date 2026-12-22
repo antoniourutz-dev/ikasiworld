@@ -2,6 +2,28 @@
 
 El valle ofrece tres escenas por materia y dos desenlaces por historia. Se puede jugar desde el mapa o entrar en la ciudad 3D. Las dos entradas comparten estrellas, faroles y repasos. Las 21 escenas principales y el taller de vidrieras están disponibles en castellano, euskera e inglés.
 
+## El faro de Lur
+
+En **Misiones** el jugador ayuda a un barco a volver a puerto. Puede elegir cualquier mundo desde el primer día. Cada uno tiene un cofre con tres huecos. En cada etapa, primero juega con una idea y luego la aplica en una situación diferente. Quien ya superó el juego puede pasar directamente a la aplicación. Tres fragmentos forman un tesoro. Al reunir los siete tesoros, el jugador ordena sus pulsos para encender el faro. La señal se puede resolver sin sonido.
+
+| Mundo | Aplicación en la misión | Pregunta para comprobar la comprensión |
+| --- | --- | --- |
+| Matemáticas | Marca la fracción de parches que falta en la vela. | Si duplico el número de parches del mismo tamaño, ¿cuántos necesito para cubrir la mitad? |
+| Ciencias | Predice la corriente de una o dos lámparas de 6 Ω con diferentes interruptores. | ¿Por qué una rama se puede apagar mientras otra sigue encendida? |
+| Naturaleza | Elige dos macetas que permitan estudiar por separado la luz o el agua. | Si las dos variables cambian a la vez, ¿cómo sabrías cuál explica el resultado? |
+| Euskera | Interpreta mensajes nuevos con las palabras de las leyendas. | ¿Qué parte del mensaje te dio la pista? Inventa otra pista en euskera. |
+| Música | Invierte la secuencia de notas o mueve cada golpe un pulso. | ¿Qué instrumentos deben seguir sonando juntos al pasar del cuarto pulso al primero? |
+| Historia | Elige dos indicios del archivo ficticio que apoyen una hipótesis. | ¿Qué afirma el tercer documento y por qué no basta para decidir? |
+| Arte | Reconstruye un motivo de mosaico aplicando una transformación. | ¿Qué casilla queda en el mismo sitio con ese giro o reflejo? |
+
+Las 21 aplicaciones tienen tres variantes cada una en castellano, euskera e inglés. Al pedir una pista o fallar se registra el apoyo. Dos errores permiten consultar el ejemplo resuelto y volver al propio intento. El primer acierto da 20 XP y 5 monedas. El tercer fragmento de un mundo añade 30 XP y 10 monedas. La señal final otorga la insignia Itsasargi, 100 XP y 30 monedas. Cada premio se entrega una sola vez. Los siete cofres escondidos en la ciudad proponen prácticas opcionales y conservan sus propios premios.
+
+### Cómo usar Mi aprendizaje
+
+En **Mi cuaderno → Mi aprendizaje** se pueden abrir tanto los juegos y aventuras por materia como las 21 aplicaciones. La lista recomienda primero los repasos pendientes, después las pruebas abiertas y, por último, los juegos nuevos. El primer repaso llega en un día si se necesitó apoyo, o en tres si se resolvió de forma autónoma. Los repasos autónomos pasan a siete y después a catorce días. Si vuelve a necesitar ayuda, el intervalo vuelve a un día.
+
+La práctica libre antes de la fecha usa una variante diferente de la reservada para el próximo repaso. Solo una revisión posterior sin ayuda cuenta como destreza recordada. Una primera resolución, incluso si es correcta, no mide por sí sola el recuerdo. La partida se guarda en el navegador de cada dispositivo. Conviene usar un perfil separado por alumno en equipos compartidos.
+
 ## Juegos del mapa
 
 Al elegir un mundo se abre su primer reto pendiente. El mando indica cuántos retos se han superado en ese mundo. Cada uno suma 15 XP la primera vez. Las estrellas corresponden a **Aventura**, que conserva sus decisiones, finales y repasos. Tanto los faroles como el cuaderno llevan directamente a la aventura. La ciudad 3D comparte el progreso con el mapa.
@@ -11,7 +33,7 @@ Al elegir un mundo se abre su primer reto pendiente. El mando indica cuántos re
 | Música | Toca el piano, el bajo y la batería. En **Grabar**, elige un paso y toca una nota. Vuelve al mismo paso para sumar otra nota al acorde o repetir una para quitarla. Las tres luces bajo cada paso indican las pistas que suenan en él. | ¿Qué cambia en una canción al mover la caja del segundo pulso al tercero? |
 | Matemáticas | Cruza un barranco con tablas de distintas longitudes. Cada división mide un cuarto, un sexto o un doceavo del puente, según el reto. Toca una tabla colocada para quitarla. | ¿Qué dos fracciones distintas suman media unidad? |
 | Ciencias | Cambia las pilas y abre y cierra interruptores. Los puntos representan el sentido convencional de la corriente en un modelo ideal con cargas fijas de 6 Ω. La luz depende de la potencia. | ¿Qué hace la bombilla B cuando abres la rama A? ¿Qué pasaría en serie? |
-| Euskera | Sigue tres relatos breves inspirados en Mari, Basajaun y las lamias. Encuentra las palabras en la escena y recuerda una al final. Puedes escuchar los textos si el dispositivo ofrece una voz en euskera. | ¿Qué acción anuncia la llegada de la tormenta en la historia de Basajaun? |
+| Euskera | Sigue tres relatos breves inspirados en Mari, Basajaun y las lamias. Encuentra las palabras en la escena y recuerda las tres al final. Puedes escuchar los textos si el dispositivo ofrece una voz en euskera. | ¿Qué acción anuncia la llegada de la tormenta en la historia de Basajaun? |
 | Naturaleza | Regula los niveles de luz y humedad de un girasol, un helecho y un cactus. Los intervalos son valores de juego para comparar sus necesidades. | ¿Por qué la misma cantidad de agua da resultados distintos? |
 | Historia | Intercambia fragmentos para recomponer tres recreaciones ilustradas. Después, busca en cada escena una pista sobre las personas que vivieron en esa época. | ¿Qué puedes deducir de la pintura del bisonte? ¿Qué necesitarías para saber su fecha? |
 | Arte | Dibuja con el dedo o el ratón, prueba giros y reflejos y descarga la obra en SVG antes de salir. Con el teclado, mueve el pincel con las flechas, mantén Mayús para trazar o pulsa Espacio para estampar un punto. | ¿Cuántas copias de un trazo aparecen al activar el espejo con seis rotaciones? |
@@ -72,6 +94,6 @@ Las seis academias ofrecen **Ponlo en práctica** en sus actividades, materiales
 
 ## Comprobación técnica y educativa
 
-Ejecutar `npm run lint`, `npm test` y `npm run build`. Las pruebas de `tests/workshop.test.ts` recorren las 21 escenas con 60 semillas por idioma. Comprueban soluciones, alternativas, errores, persistencia, acceso a Arte y compatibilidad con partidas anteriores. Las pruebas de faroles comprueban los 14 desenlaces.
+Ejecutar `npm run lint`, `npm test` y `npm run build`. Las pruebas de `tests/workshop.test.ts` recorren las 21 escenas con 60 semillas por idioma. Comprueban soluciones, alternativas, errores, persistencia, acceso a Arte y compatibilidad con partidas anteriores. Las pruebas de faroles comprueban los 14 desenlaces. Las de `tests/beacon.test.ts` verifican las variantes en los tres idiomas, el cálculo de las recompensas, las fechas de repaso, la migración de partidas y el acceso a los cofres.
 
 Para evaluar el aprendizaje con alumnado, pedir una predicción antes de tocar el tablero. Después, proponer la pregunta de la tabla y volver otro día con datos cambiados. Registrar por separado si resolvió la tarea, si utilizó ayuda y si pudo explicar el resultado. Las pruebas de software verifican el funcionamiento del juego. La transferencia a situaciones nuevas requiere observación con jugadores.
