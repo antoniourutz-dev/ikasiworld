@@ -108,6 +108,7 @@ export function Greenhouse({ t, level, finish, won }: GameProps) {
   const [sun, setSun] = useState(2);
   const [day, setDay] = useState(0);
   const [note, setNote] = useState('');
+  const [log, setLog] = useState<number[]>([]);
   const crop = crops[level];
   const result = grow(level, sun, water);
   const messages = {
@@ -136,6 +137,7 @@ export function Greenhouse({ t, level, finish, won }: GameProps) {
   function advance() {
     setNote(messages[result.issue]);
     if (result.issue === 'ok') {
+      setLog((values) => [...values, water]);
       setWater(result.water);
       setDay(day + 1);
       if (day < 2) {
@@ -301,6 +303,17 @@ export function Greenhouse({ t, level, finish, won }: GameProps) {
           </button>
         </div>
       </div>
+      {log.length > 0 && (
+        <div className="st-trace">
+          <b>{t('Humedad al crecer', 'Hezetasuna haztean', 'Moisture during growth')}</b>
+          {log.map((n, i) => (
+            <span key={i}>
+              <Droplet size={14} />
+              {n} → {n - crop.loss}
+            </span>
+          ))}
+        </div>
+      )}
       {!won && (
         <div role="status" className="st-help">
           {note ||

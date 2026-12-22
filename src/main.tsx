@@ -30,6 +30,7 @@ function Game() {
   const [atlasOpen, setAtlasOpen] = useState(false);
   const [entry, setEntry] = useState<Run | null>(null);
   const [saving, setSaving] = useState(true);
+  const [mission, setMission] = useState<'mission' | 'log' | null>(null);
   const [startStory, setStartStory] = useState(false);
   const [reviewLevel, setReviewLevel] = useState<number>();
   const [active, setActive] = useState<WorldId | 'daily' | null>(null);
@@ -112,7 +113,8 @@ function Game() {
             onAtlas={() => setAtlasOpen(true)}
             state={game}
             onProgress={(pedagogical) => setGame((g) => ({ ...g, pedagogical }))}
-            onPlay={(id, review, story = false) => {
+            onPlay={(id, review, story = false, mode) => {
+              setMission(mode ?? null);
               setStartStory(story);
               setReviewLevel(review);
               AudioManager.playUiClick();
@@ -144,6 +146,8 @@ function Game() {
           />
           {active && active !== 'daily' && (
             <WorldPlay
+              startBeacon={!!mission}
+              startReport={mission === 'log'}
               startStory={startStory}
               preferences={game.preferences}
               onPrefs={(patch) => setGame((g) => ({ ...g, preferences: { ...g.preferences, ...patch } }))}
@@ -153,9 +157,9 @@ function Game() {
               progress={game.pedagogical}
               onUpdate={(pedagogical) => setGame((g) => ({ ...g, pedagogical }))}
               onClose={() => setActive(null)}
-              onVisit={() => {
+              onVisit={(world) => {
                 AudioManager.playDiscovery();
-                setDestination(active);
+                setDestination(world);
                 setActive(null);
                 setCity(true);
               }}

@@ -43,6 +43,7 @@ export function Music({ level, t, won, finish, preferences, onPrefs, song, save 
   const [record, setRecord] = useState(level !== 0);
   const [rendering, setRendering] = useState(false);
   const [error, setError] = useState(false);
+  const [guided, guideNotes] = useState(true);
   const [sequence, setSequence] = useState<number[]>([]);
   const [flash, setFlash] = useState(0);
   const [undo, setUndo] = useState<Score[]>([]);
@@ -127,15 +128,26 @@ export function Music({ level, t, won, finish, preferences, onPrefs, song, save 
     const next = preview ? 'demo' : 'play';
     if (mode === next) return;
     setMode(next);
-    void sound((engine) => engine.play(() => (preview ? example : score.current), setHead));
+    if (enabled) void sound((engine) => engine.play(() => (preview ? example : score.current), setHead));
   }
+  // A silent visual playhead makes the same score playable with audio switched off.
+  useEffect(() => {
+    if (enabled || !mode) return;
+    let index = 0;
+    setHead(0);
+    const timer = window.setInterval(() => {
+      index = (index + 1) % 16;
+      setHead(index);
+    }, 30000 / visible.bpm);
+    return () => window.clearInterval(timer);
+  }, [mode, enabled, visible.bpm]);
   useEffect(() => {
     if (!won && mode === 'play' && head >= 0 && level === 2 && hasBand(song)) {
       finish(
         t(
-          '¡Suenan las tres pistas a la vez!',
-          'Hiru pistak batera entzuten dira!',
-          'All three tracks play together!',
+          '¡Las tres pistas coinciden en un paso!',
+          'Hiru pistak batera daude urrats batean!',
+          'All three tracks overlap on one step!',
         ),
       );
     }
@@ -200,7 +212,7 @@ export function Music({ level, t, won, finish, preferences, onPrefs, song, save 
   function pad(n: number) {
     const black = track === 0 && !white.includes(n);
     const lit = (flash | (head >= 0 ? visible.tracks[track][head] : 0)) & (1 << n);
-    const guide = level === 0 && track === 0 && !won && melody[sequence.length] === n;
+    const guide = guided && level === 0 && track === 0 && !won && melody[sequence.length] === n;
     return (
       <button
         key={n}
@@ -240,12 +252,58 @@ export function Music({ level, t, won, finish, preferences, onPrefs, song, save 
   const clear = t('Vaciar pista', 'Hustu pista', 'Clear track');
   return (
     <>
-      <div className="st-task">{hint}</div>
+      <div className="st-task">
+        {!guided && level === 0
+          ? t('Toca el motivo de memoria.', 'Jo motiboa buruz.', 'Play the motif from memory.')
+          : hint}
+      </div>
+      {level === 0 ? (
+        !won && (
+          <button
+            className="mu-memory"
+            aria-pressed={!guided}
+            onClick={() => {
+              guideNotes(!guided);
+              setSequence([]);
+              setTrack(0);
+            }}
+          >
+            {guided
+              ? t('Probar de memoria', 'Saiatu buruz', 'Try from memory')
+              : t('Volver a la guía', 'Itzuli gidara', 'Show guide')}
+          </button>
+        )
+      ) : (
+        <div className="st-trace" role="status">
+          {level === 1 ? (
+            <>
+              <b>{t('Pulsos correctos', 'Pultsu zuzenak', 'Matching beats')}</b>
+              {[0, 8].map((start) => (
+                <span key={start}>
+                  {[1, 2, 1, 2].filter((v, j) => (song.tracks[2][start + j * 2] & 3) === v).length}/4
+                </span>
+              ))}
+            </>
+          ) : (
+            <>
+              {names.map((label, j) => (
+                <span key={j}>
+                  {label} {Math.min(2, song.tracks[j].filter(Boolean).length)}/2
+                </span>
+              ))}
+              <b>
+                {t('Juntos', 'Batera', 'Together')}{' '}
+                {song.tracks[0].some((v, i) => v && song.tracks[1][i] && song.tracks[2][i]) ? '✓' : '…'}
+              </b>
+            </>
+          )}
+        </div>
+      )}
       {level === 0 && (
         <div className="mu-tune">
           {melody.map((n, i) => (
             <span key={i} className={i < sequence.length ? 'done' : i === sequence.length ? 'cue' : ''}>
-              {notes[n]}
+              {guided || i < sequence.length ? notes[n] : '?'}
             </span>
           ))}
         </div>
@@ -293,7 +351,10 @@ export function Music({ level, t, won, finish, preferences, onPrefs, song, save 
         {!enabled && (
           <button
             className="mu-alert"
-            onClick={() => onPrefs({ soundEnabled: true, masterVolume: preferences.masterVolume || 0.65 })}
+            onClick={() => {
+              stop();
+              onPrefs({ soundEnabled: true, masterVolume: preferences.masterVolume || 0.65 });
+            }}
           >
             {t('Activar sonido', 'Aktibatu soinua', 'Enable sound')}
           </button>
@@ -315,7 +376,7 @@ export function Music({ level, t, won, finish, preferences, onPrefs, song, save 
               : [...white, 1, 3, 6, 8, 10].map(pad)}
         </div>
         <div className="mu-transport">
-          <button className="mu-play" disabled={!enabled || !any} onClick={() => playback(false)}>
+          <button className="mu-play" disabled={!any} onClick={() => playback(false)}>
             {mode === 'play' ? <Square size={16} /> : <Play size={16} />}{' '}
             {mode === 'play' ? t('Parar', 'Gelditu', 'Stop') : t('Tocar', 'Jo', 'Play')}
           </button>
@@ -328,7 +389,7 @@ export function Music({ level, t, won, finish, preferences, onPrefs, song, save 
             <Circle size={12} />
             {t('Grabar', 'Grabatu', 'Record')}
           </button>
-          <button onClick={() => playback(true)} disabled={!enabled} aria-pressed={demo}>
+          <button onClick={() => playback(true)} aria-pressed={demo}>
             {demo ? <Square size={15} /> : <Ear size={17} />}
             {demo ? t('Parar', 'Gelditu', 'Stop') : t('Ejemplo', 'Adibidea', 'Demo')}
           </button>

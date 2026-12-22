@@ -126,6 +126,7 @@ export interface InteractableTarget {
     | 'minigame'
     | 'shop'
     | 'chest'
+    | 'beacon'
     | 'lantern'
     | 'story'
     | 'arcade_game';
@@ -201,6 +202,7 @@ export interface NarrativeProgress {
 }
 
 export interface PedagogicalProgress {
+  beacon: import('../beacon/progress').Beacon;
   studio: import('../play/model').StudioProgress;
   gallery: import('../valley/mosaic').Gallery;
   lanterns: import('../valley/stories').Lanterns;

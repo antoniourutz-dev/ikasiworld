@@ -120,8 +120,13 @@ export const WORLD_RELICS: WorldRelicDefinition[] = [
   },
 ];
 
+export const beaconPosition:[number,number,number]=[2.35,0,8.35];
 export const lanternPosition: [number, number, number] = [-2.4, 0, 8.9];
 const STATIC_INTERACTABLES: InteractableTarget[] = [
+  ...subjects.map((id):InteractableTarget=>({
+    id:'beacon_'+id,scene:id,type:'beacon',label:'Cofre del faro',sublabel:'Misiones y tesoros',
+    position:beaconPosition,radius:3.2,payload:id
+  })),
   ...subjects.map((id): InteractableTarget => ({
     id: 'lantern_' + id,
     scene: id,
@@ -925,6 +930,7 @@ export function localizeInteractable(
   lang: AppLanguage
 ): InteractableTarget | null {
   if (!target || lang === 'es') return target;
+  if(target.type==='beacon')return {...target,label:lang==='eu'?'Itsasargiko kutxa':'Lighthouse chest',sublabel:lang==='eu'?'Misioak eta altxorrak':'Missions and treasures'};
   if (target.type === 'lantern') {
     return {
       ...target,

@@ -280,6 +280,22 @@ export function Circuit({ t, level, finish, won }: GameProps) {
           ))}
         </div>
       </div>
+      <div role="status" className="st-trace">
+        <b>
+          {level === 1
+            ? t('En serie', 'Seriean', 'In series')
+            : parallel
+              ? t('En paralelo', 'Paraleloan', 'In parallel')
+              : t('Corriente', 'Korrontea', 'Current')}
+        </b>
+        <span>
+          {total === 0
+            ? t('Camino abierto · 0 A', 'Bidea irekita · 0 A', 'Open path · 0 A')
+            : parallel
+              ? number(ia) + ' A + ' + number(ib) + ' A = ' + number(total) + ' A'
+              : number(V) + ' V ÷ ' + (level === 1 ? 12 : 6) + ' Ω = ' + number(total) + ' A'}
+        </span>
+      </div>
       {!won && (
         <div className="st-help">
           {t(

@@ -55,14 +55,17 @@ export function Art({ level, finish, t, won }: GameProps) {
   function stroke(d: string) {
     return { d, size, color: palette[ink], copies: transforms };
   }
-  function add(line: Stroke) {
-    const next = [...paths, line].slice(-150);
-    setPaths(next);
-    const matching = next.filter(
+  function progress(strokes: Stroke[]) {
+    const matching = strokes.filter(
       (p) =>
         p.copies.length === [2, 4, 12][level] && p.copies.some((s) => s.includes('scale')) === (level !== 1),
     );
-    const count = new Set(matching.map((p) => (level === 1 ? p.size : p.color))).size;
+    return new Set(matching.map((p) => (level === 1 ? p.size : p.color))).size;
+  }
+  function add(line: Stroke) {
+    const next = [...paths, line].slice(-150);
+    setPaths(next);
+    const count = progress(next);
     if (count >= (level === 2 ? 3 : 2))
       finish(
         [
@@ -253,6 +256,20 @@ export function Art({ level, finish, t, won }: GameProps) {
           </div>
         </div>
       </div>
+      {!won && (
+        <div role="status" className="st-trace">
+          <b>
+            {level === 1 ? t('Grosores', 'Lodierak', 'Sizes') : t('Colores', 'Koloreak', 'Colours')}{' '}
+            {progress(paths)}/{level === 2 ? 3 : 2}
+          </b>
+          <span>
+            {turns} × {mirror ? 2 : 1} = {transforms.length}
+          </span>
+          <span>
+            {t('Giro', 'Biraketa', 'Rotation')} · 360° ÷ {turns} = {360 / turns}°
+          </span>
+        </div>
+      )}
       {!won && (
         <div className="st-help">
           {t(

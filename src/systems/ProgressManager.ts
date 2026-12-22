@@ -1,3 +1,4 @@
+import { restoreBeacon } from '../beacon/progress';
 import { restoreStudio } from '../play/model';
 import { restoreGallery } from '../valley/mosaic';
 import { restoreLanterns } from '../valley/finales';
@@ -102,6 +103,7 @@ export function createInitialGameState(): SavedGameState {
       bestBlitzScore: 0,
       waterSong: restoreSong(),
       atlas: restoreAtlas(),
+      beacon: restoreBeacon(),
       studio: restoreStudio(),
       journey: restoreJourney(),
       studyStreakDays: 0,
@@ -174,6 +176,7 @@ export class ProgressManager {
       const parsed = JSON.parse(raw) as Partial<SavedGameState>;
       if (!parsed || typeof parsed !== 'object') return fallback;
 
+      const studio = restoreStudio(parsed.pedagogical?.studio);
       const journey = restoreJourney(parsed.pedagogical?.journey);
       return {
         version: CURRENT_VERSION,
@@ -232,7 +235,8 @@ export class ProgressManager {
           ...(parsed.pedagogical ?? {}),
           waterSong: restoreSong(parsed.pedagogical?.waterSong),
           atlas: restoreAtlas(parsed.pedagogical?.atlas),
-          studio: restoreStudio(parsed.pedagogical?.studio),
+          studio,
+          beacon: restoreBeacon(parsed.pedagogical?.beacon,studio),
           journey,
           gallery: restoreGallery(parsed.pedagogical?.gallery),
           lanterns: restoreLanterns(parsed.pedagogical?.lanterns, journey.cleared),

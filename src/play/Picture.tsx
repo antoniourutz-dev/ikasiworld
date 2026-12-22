@@ -137,8 +137,8 @@ export function Legends({
   const [step, setStep] = useState(0),
     [miss, setMiss] = useState<number>();
   const [help, setHelp] = useState(false);
-  const recall = step === 3;
-  const current = recall ? (level + 1) % 3 : step;
+  const recall = step >= 3;
+  const current = recall ? (level + (step - 3) * 2 + 1) % 3 : step;
   const [, , word, es, en, line, translation] = clues[current];
   const [voice, setVoice] = useState(() =>
     window.speechSynthesis?.getVoices().find((v) => v.lang.startsWith('eu')),
@@ -162,7 +162,7 @@ export function Legends({
     }
     setMiss(undefined);
     setHelp(false);
-    if (recall) {
+    if (step === 5) {
       finish(
         t(
           '¡Has recuperado las tres palabras!',
@@ -219,15 +219,17 @@ export function Legends({
               </button>
             ),
         )}
-        <div className="pic-count">{Math.min(step + 1, 3)} / 3</div>
+        <div className="pic-count">{(step % 3) + 1} / 3</div>
       </div>
       {recall ? (
         <div className="st-controls">
-          {[2, 0, 1].map((i) => (
-            <button key={i} disabled={won || miss === i} lang="eu" onClick={() => choose(i)}>
-              {clues[i][2]}
-            </button>
-          ))}
+          {[2, 0, 1]
+            .map((j) => (j + level) % 3)
+            .map((i) => (
+              <button key={i} disabled={won || miss === i} lang="eu" onClick={() => choose(i)}>
+                {clues[i][2]}
+              </button>
+            ))}
         </div>
       ) : (
         <div className="pic-line">
@@ -437,7 +439,26 @@ export function History({ level, finish, won, t }: GameProps) {
         </div>
       ) : miss !== undefined ? (
         <div className="st-help" role="status">
-          {objects[miss]} · {t('Busca otra pista.', 'Bilatu beste aztarna bat.', 'Look for another clue.')}
+          {objects[miss]} ·{' '}
+          {
+            [
+              t(
+                'Busca la silueta pintada. Una hoguera demuestra el uso del fuego.',
+                'Bilatu margotutako silueta. Sutondoko errautsek sua erabiltzen zutela erakusten dute.',
+                'Find the painted outline. The hearth is evidence of fire.',
+              ),
+              t(
+                'Desde un lugar alto se ve el mercado entero.',
+                'Toki garai batetik merkatu osoa ikusten da.',
+                'A high point gives a view over the market.',
+              ),
+              t(
+                'Busca las ruedas que se apoyan en los raíles.',
+                'Bilatu errailen gaineko gurpilak.',
+                'Find the wheels that run on the rails.',
+              ),
+            ][level]
+          }
         </div>
       ) : null}
     </>
